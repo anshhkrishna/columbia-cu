@@ -1,6 +1,6 @@
-# morningside
+# columbia-cu
 
-unofficial walkable 1:1 model of columbia's morningside heights campus. runs in the browser, no backend.
+walkable 1:1 model of columbia's morningside heights campus. https://columbia-cu.vercel.app. runs in the browser, no backend.
 
 | part | stack |
 |---|---|
@@ -27,4 +27,4 @@ npm install && npm run dev
 
 what is measured: building massing (nyc 3d model), footprints, campus layout (2024 orthophoto). what is guessed: windows and trim outside the landmarks, lamp and bench positions, some terrace heights, staging of the traditions.
 
-sources: city of new york 3d building model, footprints, pluto, tree census and orthophotos. usgs 3dep. openstreetmap contributors (odbl). microsoft rocketbox avatars (mit, `public/a/ROCKETBOX_LICENSE.md`). ez-tree (mit). poly haven textures and skies (cc0). not affiliated with columbia university.
+sources: city of new york 3d building model, footprints, pluto, tree census and orthophotos. usgs 3dep. openstreetmap contributors (odbl). microsoft rocketbox avatars (mit, `public/a/ROCKETBOX_LICENSE.md`). ez-tree (mit). poly haven textures and skies (cc0).

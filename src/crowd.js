@@ -6,7 +6,7 @@ export const AV={women:[0,1,2,3,4,5,6,7,8],men:[9,10,11,12,13,14,15,16,17,18,19]
 export class Crowd{
  constructor(scene,shade,onReady,opts={}){this.scene=scene;this.shade=shade;this.ag=[];this.av=[];this.clip={};this.props={};this.far=opts.far||230;this.nearD=opts.near||13;this.midD=opts.mid||32;this.ready=false;this.M=new THREE.Matrix4();this.sc=opts.shadow!==false;this.fr=new THREE.Frustum();this.pm=new THREE.Matrix4();this.sp=new THREE.Sphere();this.cap=opts.cap||64}
  async load(){const J=u=>fetch(u).then(r=>r.json());const[rigs,m,f,mb,fb]=await Promise.all([J('c/rigs.json'),J('c/m.json'),J('c/f.json'),...['m','f'].map(g=>fetch(`c/${g}.bin`).then(r=>r.arrayBuffer()))]);this.rigs=rigs;this.lib={m:{meta:m,q:new Int16Array(mb)},f:{meta:f,q:new Int16Array(fb)}};
-  for(let i=0;i<rigs.length;i+=4)await Promise.all(rigs.slice(i,i+4).map((r,k)=>this.one(i+k,r)));this.ready=true}
+  for(let i=0;i<rigs.length;i+=4){await Promise.all(rigs.slice(i,i+4).map((r,k)=>this.one(i+k,r)));this.onp?.(Math.min(1,(i+4)/rigs.length));await new Promise(r=>setTimeout(r))}this.ready=true}
  async one(i,r){const[buf,tex]=await Promise.all([fetch(`c/c${i}.bin`).then(q=>q.arrayBuffer()),new THREE.TextureLoader().loadAsync(`c/c${i}.webp`)]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
   const nv=r.nv;let o=0;const take=(T,n)=>{const a=new T(buf.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a};const pos=Float32Array.from(take(Int16Array,nv*3),v=>v/100),uv=Float32Array.from(take(Uint16Array,nv*2),v=>v/65535),nor=take(Int8Array,nv*3),si=take(Uint8Array,nv*4),sw=take(Uint8Array,nv*4),lods=r.ix.map(n=>take(Uint16Array,n));
   const B=r.bone.length,{tex:bt,clips}=this.bake(r);this.clip[r.g]=clips;
