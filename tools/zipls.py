@@ -1,4 +1,5 @@
-# list / extract single members of a remote zip using HTTP ranges
+# Lists or pulls single files out of a big zip on the web without downloading all of it.
+# Usage: python3 tools/zipls.py URL  [name-in-zip out-file]
 import urllib.request,zipfile,io,sys,shutil
 class R(io.RawIOBase):
     def __init__(s,u):

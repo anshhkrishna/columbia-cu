@@ -1,3 +1,5 @@
+// Materials: brick, stone, glass windows and so on, plus values shared by all shaders
+// (time of day, snow, sun direction) in U.
 import * as THREE from 'three';
 export const U={uNight:{value:0},uSnow:{value:0},tD:{value:null},tN:{value:null},uMean:{value:[]},uTime:{value:0},uBare:{value:0},uSun:{value:new THREE.Vector3(0,1,0)}};
 const L=['red_brick','limestone','tan','concrete','paver','granite','asphalt','grass'];export const LAYER=Object.fromEntries(L.map((n,i)=>[n,i]));

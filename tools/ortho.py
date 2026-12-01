@@ -1,8 +1,10 @@
+# Downloads NYC 2024 aerial photo tiles into raw/ortho/.
 import math,urllib.request,os,sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo folder
 from concurrent.futures import ThreadPoolExecutor as T
 def tx(lo,la,z):
     n=2**z;return (lo+180)/360*n,(1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*n
-D='/Users/anshkrishna/morningside/raw/ortho/'
+D=os.path.join(ROOT,'raw','ortho')+'/';os.makedirs(D,exist_ok=True)
 def get(a):
     z,x,y=a;f=f'{D}{z}_{x}_{y}.jpg'
     if os.path.exists(f):return 0

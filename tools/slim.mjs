@@ -1,5 +1,6 @@
-import fs from 'fs';import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW)('playwright-core');
-const D=new URL('../public/',import.meta.url).pathname;const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});const p=await b.newPage();await p.goto('http://localhost:5199/tools/convert.html');
+// Re-compresses images in public/ to make them smaller. Needs `npm run dev -- --port 5199` running.
+import fs from 'fs';import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)(process.env.PW?'playwright-core':'playwright');
+const D=new URL('../public/',import.meta.url).pathname;const b=await chromium.launch({executablePath:process.env.CHROME||undefined});const p=await b.newPage();await p.goto('http://localhost:5199/tools/convert.html');
 const enc=(f,w,h,q,t='image/webp')=>p.evaluate(async([s,w,h,q,t])=>{const im=new Image;im.src=s;await im.decode();const c=document.createElement('canvas');c.width=w||im.width;c.height=h||im.height;const g=c.getContext('2d');g.imageSmoothingQuality='high';if(t==='image/jpeg'){const k=Math.max(c.width/im.width,c.height/im.height);g.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)*.42,im.width*k,im.height*k)}else g.drawImage(im,0,0,c.width,c.height);return c.toDataURL(t,q).split(',')[1]},[`data:image/${f.endsWith('png')?'png':'webp'};base64,`+fs.readFileSync(f).toString('base64'),w,h,q,t]).then(r=>Buffer.from(r,'base64'));
 for(let i=0;i<22;i++){const f=D+`c/c${i}.webp`;fs.writeFileSync(f,await enc(f,1152,768,.74))}
 for(let i=0;i<8;i++){let f=D+`a/d${i}.webp`;fs.writeFileSync(f,await enc(f,0,0,.66));f=D+`a/n${i}.webp`;fs.writeFileSync(f,await enc(f,0,0,.74))}

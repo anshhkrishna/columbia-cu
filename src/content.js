@@ -1,3 +1,5 @@
+// Text content. PLACES: the name and note shown when you walk near a spot.
+// STOPS: places you can jump to from the map. Coordinates are in metres, see README.
 // [name, x, z, radius, note]
 export const PLACES=[
 ['Alma Mater',10,-44,13,'Daniel Chester French, 1903. Campus legend favours whoever first spots the owl in her robes.'],

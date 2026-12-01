@@ -1,3 +1,5 @@
+// Starting point of the app. Sets up the renderer, sky and light, the player and controls,
+// the on-screen buttons, then loads world2.json and builds everything else. Main loop: frame().
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';import {CSM} from 'three/addons/csm/CSM.js';
 import {EffectComposer,RenderPass,EffectPass,SMAAEffect,BloomEffect,ToneMappingEffect,ToneMappingMode,VignetteEffect,HueSaturationEffect,BrightnessContrastEffect} from 'postprocessing';import {N8AOPostPass} from 'n8ao';

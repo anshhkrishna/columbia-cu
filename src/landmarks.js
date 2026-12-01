@@ -1,3 +1,5 @@
+// Hand-built fronts of the big campus buildings (Low, Butler, Hamilton and others).
+// Edit here to change how a landmark looks.
 import * as THREE from 'three';
 import {stone,plain,pmat} from './mats.js';import {addSolid} from './city.js';import {slabs,terrain,groundAt} from './ground.js';
 export function buildLandmarks(scene){

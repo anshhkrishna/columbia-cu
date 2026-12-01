@@ -1,4 +1,4 @@
-// Everyday campus life: who is where, doing what.
+// Everyday campus life: which people are where, and what they are doing.
 import {AV} from './crowd.js';import {slabs} from './ground.js';import {makeMoments} from './moments.js';
 export function populate(c){
  const {crowd:A,T,scene,groundAt,solidAt,tick,P,coarse,stone,plain,pmat,U,lerp}=c;let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[rnd()*a.length|0],HU=[0,0,0,0,.5,-.5,1.2,2.2,3.4,4.2,-1.1];c.rnd=rnd;c.pick=pick;

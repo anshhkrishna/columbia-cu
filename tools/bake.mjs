@@ -1,4 +1,6 @@
-// Public data -> public/world.json. Local metres, rotated 29deg so +x = east across the grid, -z = north. y=0 is College Walk (42 m asl).
+// Step 1 of the data build. Turns the raw map data in raw/ into raw/world.json.
+// Coordinates: metres, turned 29 degrees to match the street grid. +x is east, -z is north,
+// y=0 is College Walk (42 m above sea level).
 import fs from 'fs';
 const rd=f=>JSON.parse(fs.readFileSync(new URL('../raw/'+f,import.meta.url)));
 const osm=rd('osm.json').elements,nyc=rd('bld.geojson').features,cen=rd('trees.json');

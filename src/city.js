@@ -1,3 +1,5 @@
+// Ordinary buildings, made from the survey data in world2.json.
+// Also keeps the list of solid shapes the player bumps into (solids, solidAt, pushOut).
 import * as THREE from 'three';
 import {facade,stone,plain,LAYER} from './mats.js';import {groundAt,terrain} from './ground.js';
 export const solids=[];const cell=24,hash=new Map();const key=(i,j)=>i*4096+j;

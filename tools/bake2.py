@@ -1,7 +1,11 @@
+# Step 3 of the data build. Adds real ground heights (raw/dem.tif) and the 3D city model
+# (raw/gml.json) to raw/world.json and writes the file the app loads: public/world2.json.
 import json,math,sys
-sys.path.insert(0,'/Users/anshkrishna/morningside/tools')
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo folder
+sys.path.insert(0,os.path.join(ROOT,'tools'))
 import dem
-W=json.load(open('/Users/anshkrishna/morningside/raw/world.json'));G=json.load(open('/Users/anshkrishna/morningside/raw/gml.json'))
+W=json.load(open(os.path.join(ROOT,'raw/world.json')));G=json.load(open(os.path.join(ROOT,'raw/gml.json')))
 X0,Z0,ST,NX,NZ=-1000,-1000,5,401,381
 H=[]
 for j in range(NZ):
@@ -51,4 +55,4 @@ for k,fs in G.items():
 ex=[b for i,b in enumerate(W['bld']) if i not in used]
 W['bld3']=out;W['ex']=ex
 print(len(out),'3d',len(ex),'extrude', [b.get('n') for b in ex if b.get('n')][:40], sum(len(b['f']) for b in out))
-json.dump(W,open('/Users/anshkrishna/morningside/public/world2.json','w'),separators=(',',':'))
+json.dump(W,open(os.path.join(ROOT,'public/world2.json'),'w'),separators=(',',':'))

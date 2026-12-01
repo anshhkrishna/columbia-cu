@@ -1,7 +1,11 @@
-# program learning, step 1: per-building records + aerial roof colour -> parameters; scored against the data it did not use for fitting where possible
+# Step 4 of the data build. Guesses details for each building (floors, shopfronts, roof colour,
+# tree types) from city records and the aerial photo, and writes them into public/world2.json.
+# Where it can, it checks its guesses against data it did not use.
 import json,math,struct,statistics as st
-R='/Users/anshkrishna/morningside/raw/'
-W=json.load(open('/Users/anshkrishna/morningside/public/world2.json'))
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo folder
+R=os.path.join(ROOT,'raw')+'/'
+W=json.load(open(os.path.join(ROOT,'public/world2.json')))
 L0,O0=40.8075,-73.9625;kx=111320*math.cos(math.radians(L0));ky=110990;A=math.radians(29);C,S=math.cos(A),math.sin(A)
 P=lambda lo,la:((lo-O0)*kx*C-(la-L0)*ky*S,-((lo-O0)*kx*S+(la-L0)*ky*C))
 def ins(x,z,r):
@@ -92,7 +96,7 @@ for p in W['trees']:
     if best:m+=1;out.append([x,z,round(max(4.5,min(21,4+best[2]*.55)),1),best[3][0],best[3][1]])
     else:out.append([x,z])
 W['trees']=out;print('trees',len(out),'with species and size',m)
-W.pop('roofs',None);json.dump(W,open('/Users/anshkrishna/morningside/public/world2.json','w'),separators=(',',':'))
+W.pop('roofs',None);json.dump(W,open(os.path.join(ROOT,'public/world2.json'),'w'),separators=(',',':'))
 # held-out check of the height fallback: predict floors from height on buildings where records exist
 k=[((b['y1']-b['y0'])/b['fl']) for b in W['bld3'] if b.get('fl')];print('median storey height %.2f m'%st.median(k))
 import random;random.seed(1);xs=[(b['y1']-b['y0'],b['fl']) for b in W['bld3'] if b.get('fl')];random.shuffle(xs);tr,te=xs[:len(xs)//2],xs[len(xs)//2:];s=st.median(h/f for h,f in tr);print('held-out floors error: old rule %.2f, learned %.2f'%(st.mean(abs(max(1,(h-.5)//3.2)-f) for h,f in te),st.mean(abs(round(h/s)-f) for h,f in te)))

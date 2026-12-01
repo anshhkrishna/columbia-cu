@@ -1,17 +1,16 @@
 {
   "name": "columbia-cu",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "A walkable 3D model of Columbia University's Morningside Heights campus that runs in the browser.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "vite",
-    "bake": "node tools/bake.mjs",
-    "build": "vite build"
+    "build": "vite build",
+    "preview": "vite preview",
+    "bake": "node tools/bake.mjs"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",
@@ -23,5 +22,9 @@
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
     "meshoptimizer": "^1.3.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anshhkrishna/columbia-cu.git"
   }
 }

@@ -1,3 +1,4 @@
+<!-- Helper page used by convert.mjs, pack.mjs and slim.mjs. They open it in a browser to do the work. -->
 <script type="module">
 import * as THREE from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {TGALoader} from 'three/addons/loaders/TGALoader.js';import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';import {Tree} from '@dgreenheck/ez-tree';
 const b64=async b=>new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});

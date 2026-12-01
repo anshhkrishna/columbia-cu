@@ -1,4 +1,7 @@
+# Step 2 of the data build. Reads the NYC 3D building model (raw/da13.gml) and writes raw/gml.json.
 import re,json,math
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo folder
 # EPSG:2263 -> lon/lat
 a=6378137.0;f=1/298.257222101;e=math.sqrt(2*f-f*f);r=math.radians
 def m(p):return math.cos(p)/math.sqrt(1-(e*math.sin(p))**2)
@@ -12,7 +15,7 @@ L0,O0=40.8075,-73.9625;kx=111320*math.cos(r(L0));ky=110990;A=r(29);C,S=math.cos(
 def loc(X,Y,Z):
     lo,la=inv(X,Y);E=(lo-O0)*kx;N=(la-L0)*ky;return [round(E*C-N*S,2),round(Z*FT-42,2),round(-(E*S+N*C),2)]
 out={};cur=None;typ=None;inr=False
-for ln in open('da13.gml',errors='ignore'):
+for ln in open(os.path.join(ROOT,'raw/da13.gml'),errors='ignore'):
     if '<bldg:Building ' in ln:cur=None;pend=True;faces=[]
     elif 'RoofSurface' in ln and '</' not in ln:typ='r'
     elif 'WallSurface' in ln and '</' not in ln:typ='w'
@@ -25,8 +28,8 @@ for ln in open('da13.gml',errors='ignore'):
             P=[loc(float(v[i]),float(v[i+1]),float(v[i+2])) for i in range(0,len(v)-3,3)]
             out.setdefault(cur,[]).append((typ+('i' if inr else ''),P))
 print(len(out))
-json.dump(out,open('gml.json','w'))
-w=json.load(open('../public/world.json'))['bld']
+json.dump(out,open(os.path.join(ROOT,'raw/gml.json'),'w'))
+w=json.load(open(os.path.join(ROOT,'raw/world.json')))['bld']
 def ins(x,z,R):
     c=False;j=len(R)-1
     for i in range(len(R)):

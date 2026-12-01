@@ -1,4 +1,5 @@
-// GPU crowd: bone matrices for every clip live in a texture per avatar, instances are skinned in the vertex shader.
+// The crowd of people. To draw hundreds of animated people quickly, each person's animation
+// is stored in a texture and the graphics card moves the bodies itself.
 import * as THREE from 'three';
 import {pmat,U} from './mats.js';
 const FPS=12,v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);

@@ -1,4 +1,5 @@
-// Traditions, staged. Facts checked against Columbia and Wikipedia pages; see README.
+// Campus traditions you can watch or join (Tree Lighting and others).
+// Facts were checked against Columbia and Wikipedia pages.
 import {AV} from './crowd.js';
 const BLUE=[.36,.55,.78,1],GOWN=[.30,.45,.66,3],COAT=[.03,.06,.2,2];
 export function makeMoments(c){

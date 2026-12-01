@@ -1,4 +1,5 @@
-// Terrain + campus terraces. Surfaces are stacked, so you can walk over AND under the Revson bridge.
+// The ground: hills, campus terraces, stairs and paths. Several walking surfaces can sit on
+// top of each other, so you can walk both over and under the Revson bridge. groundAt(x,z) gives the height.
 import * as THREE from 'three';
 export let hf;
 const inCampus=(x,z)=>x>-108&&x<128&&z>-296&&z<163;

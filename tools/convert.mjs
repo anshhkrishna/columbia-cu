@@ -1,5 +1,7 @@
-import fs from 'fs';import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW)('playwright-core');
-const b=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--use-angle=metal']});const p=await b.newPage();p.setDefaultTimeout(240000);p.on('pageerror',e=>console.log('PE',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,200)));
+// Turns source art (textures, trees, Rocketbox people from raw/) into the files in public/a and public/c.
+// Needs `npm run dev -- --port 5199` running. Usage: node tools/convert.mjs [tex|tree|av|crowd|clips]
+import fs from 'fs';import {createRequire} from 'module';const {chromium}=createRequire(process.env.PW||import.meta.url)(process.env.PW?'playwright-core':'playwright');
+const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=metal']});const p=await b.newPage();p.setDefaultTimeout(240000);p.on('pageerror',e=>console.log('PE',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,200)));
 await p.goto('http://localhost:5199/tools/convert.html');await p.waitForFunction('window.ready');
 const A=new URL('../public/a/',import.meta.url).pathname;fs.mkdirSync(A,{recursive:true});const W=(n,d)=>fs.writeFileSync(A+n,Buffer.from(d,'base64'));const what=process.argv[2];
 if(!what||what==='tex'){const ms=[];let i=0;for(const n of['red_bricks_04','marble_01','yellow_brick','concrete_wall_008','red_brick_pavers','concrete_pavement_02','asphalt_02','leafy_grass']){const r=await p.evaluate(n=>tex(n),n);W(`d${i}.jpg`,r.d);W(`n${i++}.jpg`,r.n);ms.push(r.m.map(v=>+v.toFixed(4)))}fs.writeFileSync(A+'means.json',JSON.stringify(ms));console.log(JSON.stringify(ms))}

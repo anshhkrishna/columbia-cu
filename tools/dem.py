@@ -1,5 +1,8 @@
+# Reads the ground height map raw/dem.tif. Used by bake2.py. h(x,z) gives the height.
 import struct,math,json
-d=open('/Users/anshkrishna/morningside/raw/dem.tif','rb').read()
+import os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # repo folder
+d=open(os.path.join(ROOT,'raw/dem.tif'),'rb').read()
 o=struct.unpack('<I',d[4:8])[0];n=struct.unpack('<H',d[o:o+2])[0];T={}
 for i in range(n):
     t,ty,c,v=struct.unpack('<HHII',d[o+2+12*i:o+14+12*i]);T[t]=(ty,c,v)
