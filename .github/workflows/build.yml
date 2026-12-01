@@ -1,9 +1,11 @@
-# Checks that the site still builds on every pull request and push to main.
+# Checks every pull request and push to main: the site builds, and the model rebuilds from its source data.
 name: build
 on:
   push:
     branches: [main]
   pull_request:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,3 +17,18 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/cache@v4
+        with:
+          path: raw
+          key: raw-${{ hashFiles('data/manifest.json') }}
+      - run: test -f raw/osm.json || python3 tools/fetch.py geo
+      - run: npm run rebuild
+      - name: public/world2.json must match its sources (run npm run rebuild and commit it)
+        run: git diff --exit-code --stat -- public/world2.json
