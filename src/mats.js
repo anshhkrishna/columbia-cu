@@ -40,7 +40,7 @@ export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'vary
  vec4 n5=nrm(5,p*.28,.6),n6=nrm(6,p*.45,.8),n4=nrm(4,p*.55,.8),n7=nrm(7,p*.5,1.),n3=nrm(5,p*.33,.5);
  vec2 jq=abs(fract(p/1.52)-.5)*1.52;float jw=max(fwidth(p.x),.008);float joint=smoothstep(.76-.02-jw,.76-.005,max(jq.x,jq.y))*smoothstep(.25,.03,jw);
  vec3 cG=vec3(.062,.079,.026)*mix(vec3(.8,.95,.8),vec3(1.6,1.3,1.0),big*.6+mid*.4)*mix(alb(7,p*.5,.75),alb(7,p*.13+.3,.6),.35);
- vec3 cP=vec3(.22,.088,.06)*alb(4,p*.55,.9)*(.75+.35*mid+.15*fine)*(1.-.25*smoothstep(.6,.95,big));
+ vec3 cP=vec3(.185,.078,.062)*alb(4,p*.55,.9)*(.75+.35*mid+.15*fine)*(1.-.25*smoothstep(.6,.95,big));
  vec3 cN=vec3(.40,.365,.32)*alb(5,p*.28,.75)*(.8+.25*mid+.1*big);
  {float inC=step(-118.,p.x)*step(p.x,135.);float band=max(step(2.6,p.y)*step(p.y,10.),max(step(-4.2,p.y)*step(p.y,21.2)*step(.5,gn),step(24.,p.y)*step(p.y,97.)));float hx=inC*band*step(abs(p.x-9.5),200.);if(hx*gn>.02){vec2 r=vec2(1.,1.732),u=p/.32;vec2 a=mod(u,r)-.5*r,b=mod(u-.5*r,r)-.5*r;vec2 gv=dot(a,a)<dot(b,b)?a:b;vec2 id=u-gv;vec2 ag=abs(gv);float ed=.5-max(dot(ag,normalize(vec2(1.,1.732))),ag.x);float fw2=fwidth(u.x);float jt=smoothstep(.06+fw2,.02,ed)*smoothstep(.6,.2,fw2);cN=mix(cN,vec3(.115,.118,.122)*(.75+.5*h21(floor(id*2.+.5)))*(.8+.35*mid)*(1.-.45*jt),hx);}}
  vec3 cA=vec3(.062,.063,.066)*alb(6,p*.45,.8)*(.8+.5*big*mid+.2*fine);
@@ -49,45 +49,47 @@ export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'vary
  vec2 nn=n7.xy*gr+n4.xy*pv+n5.xy*gn+n6.xy*asp+n3.xy*ct*.5;float w2=smoothstep(.6,.95,abs(Nw.y));nn*=w2;gN=normalize(Nw+vec3(nn.x,0.,nn.y)*.9);gR=.95*gr+(.72+.2*n4.w)*pv+(.62+.25*n5.w)*gn+(.75+.2*n6.w)*asp+.88*ct+.8*white;gR=clamp(gR,.4,1.);
  if(abs(Nw.y)<.5)gAlb=vec3(.4,.365,.32)*(.8+.2*mid);`});
 // walls with true parallax reveals, sash bars, blinds and lit interiors
-export const facade=()=>pmat('facade',{params:{vertexColors:true},vDecl:'attribute vec4 aW;attribute vec3 aK;attribute vec3 aT;varying vec4 vW;varying vec3 vK;varying vec3 vT;',vMain:'vW=aW;vK=aK;vT=aT;',
- decl:`varying vec4 vW;varying vec3 vK;varying vec3 vT;float bxs(vec2 p,vec2 h,vec2 fw){vec2 d=smoothstep(h+fw,h-fw,abs(p));return d.x*d.y;}`,
+export const facade=()=>pmat('facade',{params:{vertexColors:true},vDecl:'attribute vec4 aW,aF;attribute vec3 aK;attribute vec3 aT;varying vec4 vW,vF;varying vec3 vK;varying vec3 vT;',vMain:'vF=aF;vW=aW;vK=aK;vT=aT;',
+ decl:`varying vec4 vW,vF;varying vec3 vK;varying vec3 vT;float archIn(vec2 p,vec2 h,float ar){float r=length(vec2(p.x,max(0.,p.y-(h.y-h.x))));return ar>.5?max(abs(p.x)-h.x,max(-h.y-p.y,(p.y>h.y-h.x?r-h.x:-1.))):max(abs(p.x)-h.x,abs(p.y)-h.y);}float bxs(vec2 p,vec2 h,vec2 fw){vec2 d=smoothstep(h+fw,h-fw,abs(p));return d.x*d.y;}`,
  body:`float kd=vK.x;vec2 w=vW.xy;vec3 T=normalize(vT),B=normalize(cross(Nw,T));if(B.y<0.)B=-B;
  float big=vn(w*.08+vK.y),str=vn(vec2(w.x*1.3+vK.y,w.y*.07));
  if(kd<-.5){ // roofs
-  if(kd<-1.5){float sx=abs(fract(w.x/.62)-.5)*.62;float fx=fwidth(w.x);float sm=smoothstep(.05+fx,.01,abs(sx-.0));float lod=smoothstep(.4,.1,fx);float pat=vn(w*vec2(.9,.25)+vK.y);gAlb=mix(vec3(.17,.33,.27),vec3(.30,.46,.39),pat)*(.8+.3*vn(w*.2));gAlb*=1.-.35*sm*lod;gN=normalize(Nw+T*(fract(w.x/.62)-.5>0.?1.:-1.)*sm*.5*lod);gR=.62;}
-  else{gAlb*=alb(3,w*.2,.7)*(.8+.3*big)*(1.-.14*smoothstep(.3,.9,vn(w*.5)));gR=.95;}
+  if(kd<-1.5){float sx=abs(fract(w.x/.62)-.5)*.62;float fx=fwidth(w.x);float sm=smoothstep(.05+fx,.01,abs(sx-.0));float lod=smoothstep(.4,.1,fx);float pat=vn(w*vec2(.9,.25)+vK.y);gAlb=(gAlb.r+gAlb.g+gAlb.b>2.5?mix(vec3(.17,.33,.27),vec3(.30,.46,.39),pat):gAlb*mix(.82,1.15,pat))*(.8+.3*vn(w*.2));gAlb*=1.-.35*sm*lod;gN=normalize(Nw+T*(fract(w.x/.62)-.5>0.?1.:-1.)*sm*.5*lod);gR=.62;}
+  else{gAlb*=alb(3,w*.2,.55)*(.88+.2*big)*(1.-.14*smoothstep(.3,.9,vn(w*.5)));gR=.95;}
  }else{
  vec2 bay=kd<.5?vec2(2.9,3.2):kd<1.5?vec2(3.7,4.25):kd<2.5?vec2(1.6,3.8):kd<3.5?vec2(4.6,6.2):vec2(3.1,3.9);
  vec2 hw=kd<.5?vec2(.55,.86):kd<1.5?vec2(.66,1.22):kd<2.5?vec2(.72,1.5):kd<3.5?vec2(.8,2.1):vec2(.75,1.1);
+ if(vF.x>.1){bay=vF.yx;hw=vec2(bay.x*.21,vF.x*.30);if(kd>1.5&&kd<2.5)hw=vec2(bay.x*.44,vF.x*.40);if(kd>2.5&&kd<3.5)hw=vec2(min(.85,bay.x*.2),vF.x*.33);}
  float n=max(1.,floor(vW.z/bay.x));float bw=vW.z/n;float v0=kd>.5&&kd<1.5?.75:kd>2.5?.9:.2;vec2 pp=vec2(w.x/bw,(w.y-v0)/bay.y);vec2 id=floor(pp);vec2 q=(fract(pp)-.5)*vec2(bw,bay.y);
- vec2 fw=max(fwidth(w),vec2(.004));float px=max(fw.x/hw.x,fw.y/hw.y);float lod=smoothstep(.9,.35,px);
+ float fl=mod(vF.w,2.),aro=floor(vF.w/2.)-1.;float ar=step(abs(id.y-aro),.1);if(ar>.5)hw=vec2(min(bay.x*.27,hw.x*1.35),vF.x*.42);if(fl>.5&&id.y<.5)hw=vec2(0.);vec2 fw=max(fwidth(w),vec2(.004));float px=max(fw.x/hw.x,fw.y/hw.y);float lod=smoothstep(.9,.35,px);
  float ok=step(bay.x*.62,vW.z)*step(0.,id.y)*step((id.y+1.)*bay.y+v0,vW.w-.5);if(kd<.5){float nn=h21(vec2(vK.y,7.));hw.x*=.8+.5*nn;}
  int ly=kd<.5?(vK.z<.5?0:2):kd<1.5?0:kd<2.5?3:1;float sc=kd<.5||kd>0.5&&kd<1.5?.42:kd<2.5?.2:.28;
  vec3 base=gAlb*alb(ly,w*sc,kd<1.5?.75:.7);vec4 nt=nrm(ly,w*sc,.75);float rgh=mix(.7,1.,nt.w);
  vec3 lime=vec3(.50,.455,.375)*alb(1,w*.28,.6);vec4 nl=nrm(1,w*.28,.8);float isL=0.;
- if(kd>.5&&kd<1.5){isL=step(w.y,5.);isL=max(isL,step(vW.w-1.5,w.y));float band=step(abs(w.y-5.2),.28);isL=max(isL,band);vec2 sr=abs(q)-hw;float surr=step(max(sr.x-.26,sr.y-.3),0.)*ok;isL=max(isL,surr);
+ if(kd>.5&&kd<1.5){float bs=vF.z>0.?vF.z:5.;isL=step(w.y,bs);isL=max(isL,step(vW.w-1.5,w.y));float band=step(abs(w.y-bs-.2),.28);isL=max(isL,band);vec2 sr=abs(q)-hw;float surr=step(archIn(q,hw+vec2(.26,.3),ar),0.)*ok*step(.01,hw.x);isL=max(isL,surr);
    float key=step(abs(q.x),.24+.1*(q.y-hw.y))*step(hw.y,q.y)*step(q.y,hw.y+.62)*ok;isL=max(isL,key);
-   if(w.y<5.){float jy=abs(fract(w.y/.62)-.5)*.62,jx=abs(fract(w.x/1.24+floor(w.y/.62)*.5)-.5)*1.24;float g1=smoothstep(.285-fw.y,.30,jy);float g2=smoothstep(.595-fw.x,.61,jx);lime*=1.-.5*max(g1,g2)*lod;}
+   if(w.y<bs){float jy=abs(fract(w.y/.62)-.5)*.62,jx=abs(fract(w.x/1.24+floor(w.y/.62)*.5)-.5)*1.24;float g1=smoothstep(.285-fw.y,.30,jy);float g2=smoothstep(.595-fw.x,.61,jx);lime*=1.-.5*max(g1,g2)*lod;}
    float qu=min(w.x,vW.z-w.x);float quo=step(qu,mix(.45,.8,step(.5,fract(w.y/1.3))))*step(6.,vW.z);isL=max(isL,quo);}
  if(kd<.5){float sill=step(abs(q.x),hw.x+.12)*step(abs(q.y+hw.y+.09),.09)*ok;float lin=step(abs(q.x),hw.x+.1)*step(abs(q.y-hw.y-.13),.13)*ok;isL=max(isL,max(sill,lin)*.85);isL=max(isL,step(w.y,vK.y>45.?4.:.9)*.9);isL=max(isL,step(vW.w-.55,w.y));}
  base=mix(base,lime,isL);nt=mix(nt,nl,isL);
  gAlb=base*(.72+.22*big+.28*str);gAlb*=mix(.62,1.,smoothstep(0.,1.6,w.y));gN=normalize(Nw*nt.z+T*nt.x+B*nt.y);gR=rgh*.95;
  gAlb*=1.-.35*ok*step(abs(q.x),hw.x+.1)*smoothstep(-hw.y-1.6,-hw.y,q.y)*step(q.y,-hw.y)*.6;
- float win=bxs(q,hw,fw)*ok;
+ float sdw=archIn(q,hw,ar);float win=smoothstep(fw.x,-fw.x,sdw)*ok*step(.01,hw.x);
  float cover=ok*4.*hw.x*hw.y/(bw*bay.y);
  vec3 Vd=normalize(vWP-cameraPosition);vec3 vt=vec3(dot(Vd,T),dot(Vd,B),dot(Vd,Nw));float dz=max(-vt.z,.06);
+ float shop=0.;if(fl>.5&&w.y>0.&&w.y<vF.x&&vW.z>3.){float sb=vW.z/max(1.,floor(vW.z/5.2));float si=floor(w.x/sb);vec2 sq=vec2(fract(w.x/sb)*sb-sb*.5,w.y);float hs=h21(vec2(si,vK.y));float sh=vF.x;vec3 sc3=.5+.5*cos(6.28*(hs+vec3(0.,.33,.67)));sc3=mix(vec3(.05),sc3*.35,step(.35,hs));float sgn=step(sh*.76,sq.y)*step(sq.y,sh*.95)*step(abs(sq.x),sb*.46);float gls=step(.45,sq.y)*step(sq.y,sh*.73)*step(abs(sq.x),sb*.45);float mu=max(step(abs(abs(sq.x)-sb*.15),.04),step(abs(sq.y-sh*.58),.03));float door=step(abs(sq.x-sb*.28),.55)*step(sq.y,sh*.6);gls=max(gls,door*step(.1,sq.y));float let=step(.5,fract(sq.x*2.6+hs*9.))*step(.3,h21(vec2(floor(sq.x*2.6+hs*9.),hs)))*step(abs(sq.y-sh*.855),sh*.05)*step(abs(sq.x),sb*.32);gAlb=mix(gAlb,sc3,sgn);gAlb=mix(gAlb,vec3(.75),let*sgn*lod);vec3 inn=mix(vec3(.07,.06,.05),vec3(.22,.17,.12),vn(sq*vec2(1.6,2.3)+hs*7.));gAlb=mix(gAlb,mix(inn,vec3(.05),mu),gls);gR=mix(gR,.07,gls*(1.-mu));gE+=vec3(1.,.8,.55)*gls*(1.-mu)*(.04+uNight*.9)*(.4+.8*vn(sq*1.3+hs*5.))+sc3*sgn*uNight*1.2;shop=1.;}
  vec3 cw=gAlb;vec3 nw=gN;float rw=gR;vec3 ew=vec3(0.);
  float dep=kd>1.5&&kd<2.5?.12:.26;vec2 q2=q+vt.xy/dz*dep;
- bool rev=abs(q2.x)>hw.x||abs(q2.y)>hw.y;
+ bool rev=archIn(q2,hw,ar)>0.;
  float r1=h21(id+vK.y),r2=h21(id*1.7+vK.y+3.);
  if(rev){vec3 rn=abs(q2.x)-hw.x>abs(q2.y)-hw.y?-T*sign(q2.x):-B*sign(q2.y);cw=mix(base,lime,.5)*.62;nw=dot(Nw,uSun)<.05?Nw:rn;rw=.9;}
- else{vec2 e=hw-abs(q2);float fr=.07;float mk=kd>1.5&&kd<2.5?0.:1.;float bar=max(step(e.x,fr),step(e.y,fr));bar=max(bar,step(abs(q2.y),.05));
+ else{vec2 e=hw-abs(q2);float fr=.07;if(ar>.5)e=vec2(-archIn(q2,hw,ar),1.);float mk=kd>1.5&&kd<2.5?0.:1.;float bar=max(step(e.x,fr),step(e.y,fr));bar=max(bar,step(abs(q2.y),.05));
   vec2 g=kd<.5?vec2(1.,1.):vec2(3.,3.);vec2 gq=fract((q2/hw*.5+.5)*vec2(g.x,g.y*2.))-.5;vec2 gs=2.*hw/vec2(g.x,g.y*2.);float mun=mk*max(step((.5-abs(gq.x))*gs.x,.018),step((.5-abs(gq.y))*gs.y,.018))*step(.1,px<.06?1.:0.);if(kd<.5)mun*=0.;bar=max(bar,mun);
   if(bar>.5){cw=kd>1.5&&kd<2.5?vec3(.10,.105,.11):(h21(vec2(vK.y,2.))>.45?vec3(.42,.41,.37):vec3(.05,.07,.06));rw=.5;nw=Nw;}
   else{float rd=2.6;vec2 q3=q2+vt.xy/dz*rd;vec3 room=mix(vec3(.05,.045,.04),vec3(.13,.11,.09),r1)*(1.-.5*smoothstep(0.,3.,length(q3)*.5));float bl=hw.y*(1.-2.*r2*step(.35,r1));float blind=step(bl,q2.y)*step(.35,r1);room=mix(room,vec3(.33,.31,.27)*(.85+.15*sin(q2.y*90.)*lod),blind*.85);
    cw=room*.8;rw=.04;nw=normalize(Nw+T*(r1-.5)*.025+B*(r2-.5)*.025);float lit=step(kd<.5?.55:.5,h21(id*2.3+vK.y+1.));vec3 lc=mix(vec3(1.,.66,.32),vec3(1.,.86,.66),r2);ew=lc*lit*uNight*(.5+.9*blind+.5*r1)*1.1;}}
  vec3 avgc=mix(gAlb,vec3(.055,.06,.065),cover*.8);
- gAlb=mix(mix(gAlb,vec3(.055,.06,.065),cover*.75),mix(gAlb,cw,win),lod);gN=normalize(mix(gN,nw,win*lod));gR=mix(mix(gR,.35,cover*.5),mix(gR,rw,win),lod);gE=mix(vec3(1.,.72,.4)*cover*.22*uNight,ew*win,lod);
+ gAlb=mix(mix(gAlb,vec3(.055,.06,.065),cover*.75),mix(gAlb,cw,win),lod);gN=normalize(mix(gN,nw,win*lod));gR=mix(mix(gR,.35,cover*.5),mix(gR,rw,win),lod);if(shop<.5)gE=mix(vec3(1.,.72,.4)*cover*.22*uNight,ew*win,lod);
  }`});
 export const leafMat=(map,key)=>pmat('leaf'+key,{params:{map,alphaTest:.42,side:THREE.DoubleSide,roughness:.75},vDecl:'varying vec3 vIC;',vMain:`
  #ifdef USE_INSTANCING_COLOR
