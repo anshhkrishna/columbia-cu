@@ -64,7 +64,7 @@ The entries above only show the format. `at` is `[latitude, longitude]`. Every e
 
 | field | meaning |
 |---|---|
-| `fl` | number of floors |
+| `fl` | number of floors (0 in the model means unknown) |
 | `yr` | year built |
 | `rt` | 1 if there are shops at street level |
 | `cls` | first letter of the NYC building class |
