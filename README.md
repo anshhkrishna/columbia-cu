@@ -1,5 +1,7 @@
 # columbia-cu
 
+[![build](https://github.com/anshhkrishna/columbia-cu/actions/workflows/build.yml/badge.svg)](https://github.com/anshhkrishna/columbia-cu/actions/workflows/build.yml)
+
 A 3D model of Columbia University's Morningside Heights campus, built at real size. You can walk around it in your web browser.
 
 Try it: https://columbia-cu.vercel.app

@@ -26,5 +26,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/anshhkrishna/columbia-cu.git"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
