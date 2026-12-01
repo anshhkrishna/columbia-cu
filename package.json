@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "bake": "node tools/bake.mjs"
+    "bake": "node tools/bake.mjs",
+    "data": "python3 tools/fetch.py",
+    "rebuild": "node tools/bake.mjs && python3 tools/bake2.py && python3 tools/learn.py && python3 tools/fix.py"
   },
   "keywords": [],
   "author": "",

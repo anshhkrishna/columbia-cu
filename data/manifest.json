@@ -1,0 +1,36 @@
+{
+  "tag": "data-2026-12-01",
+  "base": "https://github.com/anshhkrishna/columbia-cu/releases/download/",
+  "packs": {
+    "geo": {
+      "file": "geo.tar.gz",
+      "bytes": 74857768,
+      "sha256": "6a7c67cf9ee4f3eda2e047ba5f23f1364820fafcb8445d088901607f0530191a",
+      "what": "maps, city records, ground heights, aerial photo mosaics. enough to rebuild public/world2.json"
+    },
+    "gml": {
+      "file": "da13.gml.gz",
+      "bytes": 43998273,
+      "sha256": "0f475dc67bc81f788a6ee477cf92b9b6cb576e57e5b1a0240eac981ed034f3e4",
+      "what": "the full NYC 3D building model for this area, only needed to re-run tools/gml.py (596 MB unpacked)"
+    },
+    "ortho": {
+      "file": "ortho.tar.gz",
+      "bytes": 9678561,
+      "sha256": "cde82e205d8ffbc1e0985724b872d95a7a44166966a4d42848e90f6dbf3f2384",
+      "what": "the 2024 aerial photo tiles behind the mosaics"
+    },
+    "art": {
+      "file": "art.tar.gz",
+      "bytes": 22434951,
+      "sha256": "b48e8aa6f385af32567f9b731e22da54d44c1bacb6d1f8cbef0db3b52d09b577",
+      "what": "original textures and skies"
+    },
+    "people": {
+      "file": "people.tar.gz",
+      "bytes": 505623783,
+      "sha256": "6413a28023730bbdf1500d2b729127b84d73e3a41970da671d9c8ff30af7aba8",
+      "what": "original Rocketbox people and animations (1.1 GB unpacked)"
+    }
+  }
+}

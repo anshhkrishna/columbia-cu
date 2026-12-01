@@ -57,6 +57,7 @@ Most changes only touch `src/`.
 | `src/content.js` | names and notes for places, and the map's jump points |
 | `src/style.css` | look of the buttons and panels |
 | `public/` | finished data and art the app loads (see below) |
+| `data/` | corrections made by hand, and the list of source data downloads |
 | `tools/` | scripts that made the files in `public/` |
 
 ## Coordinates
@@ -78,16 +79,16 @@ All positions are in metres.
 
 You do not need to rebuild these to work on the app. They are already in the repo.
 
-## Rebuilding the data (optional)
+## The source data
 
-The scripts in `tools/` build `public/` from source data kept in a `raw/` folder. `raw/` is **not** in the repo because it is large. To rebuild, you must download the sources yourself (listed under "Where the data comes from") and put them in `raw/`.
+All the source data is public. [DATA.md](DATA.md) lists every file, where it came from, its license, and how to fix a mistake.
 
-Order of steps:
+```
+npm run data      # download the map data into raw/ (75 MB)
+npm run rebuild   # rebuild public/world2.json from it
+```
 
-1. `npm run bake`: map data in `raw/` becomes `raw/world.json`
-2. `python3 tools/gml.py`: NYC 3D model (`raw/da13.gml`) becomes `raw/gml.json`
-3. `python3 tools/bake2.py`: adds ground heights and writes `public/world2.json`
-4. `python3 tools/learn.py`: adds building details (floors, shopfronts, roof colour) to `public/world2.json`
+You need Python 3. A check on GitHub rebuilds `public/world2.json` on every pull request to make sure it matches its sources.
 
 Other tools:
 
@@ -107,7 +108,7 @@ Guessed or made by hand:
 - some terrace heights
 - how the traditions are staged
 
-`tools/learn.py` guesses each building's details from public records. Tested on buildings it had not seen, its average error in number of floors went from 1.19 to 0.48. The landmark fronts were modelled from geotagged Wikimedia Commons photos. The photos were used only as reference and are not in this repo.
+`tools/learn.py` guesses each building's details from public records. Tested on buildings it had not seen, its average error in number of floors went from 1.19 to 0.48. The landmark fronts were modelled from geotagged Wikimedia Commons photos. The photos were used only as reference and are not in this repo. `tools/photos.py` downloads them with their credits.
 
 ## Where the data comes from
 
@@ -124,4 +125,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-The code is under the MIT license (see `LICENSE`). Data and art from the sources above keep their own licenses.
+The code is under the MIT license (see `LICENSE`). Data and art from the sources above keep their own licenses. `public/world2.json` is under the ODbL because part of it comes from OpenStreetMap. See [DATA.md](DATA.md).
