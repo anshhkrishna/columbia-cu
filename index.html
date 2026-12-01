@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Morningside</title><meta name="description" content="An unofficial, walkable full-scale model of Columbia's Morningside Heights campus.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1e8d6'/%3E%3Cpath d='M5 25h22M7 22h18M9 22v-8m4.6 8v-8m4.7 8v-8M23 22v-8M8 13h16a8 7 0 0 0-16 0z' stroke='%231d4f7c' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital@0;1&display=swap">
+<link rel="stylesheet" href="./src/style.css"></head><body>
+<canvas id="c" tabindex="0" aria-label="3D campus view"></canvas>
+<section id="cover"><div class="sheet"><p class="no">Sheet 1 of 1 <span>Scale 1:1</span></p><h1>Morningside</h1>
+<p class="sub">A walkable model of Columbia's campus, from Grant's Tomb to St. John the Divine. Over a thousand people live in it, and eighteen traditions.</p>
+<button id="go" disabled>Laying bricks…</button>
+<dl class="keys"><div><dt>W A S D</dt><dd>walk</dd></div><div><dt>Shift</dt><dd>run</dd></div><div><dt>Space</dt><dd>jump</dd></div><div><dt>Drag</dt><dd>look</dd></div><div><dt>B</dt><dd>scooter</dd></div><div><dt>T</dt><dd>tunnels &amp; map</dd></div><div><dt>Y</dt><dd>traditions</dd></div><div><dt>X</dt><dd>sit down</dd></div><div><dt>F</dt><dd>join in</dd></div></dl>
+<p class="fine">Unofficial fan project, not affiliated with Columbia University. Map data © OpenStreetMap contributors (ODbL) and NYC Open Data. Aerial survey and 3D buildings: City of New York. Avatars: Microsoft Rocketbox (MIT). Materials and skies: Poly Haven (CC0).</p></div></section>
+<div id="hud" hidden><div id="place"><b></b><span></span></div>
+<div id="mini"><canvas width="360" height="360"></canvas></div>
+<div id="bar"><button data-a="owls"><i id="oc">0</i>/12 owls</button><button data-a="trad"><i id="tc">0</i>/<i id="tn">18</i> traditions</button><button data-a="map">Tunnels</button><button data-a="time">Afternoon</button><button data-a="snow" aria-pressed="false">Snow</button><button data-a="scoot" aria-pressed="false">Scooter</button><button data-a="sit">Sit</button><button data-a="who">Change person</button><button data-a="view">First person</button><button data-a="sound" aria-pressed="true">Sound</button></div>
+<div id="mom" hidden><b></b><span></span><div><button id="momact"></button><button id="momend">End</button></div></div><div id="toast" role="status"></div><div id="stick"><i></i></div><button id="jump" aria-label="Jump">↑</button></div>
+<section id="panel" hidden><div class="sheet wide"><button class="x" aria-label="Close">Close</button><div id="pbody"></div></div></section>
+<script type="module" src="./src/main.js"></script></body></html>
