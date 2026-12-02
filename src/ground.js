@@ -12,9 +12,14 @@ export const slabs=[
  S(-97,128,21,24,-1.1,-2.3,'z',8),S(-108,128,24,156,-2.3),S(-108,50,156,163,-2.3),S(66,128,156,163,-2.3),
  S(50,66,156,164,-2.3,-4.2,'z',13),
  S(-41,58,-18,-9.5,.4,-1.1,'z',10),S(-41,58,-9.5,-6,-1.1),S(-44,61,-37,-18,.4),
+ // the broad flight up to Butler's door, and the landing in front of it
+ S(-2,22.2,102.6,106.6,-2.3,-.8,'z',10),S(-2,22.2,106.6,112.3,-.8),
  S(-13,33,-43,-37,2.3,.4,'z',12),S(-13,33,-49,-43,2.3),S(-13,33,-54,-49,4.3,2.3,'z',13),
  S(-44,-13,-48,-37,4.1,.4,'z'),S(33,61,-48,-37,4.1,.4,'z'),S(-44,-13,-56,-48,4.3),S(33,61,-56,-48,4.3),S(-13,33,-56,-54,4.3),
- S(-108,128,-296,-56,4.3),S(-108,-44,-56,-6,4.3),S(61,128,-56,-6,4.3),
+ S(-108,128,-296,-235.5,4.3),S(-108,-80,-235.5,-222,4.3),S(-56,128,-235.5,-222,4.3),S(-108,128,-222,-56,4.3),
+ // the sunken court in front of the Dodge gym doors, and the stair down to it
+ S(-80,-56,-235.5,-222,.3),S(-64,-56,-235.5,-232,.3,4.3,'x',25),
+ S(-108,-44,-56,-6,4.3),S(61,128,-56,-6,4.3),
  S(-44,-36,-30,-24,4.3,.4,'x',22),S(53,61,-30,-24,.4,4.3,'x',22),
  S(-7,27,-67,-60,6.4,4.3,'z',13),S(-10,30,-77,-67,6.4),
  S(-60,-50,-6,2,4.3,-1.1,'z',28),S(67,77,-6,2,4.3,-1.1,'z',28),
@@ -22,6 +27,8 @@ export const slabs=[
 ];
 export const top=(s,x,z)=>{if(s.y0===s.y1)return s.y0;const t=s.ax==='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);return s.y0+(s.y1-s.y0)*t};
 export const STEP=.62;
+// raised lawns on Pupin Plaza, measured from the 2024 aerial photo: x0,z0,x1,z1
+export const PLANTERS=[[-74,-274,-63,-270],[-45,-274,-33.5,-270],[-74,-265,-59,-250],[-49,-265,-33.5,-250],[-74,-245,-59,-238],[-41,-245,-33.5,-237.5]];
 export function groundAt(x,z,y=1e9){let h=terrain(x,z),blocked=h>y+STEP;for(const s of slabs){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const t=top(s,x,z);if(t>y+STEP){if(!s.bridge&&!s.look)blocked=true}else if(t>h)h=t}return{h,blocked}}
 
 
@@ -52,9 +59,23 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  for(const[a,b]of[[-41,-32],[-30.4,-22.4],[-21,-14.6],[33,39.8],[41.4,48],[49.6,58]])for(const[e,f]of[[-35.8,-29],[-25.4,-18.6]])R(Gs,a,e,b,f);
  R(Gn,-21,-32,-8,-22);R(Gn,27,-32,40,-22);
  R(Br,-118,-9.6,135,-4);R(Gn,-118,3,135,9.6);R(Br,-118,15.8,135,21);R(Gs,-96,-3.8,5,3);R(Gs,14,-3.8,120,3);R(Gs,-96,9.6,5,15.8);R(Gs,14,9.6,120,15.8);R(Gn,5,-4,14,21);R(Gn,-41,-4,-36,16);R(Gn,55,-4,60,16);
- R(Gn,-35,21,54,30);R(Gs,-34.5,30,-1.6,104);R(Gs,19.5,30,52.4,104);R(Gn,-.6,24,18.6,111);R(Gs,4.6,31.5,13.3,92);R(Gn,-15,97,33,111);
+ R(Gn,-35,21,54,30);R(Gs,-34.5,30,-1.6,104);R(Gs,19.5,30,52.4,104);R(Gn,-.6,24,18.6,111);R(Gs,4.6,31.5,13.3,92);R(Gn,-15,97,33,112.6);
  R(Br,-41,24,-35,163);R(Br,54,24,59,163);R(Gs,-66,49,-41.8,86);R(Gs,59.6,45,84,89);R(Gs,59.6,94,84,109);R(Gn,-81,54,-71,87);R(Gs,-79,57,-73,84);R(Gs,66,115,84,128);
  R(Br,128,-84,162,-38);R(Gs,140,-78,149,-44);
+ // stairs are stone, whatever the lawn or path beside them is
+ // ---- corrections measured from the 2024 aerial photo
+ // north of Low: the two brick walks sit closer to the library than first traced, with lawn right up to them
+ R(Gs,-46,-160,-35.5,-116);R(Br,-35.5,-162,-30.5,-112);R(Gn,-60,-139.8,-35.5,-138.4);
+ R(Br,-30.5,-142,-11,-112);R(Gs,-21,-138,-9,-122);R(Br,-19,-159,-6,-142);R(Gn,-17.5,-157.5,-7.5,-143.5);R(Gs,-15,-155,-10,-146);
+ R(Br,20,-142,47,-112);R(Gs,28,-138,40,-122);R(Br,25,-159,38,-142);R(Gn,26.5,-157.5,36.5,-143.5);R(Gs,29,-155,34,-146);R(Gs,39,-160,47,-143);
+ R(Br,47,-165,53,-58);R(Gs,53.5,-132,63.5,-118);R(Gs,53.5,-108,63.5,-99);R(Gs,53.5,-95,63.5,-85);
+ // Avery plaza is paved (the library extension is underneath): brick with a granite grid and a few tree pits
+ R(Br,83,-176,110,-112);for(let z=-172;z<-114;z+=8)R(Gn,83,z,110,z+.6);for(const x of[83,92,101,109.4])R(Gn,x,-176,x+.6,-113);for(const[x,z]of[[87,-158],[94,-150],[87,-142],[94,-134],[87,-126]])R(Gs,x,z,x+4.4,z+4.4);
+ // the paved strip beside Uris: brick squares in a granite grid, with a roundel
+ R(Br,-27.5,-278,-17.5,-236);for(let z=-278;z<-236;z+=5.2)R(Gn,-27.5,z,-17.5,z+.5);for(const x of[-27.5,-22.7,-18])R(Gn,x,-278,x+.5,-236);g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,3.4,0,7);g.fill();g.fillStyle=Br;g.beginPath();g.arc(-24.4,-252,2.5,0,7);g.fill();g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,1,0,7);g.fill();
+ // Pupin Plaza: grey pavers and six raised lawns, with the gym court cut into its south edge
+ R(Cn,-86,-277,-27.5,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
+ R(Cn,-60,-6,-50,2);R(Cn,67,-6,77,2);R(Gn,-7,-67,27,-60);R(Gn,-97,21.2,128,24);
  return c}
 export let sampleMask;
 export function buildGround(scene,w,matG,stone,maxTex){

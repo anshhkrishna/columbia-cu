@@ -24,7 +24,7 @@ export function populate(c){
  for(let k=0;k<(34*K|0);k++)group(-40+rnd()*98,-35+rnd()*16,2+(rnd()*3|0));
  for(let k=0;k<(26*K|0);k++)group(-90+rnd()*205,rnd()<.5?-7+rnd()*2:17+rnd()*3,2+(rnd()*3|0));
  for(let k=0;k<(12*K|0);k++)group(-14+rnd()*48,-46+rnd()*1.5,2+(rnd()*2|0));
- for(const[x,z]of[[-38,60],[56.5,52],[56.5,80],[-38,90],[10,101],[0,103],[22,102],[-70,48],[-90,-60],[-40,-100],[54,-120],[95,-130],[-60,-164],[10,-163],[-40,-250],[90,44],[70,120],[-62,94],[145,-70],[134,6],[-114,10],[-114,60],[-114,-40],[134,60],[134,-100]])if(rnd()<K+.1)group(x,z,2+(rnd()*3|0));
+ for(const[x,z]of[[-38,60],[56.5,52],[56.5,80],[-38,90],[10,101],[0,103],[22,102],[-70,48],[-90,-60],[-40,-100],[54,-120],[95,-130],[-60,-164],[10,-163],[-40,-250],[90,44],[70,120],[-62,94],[145,-70],[134,6],[-114,10],[-114,60],[-114,-40],[134,60],[134,-100],[-55,-246],[-30,-262],[-70,-256],[-24,-244],[96,-166],[91,-120],[104,-146],[-33,-128],[50,-100],[10,-166],[-33,-90],[50,-140],[-62,-150],[-70,-126],[30,-166],[-45,-170],[72,-70],[-68,-229]])if(rnd()<K+.1)group(x,z,2+(rnd()*3|0));
  // the sundial, always occupied
  for(let k=0;k<9*K;k++){const a=k/9*6.283+rnd()*.3;put({x:9.5+Math.cos(a)*3.15,y:-.8,z:18.5+Math.sin(a)*3.15,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),clip:sitClip(),pr:rnd()<.3?[['cup',.3,.06,0]]:[]})}
  // benches
@@ -38,6 +38,25 @@ export function populate(c){
  A.prop('disc',new G.CylinderGeometry(.14,.135,.03,20),plain('#e8e6df',.5,0,'ds'),6);
  const disc=new G.Mesh(new G.CylinderGeometry(.14,.13,.03,22),plain('#dfe9f2',.5,0,'ds'));disc.castShadow=true;c.shade(disc.material);scene.add(disc);const f1=put({x:-28,y:-2.3,z:46,ry:0,clip:'idle',av:16}),f2=put({x:-9,y:-2.3,z:88,ry:0,clip:'idle',av:17});f1.ry=Math.atan2(-(f2.x-f1.x),-(f2.z-f1.z));f2.ry=f1.ry+Math.PI;
  tick.push(t=>{const u=(t%7)/3.5,fw=u<1,k=u%1;const a=fw?f1:f2,b=fw?f2:f1;const fly=Math.min(1,k/.75);disc.position.set(lerp(a.x,b.x,fly),-2.3+1.2+Math.sin(fly*Math.PI)*2.2,lerp(a.z,b.z,fly)+Math.sin(fly*Math.PI)*2);disc.rotation.set(.2,t*14,.1);a.clip=k<.22?'wave':'look';b.clip=k>.6?'cheer':'idle';disc.visible=base.length>0&&A.ag.includes(f1)});
+ // ---- volleyball on the east lawn: a net, two a side, and a ball that keeps going over
+ {const gy=-2.3,cx=36,cz=62,face=(a,x,z)=>{a.ry=Math.atan2(-(x-a.x),-(z-a.z))},mk=(g,m,x,y,z)=>{const o=new G.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;c.shade(m);scene.add(o);return o};
+  const pm=plain('#d8d4c8',.5,.3,'vpost'),parts=[];for(const s of[-1,1])parts.push(mk(new G.CylinderGeometry(.045,.045,2.5,10),pm,cx+s*4.7,gy+1.25,cz));
+  const nc=document.createElement('canvas');nc.width=512;nc.height=64;const ng=nc.getContext('2d');ng.strokeStyle='#1a1a1a';ng.lineWidth=1.6;for(let x=0;x<=512;x+=8){ng.beginPath();ng.moveTo(x,0);ng.lineTo(x,64);ng.stroke()}for(let y=0;y<=64;y+=8){ng.beginPath();ng.moveTo(0,y);ng.lineTo(512,y);ng.stroke()}ng.fillStyle='#f4f2ea';ng.fillRect(0,0,512,7);ng.fillRect(0,58,512,6);
+  const nt=new G.CanvasTexture(nc);nt.colorSpace=G.SRGBColorSpace;nt.anisotropy=4;parts.push(mk(new G.PlaneGeometry(9.4,1),new G.MeshStandardMaterial({map:nt,alphaTest:.35,side:G.DoubleSide,roughness:.9,name:'vnet'}),cx,gy+1.95,cz));
+  const ball=mk(new G.SphereGeometry(.105,16,12),plain('#efe9d6',.6,0,'vball'),cx,gy+2,cz);
+  const V=[[cx-2.2,cz-4.2],[cx+2,cz+4.6],[cx+2.4,cz-5.6],[cx-2.4,cz+5.4]].map(([x,z],i)=>put({x,y:gy,z,ry:z<cz?Math.PI:0,clip:'idle',av:[3,12,15,6][i]}));
+  const mine=new Set(V),out=base.filter(a=>!mine.has(a)&&a!==f1&&a!==f2&&a.x>cx-7&&a.x<cx+7&&a.z>cz-9&&a.z<cz+9);A.remove(out);
+  tick.push(t=>{const on=A.ag.includes(V[0]);ball.visible=on;for(const o of parts)o.visible=on;if(!on)return;const T0=1.45,n=Math.floor(t/T0),k=t/T0-n,a=V[n%4],b=V[(n+1)%4];ball.position.set(lerp(a.x,b.x,k),gy+2.1+Math.sin(k*Math.PI)*2.6-.2*k,lerp(a.z,b.z,k)+(a.z<cz?.4:-.4)*(1-2*k));ball.rotation.set(t*5,t*3,0);
+   for(const p of V){p.clip=p===a?(k<.3?'cheer':'look'):p===b?(k>.72?'cheer':'look'):'idle';if(p===a||p===b)face(p,ball.position.x,ball.position.z)}})}
+ // ---- spikeball: four round a little trampoline net, hitting a ball down onto it
+ {const gy=-2.3,cx=37,cz=90,mk=(g,m,y)=>{const o=new G.Mesh(g,m);o.position.set(cx,gy+y,cz);o.castShadow=true;c.shade(m);scene.add(o);return o};
+  const parts=[mk(new G.TorusGeometry(.46,.022,8,32).rotateX(Math.PI/2),plain('#e8c21c',.5,0,'sring'),.2),mk(new G.CylinderGeometry(.45,.45,.012,28),plain('#141414',.9,0,'snet'),.2)];for(let i=0;i<4;i++){const l=new G.Mesh(new G.CylinderGeometry(.014,.014,.2,6),parts[0].material);l.position.set(cx+Math.cos(i*1.571+.8)*.46,gy+.1,cz+Math.sin(i*1.571+.8)*.46);scene.add(l);parts.push(l)}
+  const ball=mk(new G.SphereGeometry(.05,12,10),plain('#f1d21f',.5,0,'sball'),1);
+  const S=[0,1,2,3].map(i=>{const a=i*1.571+.5,x=cx+Math.cos(a)*1.75,z=cz+Math.sin(a)*1.75;return put({x,y:gy,z,ry:Math.atan2(-(cx-x),-(cz-z)),clip:'idle',av:[10,1,17,5][i]})});
+  const mine=new Set(S);A.remove(base.filter(a=>!mine.has(a)&&Math.hypot(a.x-cx,a.z-cz)<4.2));const ord=[0,2,1,3,2,0,3,1];
+  tick.push(t=>{const on=A.ag.includes(S[0]);ball.visible=on;for(const o of parts)o.visible=on;if(!on)return;const T0=1.05,n=Math.floor(t/T0),k=t/T0-n,a=S[ord[n%8]],b=S[ord[(n+1)%8]];
+   if(k<.36){const u=k/.36;ball.position.set(lerp(lerp(a.x,cx,.25),cx,u),gy+lerp(1.15,.24,u*u),lerp(lerp(a.z,cz,.25),cz,u))}else{const u=(k-.36)/.64;ball.position.set(lerp(cx,lerp(b.x,cx,.25),u),gy+.24+.91*u+Math.sin(u*Math.PI)*.9,lerp(cz,lerp(b.z,cz,.25),u))}
+   for(const p of S)p.clip=p===a&&k<.4?'wave':p===b&&k>.8?'wave':'look'})}
  // ---- tour group and photographers at Alma
  const tg=[14.5,-33.5];put({x:tg[0],y:.4,z:tg[1]+.0,ry:0,clip:'present',av:13,h:4,sp:.9,pr:[]});for(let k=0;k<17*K;k++){const a=-1.15+rnd()*2.3,r=2.4+rnd()*2.6;const x=tg[0]+Math.sin(a)*r,z=tg[1]-Math.cos(a)*r*.9+0;if(z<-36.6)continue;put({x,y:.4,z,ry:Math.atan2(x-tg[0],z-tg[1]),clip:pick(['listen','nod','look','idle','photo']),pr:rnd()<.5?[packBack]:[],av:pick([...AV.students,20])})}
  for(let k=0;k<5;k++)put({x:6+k*2+rnd(),y:.4,z:-34+rnd()*1.5,ry:Math.atan2((6+k*2)-10,12)*-0+(rnd()-.5)*.3,clip:'photo',pr:[packBack]});put({x:10,y:2.3,z:-43.2,ry:Math.PI,clip:'wave'});

@@ -33,11 +33,22 @@ Other commands:
 | W A S D | walk |
 | drag the mouse | look around |
 | Shift | run |
+| Space | jump |
 | X | sit |
 | Y | traditions |
 | T | map |
+| N | time of day |
+| R | play Roar, Lion, Roar |
+| V | first person |
+| B | scooter |
+| P | save a photo |
+| L | copy a link to where you are standing |
+| H | hide the buttons |
+| ? | show all keys |
 
 On a phone, use the on-screen stick.
+
+The address bar follows you as you walk. A link looks like `#x,z,heading,time`, for example `#10,-44,0,Dusk`, and opens the model on that spot. `x` and `z` are in metres (see Coordinates below), the heading is in degrees, and the time is `Morning`, `Afternoon`, `Dusk` or `Night`.
 
 ## How the code is laid out
 

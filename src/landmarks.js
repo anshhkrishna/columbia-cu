@@ -1,7 +1,7 @@
 // Hand-built fronts of the big campus buildings (Low, Butler, Hamilton and others).
 // Edit here to change how a landmark looks.
 import * as THREE from 'three';
-import {stone,plain,pmat} from './mats.js';import {addSolid} from './city.js';import {slabs,terrain,groundAt} from './ground.js';
+import {stone,plain,pmat} from './mats.js';import {addSolid} from './city.js';import {slabs,terrain,groundAt,PLANTERS} from './ground.js';
 export function buildLandmarks(scene){
  const lime=stone(1,'#b5a78e',{flood:.12,k:.5,bump:.4}),gran=stone(5,'#b3a283',{scale:.16,k:.4,bump:.3,flood:.14}),smooth=stone(3,'#b8a88b',{k:.5,bump:.2,flood:.14}),step=stone(5,'#b0a48f',{scale:.3,k:.5,bump:.3}),tile=stone(4,'#8f8d78',{scale:.3,k:.6,bump:.6}),brick=stone(0,'#7d4a3a',{scale:.42}),glass=pmat('lglass',{params:{color:'#0b1014',roughness:.07},body:'gE=mix(vec3(1.,.62,.3),vec3(1.,.8,.55),vn(vWP.xy*.4))*uNight*.8*(.45+.7*vn(floor(vWP.xz*.5)+floor(vWP.y*.35)));'}),dkb=stone(3,'#2c2722',{k:.4,bump:.15,rough:.42,metal:.5}),copper=stone(3,'#7fa695',{k:.5,bump:.2,rough:.65}),bronze=stone(3,'#4f5f4a',{k:.4,bump:.15,rough:.5,metal:.35,kind:'bronze'}),iron=plain('#101413',.5,.4),dark=plain('#14100c',.5),water=pmat('water',{params:{color:'#2d4a50',roughness:.08}});
  const add=(g,m,x,y,z,o={})=>{const e=new THREE.Mesh(g,m);e.position.set(x,y,z);e.rotation.set(o.rx||0,o.ry||0,o.rz||0);if(o.s)e.scale.set(...o.s);e.castShadow=e.receiveShadow=true;scene.add(e);return e};
@@ -46,6 +46,21 @@ export function buildLandmarks(scene){
   const ant=[];for(let i=0;i<60;i++){const a=i/60*6.283;ant.push([x+15.5*Math.cos(a),36.4,-95.3+15.5*Math.sin(a)])}inst(new THREE.ConeGeometry(.32,.8,5),gran,ant);
   // handrails on both flights
   for(const q of[-9,-3,3,9]){for(const[z0,y0,z1,y1]of[[-60,4.3,-66.4,6.4],[-37.2,.5,-42.8,2.3],[-49.2,2.3,-53.8,4.3]]){const len=Math.hypot(z1-z0,y1-y0);add(new THREE.CylinderGeometry(.03,.03,len,8),copper,x+q,(y0+y1)/2+.95,(z0+z1)/2,{rx:-(Math.PI/2-Math.atan2(y1-y0,z0-z1))});for(let i=0;i<=4;i++){const t=i/4;cyl(.022,.022,.95,copper,x+q,y0+(y1-y0)*t,z0+(z1-z0)*t,8)}}}}
+ // ---- Low's walls: the same cross-shaped plan as the roof tiers above, with a plinth, a string course and tall windows
+ {const T=22.2,Y=3,wall=(x0,x1,z0,z1)=>{box(x1-x0,T-Y,z1-z0,gran,(x0+x1)/2,Y,(z0+z1)/2);box(x1-x0+.5,3.6,z1-z0+.5,step,(x0+x1)/2,Y,(z0+z1)/2);box(x1-x0+.7,.3,z1-z0+.7,smooth,(x0+x1)/2,Y+3.6,(z0+z1)/2);box(x1-x0+.3,.5,z1-z0+.3,smooth,(x0+x1)/2,16.4,(z0+z1)/2);solid(x0,x1,z0,z1,Y-2,T)};
+  wall(-19.3,39.3,-113.9,-82.1);wall(-4.9,24.9,-128.2,-77.2);wall(-12.9,32.9,-120.9,-77.2);wall(-12.9,-9.8,-77.3,-74.9);wall(29.8,32.9,-77.3,-74.9);
+  // a window on a wall face at (x,z) whose outward direction is (nx,nz)
+  const wn=(x,z,nx,nz,w=2.1,h=6.4)=>{const ry=nx?Math.PI/2:0,o={ry};box(w+.7,h+.8,.16,smooth,x+nx*.04,8.1,z+nz*.04,o);box(w,h,.16,glass,x+nx*.1,8.5,z+nz*.1,o);box(w+1.1,.3,.5,smooth,x+nx*.2,8.1+h+.8,z+nz*.2,o);box(.09,h,.2,gran,x+nx*.12,8.5,z+nz*.12,o);box(w,.09,.2,gran,x+nx*.12,8.5+h*.62,z+nz*.12,o);box(1.3,1.5,.16,glass,x+nx*.1,18,z+nz*.1,o);box(1.8,2,.14,smooth,x+nx*.04,17.75,z+nz*.04,o)};
+  for(const q of[-10.4,-5.2,0,5.2,10.4]){wn(-19.3,-98+q,-1,0);wn(39.3,-98+q,1,0);wn(10+q,-128.2,0,-1)}
+  for(const q of[-16.1,36.1]){wn(q,-82.1,0,1);wn(q,-113.9,0,-1)}for(const q of[-4.9,24.9])wn(q,-124.6,q<0?-1:1,0);for(const q of[-12.9,32.9]){wn(q,-117.4,q<0?-1:1,0);wn(q,-79.7,q<0?-1:1,0)}for(const q of[-8.9,28.9])wn(q,-120.9,0,-1)}
+ // ---- Pupin Plaza planters: a low stone seat wall round each raised lawn
+ for(const[x0,z0,x1,z1]of PLANTERS){const y=4.3,h=.46;box(x1-x0,h,.5,step,(x0+x1)/2,y,z0+.25);box(x1-x0,h,.5,step,(x0+x1)/2,y,z1-.25);box(.5,h,z1-z0,step,x0+.25,y,(z0+z1)/2);box(.5,h,z1-z0,step,x1-.25,y,(z0+z1)/2);solid(x0,x1,z0,z1,y-1,y+h)}
+ // ---- Dodge Physical Fitness Center: the gym is underground; its doors open off a court one level below the plaza
+ {const y=.3,Y=4.3,x=-80,gz=-228.5;box(.3,3.4,11,dark,x+.15,y,gz);for(let i=0;i<=6;i++)box(.12,3.4,.12,iron,x+.36,y,gz-5.4+i*1.8);for(const h of[0,2.2,3.3])box(.12,.1,10.9,iron,x+.36,y+h,gz);for(let i=0;i<6;i++)box(.06,i===2||i===3?2.15:3.3,1.62,glass,x+.33,y+.05,gz-4.5+i*1.8);
+  box(2.6,.22,11.6,smooth,x+1.3,y+3.45,gz);box(.5,.6,11.6,gran,x+.25,y+3.67,gz);sign(['DODGE','PHYSICAL','FITNESS','CENTER'],9.6,.42,x+.52,y+3.97,gz,Math.PI/2,84);solid(x-1,x+.4,gz-5.6,gz+5.6,y-1,Y);
+  // iron railing round the court at plaza level, open at the head of the stair
+  const rail=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),ry=Math.atan2(-(z1-z0),x1-x0);for(const h of[.5,1.05])box(len,.05,.05,iron,(x0+x1)/2,Y+h,(z0+z1)/2,{ry});for(let t=0;t<=len+.01;t+=len/Math.round(len/1.5))cyl(.025,.025,1.08,iron,x0+(x1-x0)*t/len,Y,z0+(z1-z0)*t/len,8);addSolid([[Math.min(x0,x1)-.1,Math.min(z0,z1)-.1],[Math.max(x0,x1)+.1,Math.min(z0,z1)-.1],[Math.max(x0,x1)+.1,Math.max(z0,z1)+.1],[Math.min(x0,x1)-.1,Math.max(z0,z1)+.1]],Y-.5,Y+1.1)};
+  rail(-80,-235.6,-56,-235.6);rail(-55.9,-232,-55.9,-222);rail(-80.1,-232,-80.1,-222)}
  // ---- Alma Mater plinth (the figure is cast in life.js)
  {const x=10,z=-46,y=2.3;const marb=stone(3,'#7d6a60',{k:.9,bump:.2,rough:.4,scale:.8});box(5.4,.3,4.8,gran,x,y,z);box(4.6,.3,4.2,gran,x,y+.3,z);box(3.1,1.35,2.9,gran,x,y+.6,z);box(3.5,.55,3.3,marb,x,y+1.95,z);lines(['ALMA MATER'],2.3,.34,x,y+1.2,z+1.46,0,200);solid(x-2.4,x+2.4,z-2.2,z+2.2,y-2,y+6)}
  // ---- fountains
@@ -65,10 +80,11 @@ export function buildLandmarks(scene){
   box(59.6,4.3,8,bs,cx,L+22.2,bz+4.2);box(60.2,.4,8.4,bs,cx,L+26.2,bz+4.2);for(let i=0;i<15;i++){const v=cx-26.6+i*3.8;box(1.25,2.3,.1,glass,v,L+23.1,bz+.14);box(1.7,2.8,.08,bs,v,L+22.9,bz+.17)}
   box(62,4.6,37,bs,cx,L+26.6,138.4);for(let i=0;i<15;i++){const v=cx-27.3+i*3.9;box(1.2,1.5,.1,glass,v,L+28.4,119.84)}box(63,.5,38,copper,cx,L+31.2,138.4);const A=[];for(let q=-31;q<=31;q+=.9){A.push([cx+q,L+31.9,119.6],[cx+q,L+31.9,157.2])}inst(new THREE.ConeGeometry(.26,.55,5),copper,A);box(19.5,5,8,bs,cx+2.2,L+31.6,141.5);
   for(let i=0;i<12;i++){const v=cx-24.6+i*4.5;if(Math.abs(v-cx)<3.4)continue;box(1.7,2.7,.2,glass,v,L+2.2,bz-.26);box(2.2,3.2,.12,bs,v,L+2,bz-.22)}
-  box(5,6,.9,bs,cx,L,bz-.5);box(2.6,4.6,.3,dark,cx,L+.6,bz-.95);box(1,3.2,.1,glass,cx-.6,L+.9,bz-1.12);box(1,3.2,.1,glass,cx+.6,L+.9,bz-1.12);pedi(5.4,.9,.9,bs,cx,L+6,bz-.5);for(const s of[-1,1]){cyl(.12,.12,1.8,iron,cx+s*4.4,L+3.2,bz-.5,8);cyl(.28,.18,.9,iron,cx+s*4.4,L+3.6,bz-.5,10)}
+  box(5,6,.9,bs,cx,L,bz-.5);box(2.6,4.2,.3,dark,cx,L+1.5,bz-.95);box(1,3,.1,glass,cx-.6,L+1.8,bz-1.12);box(1,3,.1,glass,cx+.6,L+1.8,bz-1.12);pedi(5.4,.9,.9,bs,cx,L+6,bz-.5);for(const s of[-1,1]){cyl(.12,.12,1.8,iron,cx+s*4.4,L+4.4,bz-.5,8);cyl(.28,.18,.9,iron,cx+s*4.4,L+4.8,bz-.5,10)}
   for(const[a,b,sx]of[[-29.9,150,-1],[50.1,150,1]])for(let q=118;q<152;q+=4.3)for(const h of[2.2,9.4,14.6]){box(.16,h>3?3.6:2.6,1.6,glass,a,L+h,q)}
   for(let i=0;i<17;i++)for(const h of[2.2,9.4,14.6,19.6])box(1.6,h>3?3.2:2.6,.16,glass,cx-34+i*4.25,L+h,163.2);
-  for(let i=0;i<5;i++)box(20-i*1.2,.3,.6,step,cx,L+i*.3-1.2,bz-5+i*.55);box(20,.35,4,step,cx,L,bz-2.2);addSolid([[-30.2,112.2],[50.4,112.2],[50.4,163.4],[-30.2,163.4]],L-8,L+32);solid(-21.4,41.6,110.4,112.4,L-2,L+22)}
+  // stone cheek blocks either side of the steps, each with a lamp
+  for(const s of[-1,1]){const x=cx+s*12.9;box(1.5,2.1,4.6,bs,x,L,104.4);box(1.8,.22,4.9,bs,x,L+2.1,104.4);box(1.5,2.1,5.9,bs,x,L,109.6);solid(x-.75,x+.75,102.1,112.4,L-1,L+2.2);cyl(.07,.1,1.9,iron,x,L+2.3,103.4,10);add(new THREE.SphereGeometry(.24,16,12),pmat('globe',{params:{color:'#e9e4d6',roughness:.35},body:'gE=vec3(1.,.74,.42)*uNight*3.2;'}),x,L+4.4,103.4)}addSolid([[-30.2,112.2],[50.4,112.2],[50.4,163.4],[-30.2,163.4]],L-8,L+32);solid(-21.4,41.6,110.4,112.4,L-2,L+22)}
  // ---- sculptures
  {box(1.9,.3,1.9,gran,106.5,4.3,-57);box(1.5,1.3,1.5,gran,106.5,4.6,-57);solid(105.6,107.4,-57.9,-56.1,3,8);
   solid(8,12,-153.5,-150.5,4,7);

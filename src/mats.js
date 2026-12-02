@@ -37,7 +37,13 @@ export const stone=(layer,tint,{scale=.35,k=.8,bump=.7,rough=.9,flood=0,metal=0,
  float st=vn(vec2(vWP.x*.7+vWP.z*.7,vWP.y*.12))*.6+vn(vWP.xz*.3+vWP.y*.2)*.4;gAlb*=.82+.3*st;${kind==='bronze'?'gAlb=mix(gAlb*.8,vec3(.10,.17,.135),smoothstep(.3,.8,vn(vWP.xy*3.+vWP.z*2.))*.75);gR=.55;':''}`,emis:flood?`totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.78,.5)*uNight*${flood.toFixed(3)};`:''})};
 export const plain=(tint,rough=.8,metal=0,key='')=>pmat('pl'+rough+metal+key,{params:{color:tint,roughness:rough,metalness:metal}});
 export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'varying vec2 vU;',vMain:'vU=uv;',decl:'uniform sampler2D tM;varying vec2 vU;',body:`
- vec3 m=texture2D(tM,vU).rgb;float white=min(m.r,min(m.g,m.b));float asp=max(0.,min(m.r,m.g)-white);float gr=max(0.,m.r-asp-white),pv=max(0.,m.g-asp-white),gn=max(0.,m.b-white);float ct=max(0.,1.-white-asp-gr-pv-gn);
+ vec3 m=texture2D(tM,vU).rgb;float white=min(m.r,min(m.g,m.b));
+ // up close the mask is stretched over many pixels; cutting it at the halfway point keeps lawn and path edges sharp
+ {vec2 ts=vec2(textureSize(tM,0));float tp=max(fwidth(vU.x)*ts.x,fwidth(vU.y)*ts.y);vec3 c=(m-white)/max(1.-white,.001);float a=clamp(tp*.75,.03,.5);c=mix(smoothstep(.5-a,.5+a,c),c,smoothstep(.35,.9,tp));m=c*(1.-white)+white;}
+ float asp=max(0.,min(m.r,m.g)-white);float gr=max(0.,m.r-asp-white),pv=max(0.,m.g-asp-white),gn=max(0.,m.b-white);
+ // Low Plaza's brick and granite rings, drawn exactly instead of read from the mask (same numbers as paint() in ground.js)
+ {vec2 l=vWP.xz-vec2(-12.2,-36.);vec2 ci=floor(l/vec2(8.95,9.2));if(ci.x>-.5&&ci.x<4.5&&ci.y>-.5&&ci.y<1.5&&gr+asp+white<.05){vec2 q=l-ci*vec2(8.95,9.2);float d=min(min(q.x,8.2-q.x),min(q.y,8.4-q.y));float aw=max(fwidth(l.x)+fwidth(l.y),.004)*.7;float b=smoothstep(-aw,aw,d)-smoothstep(-aw,aw,d-1.)+smoothstep(-aw,aw,d-1.7)-smoothstep(-aw,aw,d-2.5)+smoothstep(-aw,aw,d-3.1);pv=b;gn=1.-b;}}
+ float ct=max(0.,1.-white-asp-gr-pv-gn);
  vec2 p=vWP.xz;float big=vn(p*.07),mid=vn(p*.45),fine=vn(p*2.1);
  vec4 n5=nrm(5,p*.28,.6),n6=nrm(6,p*.45,.8),n4=nrm(4,p*.55,.8),n7=nrm(7,p*.5,1.),n3=nrm(5,p*.33,.5);
  vec2 jq=abs(fract(p/1.52)-.5)*1.52;float jw=max(fwidth(p.x),.008);float joint=smoothstep(.76-.02-jw,.76-.005,max(jq.x,jq.y))*smoothstep(.25,.03,jw);
@@ -47,6 +53,7 @@ export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'vary
  {float inC=step(-118.,p.x)*step(p.x,135.);float band=max(step(2.6,p.y)*step(p.y,10.),max(step(-4.2,p.y)*step(p.y,21.2)*step(.5,gn),step(24.,p.y)*step(p.y,97.)));float hx=inC*band*step(abs(p.x-9.5),200.);if(hx*gn>.02){vec2 r=vec2(1.,1.732),u=p/.32;vec2 a=mod(u,r)-.5*r,b=mod(u-.5*r,r)-.5*r;vec2 gv=dot(a,a)<dot(b,b)?a:b;vec2 id=u-gv;vec2 ag=abs(gv);float ed=.5-max(dot(ag,normalize(vec2(1.,1.732))),ag.x);float fw2=fwidth(u.x);float jt=smoothstep(.06+fw2,.02,ed)*smoothstep(.6,.2,fw2);cN=mix(cN,vec3(.115,.118,.122)*(.75+.5*h21(floor(id*2.+.5)))*(.8+.35*mid)*(1.-.45*jt),hx);}}
  vec3 cA=vec3(.062,.063,.066)*alb(6,p*.45,.8)*(.8+.5*big*mid+.2*fine);
  vec3 cC=vec3(.33,.315,.29)*alb(3,p*.2,.5)*(.8+.22*mid+.1*big)*(1.-.35*joint)*(1.-.1*smoothstep(.6,.9,vn(p*3.3)));
+ {float pz=step(-86.,p.x)*step(p.x,-27.5)*step(-277.,p.y)*step(p.y,-222.);cC=mix(cC,cC*vec3(.62,.55,.48),pz);} // Pupin Plaza's pavers are a brown-grey
  gAlb=(cG*gr+cP*pv+cN*gn+cA*asp+cC*ct+vec3(.6)*white*(.75+.25*fine));float ws=gr+pv+gn+asp+ct+white;gAlb/=max(ws,.3);
  vec2 nn=n7.xy*gr+n4.xy*pv+n5.xy*gn+n6.xy*asp+n3.xy*ct*.5;float w2=smoothstep(.6,.95,abs(Nw.y));nn*=w2;gN=normalize(Nw+vec3(nn.x,0.,nn.y)*.9);gR=.95*gr+(.72+.2*n4.w)*pv+(.62+.25*n5.w)*gn+(.75+.2*n6.w)*asp+.88*ct+.8*white;gR=clamp(gR,.4,1.);
  if(abs(Nw.y)<.5)gAlb=vec3(.4,.365,.32)*(.8+.2*mid);`});
@@ -76,6 +83,10 @@ export const facade=()=>pmat('facade',{params:{vertexColors:true},vDecl:'attribu
  base=mix(base,lime,isL);nt=mix(nt,nl,isL);
  gAlb=base*(.72+.22*big+.28*str);gAlb*=mix(.62,1.,smoothstep(0.,1.6,w.y));gN=normalize(Nw*nt.z+T*nt.x+B*nt.y);gR=rgh*.95;
  gAlb*=1.-.35*ok*step(abs(q.x),hw.x+.1)*smoothstep(-hw.y-1.6,-hw.y,q.y)*step(q.y,-hw.y)*.6;
+ // ivy: climbs the brick halls from the ground, thicker on some buildings than others, and turns red in patches in autumn
+ if(kd>.5&&kd<1.5){float am=smoothstep(.25,.8,h21(vec2(vK.y,3.)));float f=vn(w*.2+vK.y)*.55+vn(w*.8+vK.y*2.)*.3+vn(w*2.9)*.15;float hg=vW.w*(.18+.42*am);float lf=vn(w*7.)*.5+vn(w*19.)*.5;float iv=am*smoothstep(0.,.025,f+(lf-.5)*.2-.4-.42*w.y/hg);iv*=mix(.8,smoothstep(.2,.27,lf+.14),lod);
+  vec3 ic=mix(mix(vec3(.03,.06,.022),vec3(.085,.14,.045),lf),mix(vec3(.16,.03,.025),vec3(.3,.085,.035),lf),smoothstep(.6,.64,vn(w*.3+vK.y*5.)+(lf-.5)*.3));ic*=.6+.8*vn(w*36.)*lod+.4*(1.-lod);if(uBare>.5){ic=vec3(.11,.085,.065);iv*=.5*step(.5,lf);}
+  gAlb=mix(gAlb,ic,iv);gR=mix(gR,.7,iv);gN=normalize(gN+(T*(vn(w*17.)-.5)+B*(vn(w*17.+9.)-.5))*.8*iv*lod);}
  float sdw=archIn(q,hw,ar);float win=smoothstep(fw.x,-fw.x,sdw)*ok*step(.01,hw.x);
  float cover=ok*4.*hw.x*hw.y/(bw*bay.y);
  vec3 Vd=normalize(vWP-cameraPosition);vec3 vt=vec3(dot(Vd,T),dot(Vd,B),dot(Vd,Nw));float dz=max(-vt.z,.06);
