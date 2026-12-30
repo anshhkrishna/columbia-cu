@@ -1,14 +1,17 @@
 // Lehman Lawn and the central walks of Barnard: the red brick walk beside the Milstein Center, the lawn itself,
 // the Diana Center's terrace, the planting beds on both sides, the lamp columns, lawn chairs and café tables.
 // Positions are measured from the 2024 orthophoto; the look follows photographs taken in 2018 and 2020.
-import {THREE,add,box,cyl,tube,bar,solid,inst,M4,far,concrete,dkb,iron,dark,globe,stone,plain,pmat,terrain} from '../kit.js';
+import {THREE,add,prism,box,cyl,tube,bar,solid,inst,M4,far,concrete,dkb,iron,dark,globe,stone,plain,pmat,terrain} from '../kit.js';
 const Y=-1.1;                 // walk, lawn and terrace share one level: the lawn is flush with the brick
 const WX=-181.6,BX=-187,MX=-189.3;   // east and west edges of the brick walk, and the foot of Milstein's wall
 const SZ=-128.7;              // south edge of the lawn
 const TX=-168.3,TZ=-172.6;    // west and south edges of the Diana terrace
 const EX=-157;                // east limit of this part (the Broadway fence and hedge are barnard-gates)
 const LZ=[-129.1,-142.2,-155.1,-168];   // the lamp columns along the lawn edge of the walk
-const FAR=330;                // chairs, flowers and other small things stay drawn out to this distance
+const NZ=-194.8;              // north end of the brick walk and of the bed against Milstein (orthophoto)
+const QX=-154.95,QZ=TZ;   // the terrace runs on to the fence in front of the Diana's last two doors
+const TH=.16,TY=Y+TH;         // the cafe terrace stands a low step above the lawn
+const FAR=150;                // chairs, flowers and other small things stay drawn out to this distance
 // west edge of the Broadway-side planting bed at a given z (it bulges out under the big trees at the south end)
 const EDGE=[[-172.6,-159],[-165,-159.2],[-162,-159.5],[-156,-159.5],[-150,-160.3],[-142,-161.5],[-136,-163],[-131,-167],[SZ,-168.6],[-127.1,-168.4],[-126.9,-166],[-125.2,-165.6],[-124,-162.2]];
 const edge=z=>{for(let i=1;i<EDGE.length;i++)if(z<=EDGE[i][0]){const[a,p]=EDGE[i-1],[b,q]=EDGE[i];return p+(q-p)*(z-a)/(b-a)}return-170};
@@ -23,10 +26,13 @@ export function paint(g,{R,poly,line,Gs,Br,Cn}){
  R(Br,-190,-178,EX,-124);                                                                  // brick walk and the brick court north of Barnard Hall
  poly([[WX,-178],[TX,-178],[TX,TZ],[EX,TZ],[EX,-124],[-170,-124],[-170,SZ],[WX,SZ]]);g.fillStyle=Gs;g.fill();   // the lawn and the bed along Broadway
  R(Cn,TX,-178,EX,TZ);                                                                      // Diana terrace: pale concrete pavers
+ R(Br,-197.2,-124.2,-172.2,-121.7);
  R(Gs,MX,-178,BX,-164.5);R(Gs,MX,-157,BX,-138.3);                                            // beds against Milstein (under the mulch)
  R(Gs,-180,-125,-172.4,-124);                              // the planted strip by Barnard Hall
 }
 
+// the raised cafe terrace, walkable; its concrete is drawn in build()
+export const slabs=[{x0:TX,x1:EX,z0:-178.6,z1:TZ,y0:Y+TH,look:1},{x0:EX,x1:QX,z0:-178.6,z1:QZ,y0:Y+TH,look:1},...Array.from({length:17},(_,i)=>{const z=-178-i;return{x0:TX+(z-.5+178)*(2.6/17),x1:-166.6,z0:z-1,z1:z,y0:Y+TH,look:1}})];
 export const places=[
  ['Lehman Lawn',-171,-150,22,'The green heart of Barnard. It is named for Lehman Hall, the 1959 library that stood along its west side until the Milstein Center replaced it in 2018.'],
  ['The Barnard magnolia',-158.6,-171.8,6,'Barnard\'s best-loved tree was moved about 30 feet to this side of the lawn in November 2015, to make room for the Milstein Center. Cuttings taken before the move were rooted in the college greenhouse.'],
@@ -38,7 +44,7 @@ export const trees=[[-166,-130.6,15,0],[-159.6,-127.8,12,3]];
 // ---- materials, made once
 const mulch=stone(3,'#4d4036',{scale:.8,k:.9,bump:.9}),LF=(c)=>stone(7,c,{scale:.9,k:.9,bump:1.2}),yew=LF('#4a5f2d'),sage=LF('#66783f'),holly=LF('#4a6238'),magL=LF('#77793a'),twig=LF('#36461f'),
  bark=stone(3,'#6d6458',{scale:.9,k:.9,bump:.9}),pole=plain('#17191a',.45,.6,'lawnpole'),mt=c=>plain(c,.8,0,'lawnmatt'),tuft=mt('#3a5530'),leafy=mt('#4f6a2c'),blue=mt('#5b7f9f'),steel=mt('#3b3a37'),recyc=mt('#1f4f8a'),
- fl=['#d8467f','#ece7e2','#a52a72','#e58fb0'].map(mt),lf=['#a8742a','#8a5a22','#b9952f'].map(mt),deck=stone(3,'#8f806c',{scale:.9,k:.6}),cafe=pole;
+ fl=['#d8467f','#ece7e2','#a52a72','#e58fb0'].map(mt),lf=['#a8742a','#8a5a22','#b9952f'].map(mt),deck=stone(3,'#8f806c',{scale:.9,k:.6}),jnt=mt('#8b867b'),pave=stone(3,'#b9b4a8',{k:.6,bump:.5}),cafe=pole;
 // the walk's own brickwork, laid over the plain ground paving: running bond, with the courses along the walk at the sides and across it in the
 // middle, two pale worn lines between, and a soldier course at every edge. It fades into the neighbours' paving at both ends.
 const walkM=pmat('lawnbrick',{params:{color:'#ffffff',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2},body:`
@@ -50,7 +56,7 @@ const walkM=pmat('lawnbrick',{params:{color:'#ffffff',transparent:true,depthWrit
  float big=vn(p*.35),wear=inW*(exp(-39.*(p.x+185.7)*(p.x+185.7))+exp(-21.*(p.x+183.1)*(p.x+183.1)));
  vec3 c=mix(vec3(.205,.083,.060),vec3(.275,.122,.088),mix(.45,h,near))*(.86+.24*big);c=mix(c,vec3(.33,.165,.125),mid*.4);
  c=mix(c,vec3(.36,.24,.19),clamp(wear,0.,1.)*(.3+.3*vn(p*vec2(3.,.8))));c=mix(c,vec3(.19,.13,.10),jt*.75);c*=mix(1.,.86,edge);
- gAlb=c;gR=.86;diffuseColor.a=.94*smoothstep(-178.,-174.,p.y)*(p.x>-172.5?smoothstep(-124.,-126.5,p.y):1.);`});
+ gAlb=c;gR=.86;diffuseColor.a=.94*(p.x>-172.5?smoothstep(-124.,-126.5,p.y):1.);`});
 const pool=pmat('lawnpool',{params:{color:'#000000',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,roughness:1},vDecl:'varying vec2 vU;',vMain:'vU=uv;',decl:'varying vec2 vU;',body:`float pd=length(vU-.5)*2.;diffuseColor.a=uNight*pow(max(0.,1.-pd),1.5)*.2;gE=vWP.x<${(WX+.03).toFixed(2)}?vec3(.95,.5,.34):vec3(.5,.56,.24);`});
 
 // a loose leafy shrub, 1 wide and 1 high: six rough lobes (core) under n pointed leaves. Returns [core, leaves]. d: 1 finer core, 0 coarse.
@@ -77,12 +83,12 @@ export default function build(){
 
  // ---- beds against the Milstein Center: mulch planted with a grid of sedge tufts, 
  //      drifts of pink, white and magenta flowers along the walk, and the long bench set into the south bed beside the doors
- {const SD=new THREE.OctahedronGeometry(1),T=[],M=[],F=[[],[],[],[]],BZ=[-156.9,-151.4];
+ {const SD=new THREE.OctahedronGeometry(1),T=[],M=[],F=[[],[],[],[]],BN=NZ+.9,BZ=[-156.9,-151.4];
   // one tuft: twenty arching blades, both faces
   const TG=(()=>{const P=[],N=[],n=20;for(let k=0;k<n;k++){const a=k*2.39996,c=Math.cos(a),q=Math.sin(a),w=.016,l=.05+.17*k/n,h=.24-.1*k/n+.03*(k%3),bx=-q*w,bz=c*w,mx=c*l*.55,mz=q*l*.55,tx=c*l*1.35,tz=q*l*1.35;
     P.push(bx,0,bz,-bx,0,-bz,mx,h,mz,-bx,0,-bz,bx,0,bz,mx,h,mz,mx+bx*.7,h,mz+bz*.7,mx-bx*.7,h,mz-bz*.7,tx,h*.72,tz,mx-bx*.7,h,mz-bz*.7,mx+bx*.7,h,mz+bz*.7,tx,h*.72,tz);for(let i=0;i<12;i++)N.push(c*.35,.9,q*.35)}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g})();
-  for(const[z0,z1]of[[-178,-164.5],[-157,-138.3]]){const len=z1-z0,zc=(z0+z1)/2,bench=z0===-157;
+  for(const[z0,z1]of[[BN,-164.5],[-157,-138.3]]){const len=z1-z0,zc=(z0+z1)/2,bench=z0===-157;
    box(BX-MX-.02,.07,len,mulch,(BX+MX)/2-.01,Y,zc,{noShadow:true});
    far(FAR,()=>{box(.02,.085,len,steel,BX+.02,Y,zc);});
    [-189,-188.72,-188.15,-187.8,-187.45].forEach((x,r)=>{for(let z=z0+.45+(r%2)*.42;z<z1-.3;z+=.84){if(bench&&x>-187.6&&z>BZ[0]-.3&&z<BZ[1]+.3)continue;const k=.8+rnd()*.5;
@@ -92,11 +98,11 @@ export default function build(){
   far(FAR,()=>{const t=inst(TG,tuft,T);t.castShadow=false;inst(TG,leafy,M).castShadow=false;F.forEach((L,k)=>{const o=inst(SD,fl[k],L);o.castShadow=false})});
   // the bench: a dark steel plinth with a top of weathered hardwood boards
   {const zc=(BZ[0]+BZ[1])/2,len=BZ[1]-BZ[0];box(.36,.39,len-.12,dkb,BX-.23,Y,zc);for(let i=0;i<4;i++)box(.105,.05,len,deck,BX-.395+i*.11,Y+.39,zc);solid(BX-.46,BX,BZ[0],BZ[1],Y-1,Y+.45)}
-  solid(MX,BX,-178,-164.5,Y-1,Y+.5);solid(MX,BX,-157,-138.3,Y-1,Y+.5)}
+  solid(MX,BX,BN,-164.5,Y-1,Y+.5);solid(MX,BX,-157,-138.3,Y-1,Y+.5)}
 
  // ---- the brickwork of the walk, the apron at Milstein's doors and the court, a centimetre over the ground
  {const g=(x0,z0,x1,z1)=>{const e=add(new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),walkM,(x0+x1)/2,Y+.012,(z0+z1)/2,{noShadow:true})};
-  g(BX,-178,WX+.03,-124);g(-190,-138.25,BX,-124);g(MX+.9,-164.45,BX,-157.05);g(WX+.03,SZ-.03,-169.72,-125);g(-172.35,-125,-169.72,-124);g(WX+.03,-125,-180,-124)}
+  g(BX,NZ,WX+.03,-124);g(-195.6,-138.25,BX,-125);g(-190,-125,BX,-124);g(MX+.9,-164.45,BX,-157.05);g(WX+.03,SZ-.03,-169.72,-125);g(-172.35,-125,-169.72,-124);g(WX+.03,-125,-180,-124)}
 
  // four pale stepping slabs from the court onto the grass, and the concrete pad at the court's east end
  for(const x of[-168.86,-167.14])box(1.7,.06,1.9,concrete,x,Y-.035,-125.85,{noShadow:true});
@@ -137,10 +143,14 @@ export default function build(){
   far(FAR,()=>{for(const[x,z,ry]of[[-176.4,-151.2,2.5],[-174.9,-151.6,3.6],[-174.2,-150,4.6],[-176.9,-149.6,1.3],[-169.8,-162.4,1.9],[-168.4,-161.7,4.2],[-169.3,-160.4,.2],[-174.8,-137.6,1.5],[-174.6,-136.2,1.75],[-165.3,-146.9,1.6],[-165.5,-145.5,1.4],[-165.1,-148.4,1.9],[-178.2,-166.8,1.57],[-178.3,-165.4,1.45]])chair(x,z,ry)})}
 
  // ---- Diana terrace: café tables and chairs
- {const table=(x,z,n,a0)=>{const Y=terrain(x,z);cyl(.36,.36,.025,cafe,x,Y+.72,z,20);cyl(.025,.025,.7,cafe,x,Y+.02,z,8);cyl(.21,.23,.025,cafe,x,Y,z,16);solid(x-.3,x+.3,z-.3,z+.3,Y-.5,Y+.75);
+ {const Y=TY,table=(x,z,n,a0)=>{cyl(.36,.36,.025,cafe,x,Y+.72,z,20);cyl(.025,.025,.7,cafe,x,Y+.02,z,8);cyl(.21,.23,.025,cafe,x,Y,z,16);solid(x-.3,x+.3,z-.3,z+.3,Y-.5,Y+.75);
    for(let i=0;i<n;i++){const a=a0+i*6.283/n,cx=x+Math.sin(a)*.62,cz=z+Math.cos(a)*.62,p=M4(cx,cz,a+Math.PI);   // each chair faces the table
     box(.4,.02,.4,cafe,cx,Y+.44,cz,{ry:a});brd(.4,.34,.02,cafe,p(0,Y+.68,-.21),a+Math.PI,-.12);for(const[u,v]of[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]])cyl(.011,.011,v<0?.84:.44,cafe,...p(u,Y,v),6)}};
   far(FAR,()=>{table(-164.9,-174.6,3,.4);table(-163,-175.3,2,1.2);table(-161.2,-176.6,2,2.6);table(-158.7,-176.8,3,0);table(-166.6,-176.4,2,.9)})}
+
+ // ---- the terrace slab itself, one low step above the grass: it runs along the south end of the Diana and up its west wall to the lobby plaza
+ {const P=[[TX,TZ],[EX,TZ],[EX,QZ],[QX,QZ],[QX,-178.6],[-166.75,-178.6],[-168.9,-195],[-170.9,-195],[TX,-178]],f=(d,h,y,m)=>prism(d.map(p=>[p[0],-p[1]]),h,m,0,y+h/2,0,{rx:-Math.PI/2});f(P,.5,Y+TH-.5,pave);
+  far(FAR,()=>{for(let z=TZ-1.5;z>-178;z-=1.5)box(EX-TX,.006,.018,jnt,(EX+TX)/2,Y+TH,z,{noShadow:true});for(let z=TZ-3;z>-178;z-=1.5)box(QX-EX,.006,.018,jnt,(EX+QX)/2,Y+TH,z,{noShadow:true});for(const x of[EX,EX+1.5])box(.018,.006,QZ+178,jnt,x,Y+TH,(QZ-178)/2,{noShadow:true});for(let x=TX+1.5;x<EX-.2;x+=1.5)box(.018,.006,TZ+178,jnt,x,Y+TH,(TZ-178)/2,{noShadow:true});for(let z=-179.5;z>-195;z-=1.5){const a=TX+(z+178)*(2.6/17)+.02,b=-166.75+(z+178.6)*(2.15/16.4);box(b-a,.006,.018,jnt,(a+b)/2,Y+TH,z,{noShadow:true})}})}
 
  // ---- bins by the Milstein doors, and iron drain grates in the brick
  far(FAR,()=>{for(const[z,m]of[[-157.9,pole],[-158.55,recyc]]){cyl(.24,.22,.82,pole,-187.4,Y,z,14);cyl(.25,.25,.07,m,-187.4,Y+.82,z,14);cyl(.15,.15,.02,dark,-187.4,Y+.885,z,12)}solid(-187.7,-187.1,-158.9,-157.6,Y-.5,Y+.9)});

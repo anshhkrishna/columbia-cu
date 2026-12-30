@@ -11,7 +11,7 @@ const XB=12.95,XG=12.2,XP=11.3,XN=9.6,XC=10.35,ZB=9.5,ZP=10.5,ZN=12.6,ZC=16.9;
 const XL=10.35,SH=2.6,NP=12,PW=2*ZB/NP;
 // terrace edges (white coping in the aerial photo); north end of the paved corner by the south core, the south face of the tower, and where the
 // paving meets the upper campus level beside the Milstein Center (the Diana part's stair to the court comes up to the same line)
-const FAR=420;   // small detail stays drawn out to here (the part is light: mullions are instanced)
+const FAR=150;   // small detail is drawn out to here
 const TW=-215.3,TE=-186.6,TN=-239.5,TS=-203.7,NZ=cz+ZP,NS=cz+ZC,LS=-194,LX=-189.35;
 
 export const drop=[/Altschul/];

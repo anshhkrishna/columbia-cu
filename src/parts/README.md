@@ -41,7 +41,7 @@ export const trees=[[-172,-150,12,1]];
 export default function build(){ /* box(...), cols(...), fring(...) */ }
 ```
 
-The ground mask is sharp (8 pixels a metre) for `x -240..200, z -320..190`, and coarse (2 pixels a metre) outside that.
+The ground mask is sharp (8 pixels a metre) for `x -312..200, z -320..190`, and coarse (2 pixels a metre) outside that.
 Parts paint in file-name order, after the built-in ground. Paint only inside your own area.
 
 ## Rules that keep it fast

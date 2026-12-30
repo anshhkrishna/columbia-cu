@@ -1,7 +1,7 @@
 // Sulzberger Hall and its tower (James Stewart Polshek, 1988; first called Centennial Hall), Helen Reid Hall (1961)
 // and the Quad gate on Broadway. Massing from the survey roof faces; fronts from photographs taken from Pulitzer Hall,
 // from Barnard Hall's steps and from the courtyard. Walls here are real boxes with real holes, so windows sit in reveals.
-import {THREE,add,box,cyl,sphere,lathe,tube,bar,solid,inst,decal,rail,far,froof,lime,copper,bronze,iron,dark,globe,alu,step,concrete,hedgeM,stone,pmat,addSolid,terrain} from '../kit.js';
+import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,decal,rail,far,froof,lime,copper,bronze,iron,dark,globe,alu,step,concrete,hedgeM,stone,pmat,addSolid,terrain} from '../kit.js';
 
 // ---- the numbers everything hangs on
 const FH=2.95,F=n=>.7+FH*(n-1);                    // floor levels: both halls share them (8 floors to the wing roof at 24.3)
@@ -45,9 +45,7 @@ const BK=t=>pmat('szbrick',{params:{color:t},body:`vec3 a=abs(Nw);vec2 uv;vec3 T
   float h=h21(id+.37),h2=h21(id*1.7+31.3);vec3 br=gAlb*(1.+fr*(h*.5-.25-.38*step(.93,h2)));br*=mix(vec3(1.),vec3(1.16,.97,.84),fr*fract(h*7.7)*.8);br*=1.+fr*(vn(uv*95.)-.5)*.3;
   float st=vn(vec2(vWP.x*.7+vWP.z*.7,vWP.y*.12))*.6+vn(vWP.xz*.3+vWP.y*.2)*.4;float w=vn(uv*vec2(1.1,2.3))*.5+vn(uv*vec2(4.5,9.))*.3+vn(uv*vec2(.31,.9)+7.)*.5;gAlb=mix(br,vec3(.30,.255,.20),m)*(.84+.3*st)*(.76+.38*w);gAlb*=mix(vec3(1.07,.98,.9),vec3(.95,1.,1.05),vn(uv*vec2(.5,1.4)+3.));
   vec2 g=(f-.5)*2.;g=sign(g)*step(vec2(S)*.5-.012,abs(g)*S*.5)*fr*.28;gN=normalize(Nw+T*g.x+B*g.y);gR=.93;`});
-const bS=BK('#7d614d'),bR=BK('#6a4537'),bD=BK('#554b45'),bL=PL('#4a2c24',.9),
- // the low west wing keeps the scanned brick, so it runs on without a seam into the piece barnard-brooks-hewitt builds west of x -190.2
- bW=stone(0,'#7c5a49',{scale:.42}),bWD=stone(0,'#5a4a43',{scale:.42}),
+export const bS=BK('#7d614d'),bR=BK('#6a4537'),bD=BK('#554b45'),bL=PL('#4a2c24',.9),
  ST={k:.5,bump:.4,flood:.12},MT={k:.5,bump:.2,rough:.65},cast=stone(1,'#c0b6a0',ST),baseW=stone(1,'#cdc7b8',ST),
  mint=stone(3,'#a3cbb9',MT),lead=stone(3,'#5c6b68',{...MT,metal:.3}),pink=stone(3,'#c9a595',MT),
  frm=PL('#22272a',.5,.5),frmA=PL('#8d9192',.45,.6),frmR=PL('#4b4a46',.5,.3),lng=PL('#4a5654',.5,.35),white=PL('#e4e2da',.6),red=PL('#a3221c',.5,.2),joint=PL('#b9ae9a',.9),
@@ -111,8 +109,8 @@ type('N',1.6,1.6);                         // the tower's north windows
  type('RC',1.3,2.35,{bl:'no',fm:frm,sill:0,nx:1,ny:1});  // glazed doors to the court
 
  // ================= SULZBERGER: the eight-storey wing on Broadway =================
- const topOf=(ax,c,s0,s1,out,low)=>{ // the wings' top: stone course under the eighth floor, darker brick, lead-coated fascia
-  if(low)band(ax,c,s0,s1,out,F(8)-.35,1.2,.07);else band(ax,c,s0,s1,out,F(8)+.2,.6,.07);band(ax,c,s0,s1,out,F(8)+.72,.14,.14,cast,.07);
+ const topOf=(ax,c,s0,s1,out)=>{ // the wings' top: stone course under the eighth floor, darker brick, lead-coated fascia
+  band(ax,c,s0,s1,out,F(8)+.2,.6,.07);band(ax,c,s0,s1,out,F(8)+.72,.14,.14,cast,.07);
   band(ax,c,s0,s1,out,24.05,.85,.1,lead,.1);band(ax,c,s0,s1,out,24.84,.08,.17,mint,.17);fine.push(()=>{const n=Math.round(Math.abs(s1-s0)/.6);for(let i=1;i<n;i++){const p=P3(ax,c+out*.11,Math.min(s0,s1)+Math.abs(s1-s0)*i/n,24.07);box(.025,.78,.025,lead,p[0],p[1],p[2])}})};
  const belt=(ax,c,s0,s1,out)=>{band(ax,c,s0,s1,out,F(3)-.45,.45,.06);band(ax,c,s0,s1,out,F(3)+.76,.13,.05)};
  {const zc=i=>i<5?ZG-BW*(i+.5):-63.4,P=[ZG-.09,...[1,2,3,4,5].map(i=>ZG-BW*i),ZE+.12],o=[];
@@ -249,14 +247,14 @@ type('N',1.6,1.6);                         // the tower's north windows
 
  // ================= SULZBERGER: the low wing that closes the Quad on the north =================
  {const bw=(-171.5-XL)/6,xc=i=>-171.5-bw*(i+.5),o=[];for(let i=0;i<6;i++){for(let n=2;n<=8;n++)o.push(win('C','z',ZLN,-1,xc(i),F(n)+.9));if(i!==2)o.push(win('C','z',ZLN,-1,xc(i),F(1)+.9))}
-  o.push([QX0,QX1,-6,PH]);W('z',ZLN,XL,-171.5,-1,-6,F(8)-.35,bW,o);W('z',ZLN,XL,-171.5,-1,F(8)-.35,24.6,bWD,o);belt('z',ZLN,XL,-171.5,-1);topOf('z',ZLN,XL,-171.5,-1,1);
-  marks('z',ZLN,-1,XL,-171.5,4,7,Array.from({length:7},(_,i)=>-171.5-bw*i-(i?0:.3)),0);
+  o.push([QX0,QX1,-6,PH]);W('z',ZLN,XL,-171.5,-1,-6,F(8)+.2,bS,o);W('z',ZLN,XL,-171.5,-1,F(8)+.2,24.6,bD,o);belt('z',ZLN,XL,-171.5,-1);topOf('z',ZLN,XL,-171.5,-1);
+  marks('z',ZLN,-1,XL,-171.5,4,7,Array.from({length:7},(_,i)=>-171.5-bw*i-(i?0:.3)));
   const X=[-179.3,-183.65,-188],q=[];for(const x of X){for(let n=2;n<=8;n++)q.push(win('C','z',ZLS,1,x,F(n)+.95));if(x<-181)q.push(win('C','z',ZLS,1,x,F(1)+.95))}
-  q.push([QX0,QX1,-3,PH]);W('z',ZLS,XL,-177,1,-3,F(8)-.35,bW,q);W('z',ZLS,XL,-177,1,F(8)-.35,24.6,bWD,q);belt('z',ZLS,XL,-177,1);topOf('z',ZLS,XL,-177,1,1);band('z',ZLS,XL,QX0,1,.3,.75,.05);
-  marks('z',ZLS,1,XL,-177,4,7,[-177.3,-181.5,-185.8,-189.9],0);
+  q.push([QX0,QX1,-3,PH]);W('z',ZLS,XL,-177,1,-3,F(8)+.2,bS,q);W('z',ZLS,XL,-177,1,F(8)+.2,24.6,bD,q);belt('z',ZLS,XL,-177,1);topOf('z',ZLS,XL,-177,1);band('z',ZLS,XL,QX0,1,.3,.75,.05);
+  marks('z',ZLS,1,XL,-177,4,7,[-177.3,-181.5,-185.8,-189.9]);
   froof([[XL,ZLN],[-171.5,ZLN],[-171.5,-67.2],[-177,-67.2],[-177,ZLS],[XL,ZLS]],24.3,{color:[.31,.27,.23]});
   // passage
-  const zm=(ZLN+ZLS)/2,len=ZLS-ZLN-.04;box(.2,PH+3,len,bW,QX0-.1,-3,zm);box(.2,PH+3,len,bW,QX1+.1,-3,zm);box(QX1-QX0+.4,.2,len,cast,(QX0+QX1)/2,PH,zm);sphere(.13,globe,(QX0+QX1)/2,PH-.08,zm);
+  const zm=(ZLN+ZLS)/2,len=ZLS-ZLN-.04;box(.2,PH+3,len,bS,QX0-.1,-3,zm);box(.2,PH+3,len,bS,QX1+.1,-3,zm);box(QX1-QX0+.4,.2,len,cast,(QX0+QX1)/2,PH,zm);sphere(.13,globe,(QX0+QX1)/2,PH-.08,zm);
   lantern('z',ZLS,1,QX0-.4,3.2);lantern('z',ZLN,-1,QX0-.4,3.2);
   solid(XL,QX0,ZLN,ZLS,-8,26);solid(QX1,-171.5,ZLN,ZLS,-8,26)}
  // ---- roof of the Broadway wing: the pink stucco bulkhead, plant, aerials, railing
@@ -288,6 +286,8 @@ type('N',1.6,1.6);                         // the tower's north windows
   const X=[-157.3,-161.4,-165.5],p=[],pa=[];for(const x of X){for(let n=2;n<=8;n++)p.push(win('R','z',RS,1,x,F(n)+.8));pa.push(win('RA','z',RS-.12,1,x,F(9)+.68));const t=x===X[1],h=t?win('RT','z',RS,1,x,.72):win('RM','z',RS,1,x,1.45);p.push(h);surr('z',RS,1,h,{door:t,cap:t})}
   const gy=terrain(-161,RS+.6)-.45,D=[-161.55,-160.45,gy,.36];p.push(D);
   W('z',RS,LX,RX,1,-6,24.05,bR,p);W('z',RS-.12,LX,RX,1,24.05,27,mint,pa);for(const[a,b]of[[LX,D[0]],[D[1],RX]])band('z',RS,a,b,1,-6,6.5,.1);upper('z',RS,LX,RX,1,[[X[1]-.575,X[1]+.575]]);ledge('z',RS,LX,RX,1);
+  // Reid stands 20 cm forward of Brooks: a splayed stone closes the step, so the joint does not read as a black slot
+  for(const[z,y0,y1]of[[RS+.1,-6,.5],[RS,.5,22.8]])prism([[LX-.42,8.88],[LX+.02,8.88],[LX+.02,-z]],y1-y0,cast,0,(y0+y1)/2,0,{rx:-Math.PI/2});
   // the service door stands back in a stone-lined recess
   {const xm=-161,z0=RS-1.05,h=.36-gy;box(1.3,h+.2,.1,concrete,xm,gy,z0-.12);for(const x of[-161.6,-160.4])box(.1,h,1.0,cast,x,gy,RS-.55);box(1.1,.1,1.05,cast,xm,.36,RS-.5);box(1.1,.12,1.15,step,xm,gy-.04+.33,RS-.5);box(1,2.3,.06,doorW,xm,gy+.41,z0);box(.95,.2,.02,alu,xm,gy+.46,z0+.04);box(.03,.16,.07,alu,xm+.38,gy+1.4,z0+.05);sphere(.1,globe,xm,.2,RS-.6);
    for(const x of[X[0],X[2]]){box(1.05,.72,.04,cellar,x,gy+1.55,RS+.1);grate.push([x,gy+1.55,RS+.125,0])}

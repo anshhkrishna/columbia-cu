@@ -33,7 +33,7 @@ export default function build(){
  const ease=(a,b)=>{const n=Math.ceil((b-a)*2),q=(x,z)=>[x,gy(Math.min(b-.01,Math.max(a+.01,x)),z)+UP+.008];for(let i=0;i<n;i++){const x=a+(b-a)*i/n,u=a+(b-a)*(i+1)/n,k=(x,z,s)=>[...q(x,s),z];quad(k(x,21,20.99),k(u,21,20.99),k(u,22,22),k(x,22,22),0)}};
  // inside the gates: flat from x=-97, a ramp west of it, broken where the two flights come down
  const strip=(x0,x1,z0,z1,t)=>{const cut=[x0,x1];if(x0<-97&&x1>-97)cut.push(-97);if(z0<2)for(const[a,b]of ST)for(const q of[a,b])if(q>x0&&q<x1)cut.push(q);cut.sort((a,b)=>a-b);for(let i=0;i<cut.length-1;i++){const m=(cut[i]+cut[i+1])/2;if(z0<2&&ST.some(([a,b])=>m>a&&m<b))continue;lay(cut[i],cut[i+1],z0,z1,t)}};
- strip(GW,GE,-6,Z0,0);strip(GW,GE,Z3,21,0);strip(GW,LX[0][0]-.1,Z0,Z1,0);strip(GW,LX[0][0]-.1,Z2,Z3,0);strip(LX[3][1]+.1,GE,Z0,2.8,0);strip(LX[3][1]+.1,GE,Z2,Z3,0);
+ strip(GW,-41,-8.6,Z0,0);strip(-41,59.7,-9.5,Z0,0);strip(59.7,GE,-8.6,Z0,0);strip(GW,GE,Z3,21,0);strip(GW,LX[0][0]-.1,Z0,Z1,0);strip(GW,LX[0][0]-.1,Z2,Z3,0);strip(LX[3][1]+.1,GE,Z0,2.8,0);strip(LX[3][1]+.1,GE,Z2,Z3,0);
  strip(-107.2,-44.6,21,23.6,0);strip(65.2,GE,21,22.95,0);
  strip(GW,AP,Z1,Z2,1);for(let i=0;i<3;i++){strip(LX[i][1]+.1,LX[i+1][0]-.1,Z0,Z1,1);strip(LX[i][1]+.1,LX[i+1][0]-.1,Z2,Z3,1)}
  // outside: brick up to the splayed concrete aprons (the same outline as in college-walk.js), on the uneven ground of the avenues
@@ -47,7 +47,7 @@ export default function build(){
  // ---- fallen linden leaves: thick along the kerbs and the foot of the wall, thin everywhere else under the trees
  const lf=[plain('#a07a26',.8),plain('#6e4a22',.8)],LG=(()=>{const v=[[0,.004,-.05],[.034,.012,-.012],[.024,.006,.03],[0,.016,.052],[-.026,.012,.026],[-.032,.004,-.014]],p=[];for(let i=1;i<5;i++)p.push(...v[0],...v[i+1],...v[i]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return g})();
  let sd=23;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let x0=-104;x0<120;x0+=16){if(x0>-34&&x0<48)continue;const L=[[],[]];for(let i=0;i<900;i++){const x=x0+rn()*16,k=rn(),e=rn()*rn()*rn()*1.3;let z=k<.2?-5.93+e:k<.4?-3.72-e*.7:k<.56?3.34+e:k<.72?9.56-e:k<.86?16.74+e:-5.9+rn()*26;if(x<-103.5||x>121)continue;
+ for(let x0=-104;x0<120;x0+=16){if(x0>-34&&x0<48)continue;const L=[[],[]];for(let i=0;i<900;i++){const x=x0+rn()*16,k=rn(),e=rn()*rn()*rn()*1.3;let z=k<.2?-8.53+e:k<.4?-3.72-e*.7:k<.56?3.34+e:k<.72?9.56-e:k<.86?16.74+e:-5.9+rn()*26;if(x<-103.5||x>121)continue;
    const lawn=LX.some(([a,b])=>x>a-.2&&x<b+.2)&&(z>-3.7&&z<3.3||z>9.6&&z<16.7);if(ST.some(([a,b])=>x>a-.2&&x<b+.2&&z<2.2))continue;const s=.75+rn()*.6;L[rn()<.62?0:1].push([x,gy(x,z)+(lawn?.055:UP+.002),z,rn()*6.28,s,s,s])}
   far(45,()=>L.forEach((l,i)=>l.length&&inst(LG,lf[i],l).geometry))}
 }

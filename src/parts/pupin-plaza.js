@@ -5,10 +5,14 @@ export default function build(){
  pupin();vestibule();northwest();
  plaza();gym();coffee();
 }
-const P=Math.PI,L=4.3,red=stone(0,'#683e36',{scale:.45,k:.67,bump:.46}),ash=stone(1,'#c7bca9',{k:.48,bump:.32,flood:.08}),patina=stone(3,'#5a827b',{rough:.55,k:.45,bump:.25,metal:.16}),reveal=plain('#302723'),sash=plain('#434345',.5,.4),white=plain('#c9c8ba'),blind=plain('#c1c1b9'),sill=plain('#bfb6a7',.5,.4),rib=plain('#a59c90',.5,.4);
+const P=Math.PI,L=4.3,red=stone(0,'#66493f',{scale:.45,k:.67,bump:.46}),ash=stone(1,'#c7bca9',{k:.48,bump:.32,flood:.08}),patina=stone(3,'#6a9389',{rough:.55,k:.45,bump:.25,metal:.16}),reveal=plain('#302723'),sash=plain('#434345',.5,.4),white=plain('#c9c8ba'),blind=plain('#c1c1b9'),sill=plain('#bfb6a7',.5,.4),rib=plain('#a59c90',.5,.4);
+// copper roofs in standing seam (the shader Havemeyer's roofs compile), its darker seams, and the bright verdigris of the gutters
+const seam=pmat('hmseam',{params:{color:'#8bb9a6',roughness:.62},body:`
+ float u=abs(Nw.x)>abs(Nw.z)?vWP.z:vWP.x;float fx=fwidth(u),f=abs(fract(u/.6)-.5)*.6,sm=smoothstep(.25-fx,.288,f),lod=smoothstep(.4,.1,fx);
+ gAlb*=mix(.8,1.12,vn(vec2(u*.9,vWP.y*.6)+3.))*(.86+.24*vn(vWP.xz*.2));gAlb*=1.-.33*sm*lod;gR=.62;`}),rust=stone(3,'#45665d',{rough:.65,k:.4,bump:.2}),verd=stone(3,'#74b79c',{rough:.65,k:.5,bump:.25});
 const pane=pmat('pupinPane',{params:{color:'#243340',roughness:.16,metalness:.15},body:`
  vec2 uv=vec2(abs(Nw.x)>.6?vWP.z:vWP.x,vWP.y);
- float bay=uv.x<-200.?(uv.x+286.8)/3.5:uv.x<-66.9?(uv.x+73.75)/2.993:uv.x<-39.?(uv.x+52.95)/2.90625:(uv.x+33.375)/2.1767;
+ float bay=uv.x<-200.?(uv.x+286.8)/3.5:uv.x<-66.9?(uv.x+73.75)/2.993:uv.x<-39.?(uv.x+52.95)/2.90625:(uv.x+32.1)/3.027;
  float row=uv.y<25.71?floor((uv.y-4.39)/3.54):uv.y<29.?6.:uv.y<32.?7.:8.;
  float seed=h21(vec2(floor(bay+.53)+floor(vWP.z/10.)*7.,row+6.));
  float sky=smoothstep(.08,.73,normalize(vWP-cameraPosition).y);
@@ -18,30 +22,26 @@ const pane=pmat('pupinPane',{params:{color:'#243340',roughness:.16,metalness:.15
 const block=(a,b,c,d,y,h,m)=>box(b-a,h,d-c,m,(a+b)/2,y,(c+d)/2);
 const frame=(x,z,r=0)=>{const p=M4(x,z,r);return (w,h,d,m,u,y,v)=>box(w,h,d,m,...p(u,y,v),{ry:r})};
 const dims=(g,m,l,d)=>far(d,()=>inst(g,m,l));
-// The three masses share the same sill lines. The east return is tucked inside the part boundary.
+// The three masses share the same sill lines. The survey puts the east end at x = -25.2.
 function pupin(){
- const wings=[[-80.6,-66.9,-277.3],[-66.9,-39,-280.2],[-39,-27.75,-277]],N=-296.4;
+ const wings=[[-80.6,-66.9,-277.3],[-66.9,-39,-280.2],[-39,-25.2,-277.3]],N=-296.4;
  for(const [a,b,z] of wings){
   block(a,b,N,z,-10.4,46.7,red);solid(a,b,N,z,-10.4,36.3);
-  for(const [y,h,d,m] of [[-10.4,3.45,.15,gran],[-6.95,11.22,.08,lime],[4.27,.24,.17,gran],[7.94,.24,.14,ash],[25.22,.19,.12,lime],[25.41,.3,.26,ash],[25.71,.12,.39,smooth],[32.06,.26,.16,ash],[35.43,.24,.14,ash],[35.67,.16,.28,smooth],[35.83,.26,.6,lime],[36.09,.17,.74,patina],[36.26,.36,.61,copper]])block(a-(a===-80.6?d:0),b+(b===-27.75?d:0),N-d,z+d,y,h,m);
-  // Hipped copper roofs with folded hips
-  hip(a,b,N,z,36.5,40.25);
+  for(const [y,h,d,m] of [[-10.4,3.45,.15,gran],[-6.95,3.95,.1,lime],[-3,.3,.2,ash],[4.27,.24,.17,gran],[7.94,.24,.14,ash],[25.22,.19,.12,lime],[25.41,.3,.26,ash],[25.71,.12,.39,smooth],[32.06,.26,.16,ash],[35.43,.24,.14,ash],[35.67,.16,.28,smooth],[35.83,.26,.6,lime],[36.09,.17,.74,patina],[36.26,.3,.61,verd]])block(a-(a===-80.6?d:0),b+(b===-25.2?d:0),N-d,z+d,y,h,m);
   const n=Math.floor((b-a)/.31);
   dims(new THREE.BoxGeometry(.13,.19,.28),ash,range(a+.15,b-.15,n).map(x=>[x,35.72,z+.34]),210);
   for(const x of [a+1,b-1]){box(.79,.49,.24,copper,x,36.27,z+.64);add(new THREE.TorusGeometry(.174,.06,6,14),patina,x,36.5,z+.77)}
-  for(const x of b-a>20?[a+2.3,b-2.3]:[(a+b)/2]){
-   box(2.48,1.68,2.5,patina,x,36.5,z-2.41);box(2.7,.15,2.71,copper,x,38.18,z-2.41);
-   for(const s of [-1,1])box(.83,1,.08,pane,x+s*.53,36.98,z-1.21);
-  }
   for(const s of [-1,1])if(a===-66.9){const x=s<0?a:b;
    block(x-.13,x+.13,z,-277.34,L,31.2,ash);
    block(x-.19,x+.19,z,-277.31,35.61,.62,lime);
   }
  }
+ roof();
  const bars=[],trims=[],blinds=[],units=[],grilles=[],louvers=[],courses=[];
  function face(cx,cz,r,w,n,span,back=false,center=false){
   const b=frame(cx,cz,r),p=M4(cx,cz,r),bay=span/(n-1),arr=(l,u,y,v,W,H,D)=>l.push([...p(u,y+H/2,v),r,W,H,D]);
   for(const s of [-1,1]){const x=s*(w/2-.56);
+   if(back){b(1.12,7.05,.11,ash,x,-2.7,.056);for(let i=0;i<11;i++)arr(courses,x,-2.2+i*.61,.12,1.11,.023,.02)}
    b(1.12,31,.11,ash,x,L,.056);b(1.03,2.65,.09,lime,x,32.56,.14);b(.81,2.35,.05,ash,x,32.7,.2);
    for(let i=0;i<45;i++)arr(courses,x,4.6+i*.61,.12,1.11,.023,.02);
   }
@@ -55,21 +55,27 @@ function pupin(){
    if(ac){arr(units,x,y+h-.7,.34,.79,.51,.58);arr(grilles,x,y+h-.635,.64,.65,.38,.042);
     for(let i=0;i<5;i++)arr(louvers,x,y+h-.59+i*.065,.67,.62,.018,.034)}
   };
+  const arcade=(x,o,j)=>{
+   // Paired upper windows under a brick arch with a limestone keystone
+   win(x,o+25.98,1.94,0,!o&&j%3!==1,.2,1.72);win(x,o+29.22,1.52,0,false,.6,1.72);
+   b(1.78,1.19,.13,ash,x,o+27.98,.07);b(1.53,.78,.07,lime,x,o+28.18,.17);b(1.39,.63,.07,ash,x,o+28.25,.22);
+   const arc=(R,t)=>[Math.cos(t)*R,Math.sin(t)*R],Q=range(0,P,21);
+   prism(Q.map(t=>arc(.89,t)),.08,pane,...p(x,o+30.74,.057),{ry:r});
+   prism([...Q.map(t=>arc(1.1,t)),...Q.slice().reverse().map(t=>arc(.89,t))],.16,brick,...p(x,o+30.74,.11),{ry:r});
+   prism([[-.106,0],[.106,0],[.17,.44],[-.17,.44]],.23,ash,...p(x,o+31.55,.13),{ry:r});
+   for(const s of [-1,1]){b(.21,4.93,.18,brick,x+s*.995,o+25.81,.09);b(.33,.15,.24,ash,x+s*.995,o+30.62,.13)}
+  };
   for(let j=0;j<n;j++){
    const x=j*bay-span/2;
+   // The 120th Street side drops to a stone basement, with a second arcade in the brick above it
+   if(back)arcade(x,-28.55,j);
    for(let i=back?-3:0;i<=5;i++){
+    if(i===-1||i===-2)continue;
     if(center&&!back&&!i&&j>=3&&j<=7)continue;
     const q=Math.abs(Math.sin(cx+j*42.17+i*10.21)*831.7)%1;
     win(x,5.01+i*3.54,2.35,i<5,i>0&&i<5&&q>.22,(q*2.73+j*.25)%1);
    }
-   // Paired upper windows under a brick arch with a limestone keystone
-   win(x,25.98,1.94,0,j%3!==1,.2,1.72);win(x,29.22,1.52,0,false,.6,1.72);
-   b(1.78,1.19,.13,ash,x,27.98,.07);b(1.53,.78,.07,lime,x,28.18,.17);b(1.39,.63,.07,ash,x,28.25,.22);
-   const arc=(R,t)=>[Math.cos(t)*R,Math.sin(t)*R],Q=range(0,P,21);
-   prism(Q.map(t=>arc(.89,t)),.08,pane,...p(x,30.74,.057),{ry:r});
-   prism([...Q.map(t=>arc(1.1,t)),...Q.slice().reverse().map(t=>arc(.89,t))],.16,brick,...p(x,30.74,.11),{ry:r});
-   prism([[-.106,0],[.106,0],[.17,.44],[-.17,.44]],.23,ash,...p(x,31.55,.13),{ry:r});
-   for(const s of [-1,1]){b(.21,4.93,.18,brick,x+s*.995,25.81,.09);b(.33,.15,.24,ash,x+s*.995,30.62,.13)}
+   arcade(x,0,j);
    win(x,32.4,2.57,0,j%3===0,.16);
   }
  }
@@ -77,12 +83,13 @@ function pupin(){
   const n=a===-66.9?9:4,span=b-a-(n===9?4.65:4.72);
   face((a+b)/2,z,0,b-a,n,span,false,n===9);face((a+b)/2,N,P,b-a,n,span,true);
  }
- face(-80.6,-286.85,-P/2,19.1,5,14,true);face(-27.75,-286.7,P/2,19.4,5,14,true);
+ face(-80.6,-286.85,-P/2,19.1,5,14,true);face(-25.2,-286.85,P/2,19.1,5,14,true);
  const unit=new THREE.BoxGeometry(1,1,1);
  for(const [m,l,d] of [[sash,bars,175],[sill,trims,290],[blind,blinds,235],[white,units,260],[iron,grilles,180],[mull,louvers,80],[sash,courses,130]])dims(unit,m,l,d);
  // The setback observatory floor
  block(-61,-45.5,N,-280.5,36,5.68,red);
  for(const [y,h,d,m] of [[40.51,.18,.2,lime],[40.69,.26,.42,copper],[41.68,.09,.09,patina]])block(-61-d,-45.5+d,N-d,-280.5+d,y,h,m);
+ block(-60.6,-45.9,N+.5,-281.2,41.77,.03,deckM);
  for(const x of range(-59,-47.5,5)){box(1.31,2.16,.1,pane,x,37.49,-280.43);box(1.55,.13,.29,lime,x,37.36,-280.4);box(1.32,.08,.11,sash,x,38.56,-280.35)}
  for(const x of range(-59,-47.5,5))box(1.3,2,.1,pane,x,37.5,N-.08);
  block(-60.9,-57.6,-287.9,-281.1,41.74,2.04,red);block(-61.1,-57.4,-288,-281,43.78,.2,copper);
@@ -91,25 +98,64 @@ function pupin(){
   for(const s of [-1,1])cyl(.48,.48,.09,iron,x,43.22,z+s*.63,14)
  }
  box(1.7,.98,.09,white,-59.26,42.43,-281);box(1.44,.79,.1,pane,-59.26,42.5,-280.92);
+ bridge();
  dome(-53.3,-285.05,3.82,45.07,patina);dome(-47.2,-282.95,1.51,42.9,white);
 }
-function hip(a,b,c,d,y,Y){
- const k=Math.min(b-a,d-c)*.46,A=[a,y,c],B=[b,y,c],C=[b,y,d],D=[a,y,d],E=[a+k,Y,c+k],F=[b-k,Y,c+k],G=[b-k,Y,d-k],H=[a+k,Y,d-k];
- const g=new THREE.BufferGeometry(),v=[];
- for(const [p,q,r,s] of [[B,A,E,F],[C,B,F,G],[D,C,G,H],[A,D,H,E],[F,E,H,G]])v.push(...p,...q,...r,...p,...r,...s);
- g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();add(g,copper,0,0,0);
- far(310,()=>{for(const [p,q,r,s] of [[A,B,E,F],[B,C,F,G],[C,D,G,H],[D,A,H,E]]){
-  const n=Math.ceil(Math.hypot(q[0]-p[0],q[2]-p[2])/.63);
-  for(let i=1;i<n;i++){const u=i/n,f=(a,b)=>a.map((v,j)=>v+(b[j]-v)*u);bar(f(p,q),f(r,s),.027,patina,4)}
- }});
- for(const [p,q] of [[A,E],[B,F],[C,G],[D,H]])bar(p,q,.085,patina);
+// Hipped roof in standing-seam copper: a cross hip on each wing and a ridge between them, with gabled dormers on every slope.
+// Positions are read from the 2024 aerial photo.
+const tri=(m,...F)=>{const v=[];for(const f of F)for(let i=2;i<f.length;i++)v.push(...f[0],...f[i-1],...f[i]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();add(g,m,0,0,0)};
+const EV=36.55,SL=.66;
+function roof(){
+ const N=-296.9,S=-276.7;
+ for(const [a,b] of [[-81.2,-66.3],[-39.6,-24.6]]){
+  const k=(b-a)/2,m=a+k,Y=EV+k*SL,A=[a,EV,N],B=[b,EV,N],C=[b,EV,S],D=[a,EV,S],E=[m,Y,N+k],F=[m,Y,S-k];
+  tri(seam,[B,A,E],[D,C,F],[A,D,F,E],[C,B,E,F]);
+  for(const [p,q] of [[A,E],[B,E],[C,F],[D,F],[E,F]])bar(p,q,.085,rust);
+ }
+ const z0=N,z1=-279.6,r=4.72,y=EV-.03,c=(z0+z1)/2;
+ for(const [a,b] of [[-73.75,-60.9],[-45.6,-32.1]]){
+  const q=c-1.08,t=c+1.08,Y=y+r;
+  tri(seam,[[b,y,z0],[a,y,z0],[a,Y,q],[b,Y,q]],[[a,y,z1],[b,y,z1],[b,Y,t],[a,Y,t]]);
+  tri(rust,[[a,Y,t],[b,Y,t],[b,Y,q],[a,Y,q]]);
+ }
+ // dormers: x, z of the front, and the way it faces
+ for(const [x,z,ry] of [[-73.7,-278.6,0],[-64.9,-281.5,0],[-41.6,-281.5,0],[-32.1,-278.6,0],[-79.3,-290.4,-P/2],[-79.3,-283.6,-P/2],[-26.5,-290.8,P/2],[-26.5,-284.3,P/2],[-72.2,-295,P],[-64,-295,P],[-39.9,-295,P],[-31,-295,P]]){
+  const p=M4(x,z,ry),y=EV+.95,q=(u,h,v)=>p(u,y+h,v),k=1.24;
+  tri(seam,[q(-k-.16,1.42,.18),q(0,2.2,.18),q(0,2.2,-3.1),q(-k-.16,1.42,-1.95)].reverse(),[q(k+.16,1.42,.18),q(0,2.2,.18),q(0,2.2,-3.1),q(k+.16,1.42,-1.95)]);
+  tri(rust,[q(-k,0,0),q(k,0,0),q(k,1.5,0),q(0,2.15,0),q(-k,1.5,0)],[q(-k,0,0),q(-k,1.5,0),q(-k,1.5,-2.2)],[q(k,0,0),q(k,1.5,-2.2),q(k,1.5,0)]);
+  for(const s of [-1,1])box(.86,.94,.06,pane,...p(s*.52,y+.38,.03),{ry});
+  box(2.5,.1,.14,verd,...p(0,y+.24,.05),{ry});box(2.5,.1,.16,verd,...p(0,y+1.36,.06),{ry});
+ }
+ // chimneys
+ for(const [x,z,w,d,h] of [[-78,-293.6,1.5,1.2,6.4],[-68.1,-293.4,1.1,1.1,5.4],[-37,-293.4,1.1,1.1,5.4],[-78.4,-281.6,.9,.9,4]]){
+  box(w,h,d,red,x,EV,z);box(w+.16,.22,d+.16,ash,x,EV+h,z);box(w-.35,.3,d-.35,rust,x,EV+h+.2,z)}
+ // palmette cresting on the gutter, taller at the corners
+ const L=[],leaf=new THREE.ExtrudeGeometry(new THREE.Shape([[-.16,0],[.16,0],[.2,.13],[.11,.24],[0,.33],[-.11,.24],[-.2,.13]].map(q=>new THREE.Vector2(...q))),{depth:.05,bevelEnabled:false});
+ const run=(a,b,c,d,ry)=>{const n=Math.round(Math.hypot(c-a,d-b)/.46);for(let i=0;i<=n;i++){const e=i<1||i>n-1?2.1:1;L.push([a+(c-a)*i/n,36.55,b+(d-b)*i/n,ry,e,e,1.4])}};
+ run(-81.17,-276.72,-66.4,-276.72,0);run(-66.3,-279.6,-39.6,-279.6,0);run(-39.5,-276.72,-24.62,-276.72,0);
+ run(-81.17,-296.97,-61.8,-296.97,P);run(-44.7,-296.97,-24.62,-296.97,P);
+ run(-81.2,-296.9,-81.2,-276.75,-P/2);run(-24.6,-296.9,-24.6,-276.75,P/2);run(-66.35,-279.5,-66.35,-276.8,P/2);run(-39.55,-279.5,-39.55,-276.8,-P/2);
+ dims(leaf,verd,L,320);
+}
+// The glazed bridge to Schapiro CEPSR, carried on a shallow steel arch
+function bridge(){
+ const a=-25.2,b=-20.1,c=-286.4,d=-283.7;
+ block(a,b,c,d,26.35,.4,concrete);block(a,b,c-.12,d+.12,29.45,.35,concrete);
+ for(const z of [c,d]){block(a,b,z-.04,z+.04,26.75,2.7,clear);
+  for(const x of range(a+.05,b-.05,6))box(.08,2.7,.12,mull,x,26.75,z);
+  box(b-a,.08,.12,mull,(a+b)/2,28.1,z);
+  const A=range(0,1,9).map(t=>[a+(b-a)*t,24.7+1.3*Math.sin(P*t),z]);
+  for(let i=1;i<9;i++)bar(A[i-1],A[i],.08,concrete);
+  for(let i=1;i<8;i++)bar(A[i],[A[i][0],26.4,z],.045,concrete);
+ }
 }
 function dome(x,z,r,y,m){
  cyl(r*.95,r*.95,y-41.67,red,x,41.67,z,48);
  cyl(r*1.04,r*1.04,r*.17,m,x,y-.17*r,z,48);
  lathe(range(0,P/2,21).map(t=>[r*Math.cos(t),r*Math.sin(t)]),m,x,y,z,64);
  far(310,()=>{for(let i=0;i<28;i++){const a=i*P/14;
-  add(new THREE.TorusGeometry(r*1.009,.008*r,5,25,P/2),sash,x,y,z,{ry:a})}
+  add(new THREE.TorusGeometry(r*1.006,.007*r,5,25,P/2),m===white?rib:rust,x,y,z,{ry:a})}
   const g=new THREE.CylinderGeometry(r*1.075,r*1.075,r*.43,34,1,true,0,P).rotateZ(P/2);
   add(g,m,x,y,z,{ry:-.54});
   for(const a of [-1,1]){
@@ -121,13 +167,13 @@ function dome(x,z,r,y,m){
 
 // Bronze-framed glazed entrance with a clear central passage and glazed return to the east.
 const brass=plain('#ab9064',.38,.52),mull=plain('#c6cacf',.5,.4),tin=plain('#696466',.53,.28);
-function doors(x,z,r,y,w=2.2,m=mull,open=false){
+function doors(x,z,r,y,w=2.2,m=mull,open=false,leaf=pane){
  const b=frame(x,z,r);
  for(const s of [-1,1]){
   const u=w*s/4;
   b(.1,2.69,.17,m,s*w/2,y,0);
   if(open)continue;
-  b(w/2-.12,2.55,.08,pane,u,y+.08,0);
+  b(w/2-.12,2.55,leaf===pane?.08:.03,leaf,u,y+.08,0);
   for(const h of [0,.96,2.55])b(w/2,h?.1:.24,.14,m,u,y+h,.024);
   b(.056,2.6,.135,m,s*.03,y,.036);
   far(75,()=>{b(.037,.72,.04,alu,s*.18,y+.82,.19);for(const h of [.86,1.48])b(.037,.037,.12,alu,s*.18,y+h,.14)})
@@ -188,81 +234,105 @@ function vestibule(){
  far(75,()=>{for(const dx of [-.27,.27])for(const h of [5.6,6.07])box(.018,.018,.018,brass,px+dx,h,-279.835)});
 }
 
-// Moneo's 9 by 3 bay frame. Each lab module has a recessed four-light strip,
-// unless a diagonal web crosses it. The eastern reading rooms project past the frame.
-const screen=pmat('nwcFins',{params:{color:'#b4bfca',metalness:.36,roughness:.42},body:`
- float v=(vWP.y-9.4)/.182,fw=fwidth(v);float a=fract(v);
- float l=mix(.53,.36+.42*smoothstep(.14,.94,a),1.-smoothstep(.32,1.,fw));
+// Moneo's 9 by 3 bay frame. The panel map is read off the photographs, storey by storey: ten rows on Broadway and 120th Street,
+// nine above the plaza. - louvres with a window strip, / d white fins with the brace showing, p q grey fins,
+// o D r the same fins over glass, G curtain wall, S the reading room's window below.
+const TOP=63.3,H=5.98,FP=H/32,B0=TOP-10*H,B=TOP-9*H;
+const screen=pmat('nwcFins',{params:{color:'#9d9c99',metalness:.12,roughness:.5},body:`
+ float v=(vWP.y-${B0.toFixed(2)})/${FP.toFixed(6)},fw=fwidth(v);float a=fract(v);
+ float l=mix(.72,.42+.62*smoothstep(.14,.94,a),1.-smoothstep(.32,1.,fw));
  gAlb*=l;gN=normalize(Nw+vec3(0.,.24*(a-.5)*(1.-smoothstep(.3,.7,fw)),0.));
- gE=vec3(.012,.017,.025)*uNight;`});
+ gE=vec3(.012,.013,.015)*uNight;`});
+// diagonal extrusions: the lean of the fins is carried in the roughness (above .5 they climb to the right)
+const leanBody=`
+ float u=abs(Nw.x)>.6?-sign(Nw.x)*vWP.z:sign(Nw.z)*vWP.x,s=roughness>.5?1.:-1.;
+ float v=(vWP.y-s*u*.94)/.285,fw=fwidth(v),a=fract(v);
+ // each extrusion: a lit upper lip, a rounded face and the dark gap under it
+ float near=1.-smoothstep(.24,.7,fw),lip=smoothstep(.86,.92,a),gap=1.-smoothstep(.02,.02+max(.2,fw),a);
+ gAlb*=mix(.84,(.72+.24*a+.22*lip)*(1.-.62*gap),near);gR=.55;
+ vec3 up=vec3(0.,1.,0.);gN=normalize(Nw+up*(.55*(a-.45)*near));
+ gE=vec3(.012,.013,.015)*uNight;`,lean=(c,r)=>pmat('nwcLean',{params:{color:c,metalness:.15,roughness:r},body:leanBody});
+const frost='#d3d6d8',ashen='#9b9a97',LEAN={'/':[1,lean(frost,.6)],d:[-1,lean(frost,.4)],p:[1,lean(ashen,.6)],q:[-1,lean(ashen,.4)]};
+const frameW=plain('#dfe2e3',.5,.1),finW=plain('#e2e4e5',.5,.15),finG=plain('#a5a4a1',.5,.12);
 const curtain=pmat('nwcGlass',{params:{color:'#416173',roughness:.1,metalness:.28},body:`
  vec2 uv=vec2(abs(Nw.x)>.6?-vWP.z:vWP.x,vWP.y);
- vec2 q=(uv-vec2(238.55,9.4))/vec2(1.6,4.9),a=fract(q);float j=h21(floor(q)),k=h21(floor(q*vec2(.25,1.)));
+ vec2 q=(uv-vec2(238.55,${B.toFixed(2)}))/vec2(1.6,${(H/2).toFixed(2)}),a=fract(q);float j=h21(floor(q)),k=h21(floor(q*vec2(.25,1.)));
  float top=smoothstep(.16,.75,normalize(vWP-cameraPosition).y);
- float fogged=step(.69,j)*step(.43,a.y);
- vec3 base=mix(vec3(.028,.065,.102),vec3(.085,.19,.255),top);
- gAlb=mix(base,vec3(.28,.42,.45),fogged)*(.68+.45*j+.3*vn(uv*.18));
- float light=step(.45,k)*.34+.035+.14*j;
- // Reflected sky over the inner floor edge, half blinds and desk silhouettes
- float edge=step(a.y,.065),desk=step(a.y,.19)*step(.07,a.y)*step(.28,a.x)*step(a.x,.74)*step(.3,j);
- float interior=max(edge,desk);gAlb=mix(gAlb,vec3(.125,.178,.2),interior*.76);
- light*=1.-interior*.73;
- gE=vec3(.05,.115,.2)*(.44+top)*(1.-uNight)+uNight*mix(vec3(1.,.72,.46),vec3(.56,.78,1.),j)*light*(.44+.6*a.y);
- gE+=vec3(.85,.79,.6)*step(.86,a.y)*step(a.y,.89)*step(.16,a.x)*step(a.x,.83)*(.09+uNight*.44)*step(.41,k);`});
+ float shade=step(.62,j)*step(1.-(j-.55)*2.4,a.y);
+ vec3 base=mix(vec3(.045,.085,.098),vec3(.12,.225,.25),top);
+ // the white floor edge and hung ceiling behind the head of each pane, columns, blinds and what stands on the benches
+ base=mix(base,vec3(.21,.31,.31),smoothstep(.86,.88,a.y)*.75+smoothstep(.78,.86,a.y)*.2);
+ base=mix(base,vec3(.24,.32,.32),step(.8,h21(vec2(floor(q.x),3.)))*step(.62,a.x)*step(a.x,.86)*.7);
+ gAlb=mix(base,vec3(.34,.45,.44),shade*.6)*(.72+.35*j+.3*vn(uv*.18));
+ float desk=step(a.y,.1+.18*h21(floor(uv*vec2(2.4,0.))+floor(q.y)))*step(.35,k);gAlb=mix(gAlb,vec3(.10,.13,.135),desk*.6);
+ float light=step(.45,k)*.34+.035+.14*j;light*=1.-desk*.6;
+ gE=vec3(.035,.075,.1)*(.35+top)*(1.-uNight)+uNight*mix(vec3(1.,.74,.48),vec3(.75,.88,1.),j*.6)*light*(.44+.6*a.y);
+ gE+=vec3(.9,.86,.7)*step(.8,a.y)*step(a.y,.83)*step(.2,a.x)*step(a.x,.75)*(.05+uNight*.5)*step(.41,k);`});
 const silver=plain('#b8c0c6',.5,.4),shadow=plain('#505d69',.55,.23),pearl=stone(5,'#a49b99',{k:.35,bump:.16});
-const W=-108.35,E=-88.55,N=-296.15,S=-238.55,B=9.4,H=4.9;
+const W=-108.35,E=-88.55,N=-296.15,S=-238.55,M0=.72;
 function northwest(){
- block(W,E,N,S,B,53.9,shadow);
- // Curtain wall or bands of louvres. Rows read upwards in the local elevation.
- const diag=[[],[]],fins=[],strips=[],ribs=[];
- const side=(x,z,r,n,rows)=>{
-  const p=M4(x,z,r),b=frame(x,z,r),w=n===3?6.6:6.4;
-  for(let j=0;j<11;j++)for(let i=0;i<n;i++){
-   const u=(i+.5)*w,y=B+j*H,t=rows[j][i];
-   if(t==='G'){
-    const project=r===P/2&&i<5?.86:.12;
-    b(w,H,project,curtain,u,y,project/2);
-    for(let k=0;k<=(i===n-1||rows[j][i+1]!=='G'?4:3);k++)ribs.push([...p(u-w/2+k*w/4,y+H/2,project+.05),r,.087,H,.136]);
-    for(const f of (j>=9&&!(r===P/2&&i<5)?[0,1/6,2/6,3/6,4/6,5/6]:[0,.065,.52]))ribs.push([...p(u,y+H*f,project+.06),r,w,.076,.137]);
-    if(j===10||rows[j+1][i]!=='G')b(w,.18,project+.12,silver,u,y+H-.18,project/2);
+ block(W+.02,E-.02,N+.02,S-.02,B,TOP-B,shadow);
+ const diag={},fins=[],strips=[],ribs=[];
+ // rows read upwards from storey j0; m0 and m1 are the white corner posts at each end
+ const side=(x,z,r,n,m0,m1,j0,rows)=>{
+  const p=M4(x,z,r),b=frame(x,z,r),len=n===3?19.8:57.6,w=(len-m0-m1)/n,east=r===P/2;
+  rows.forEach((row,jj)=>{for(let i=0;i<n;i++){
+   const j=j0+jj,y=B0+j*H,t=row[i],G=t==='G';
+   if(t==='S')continue;
+   if(G){
+    // glass runs out to the corner; the plaza bay stands proud of the frame
+    const bay=east&&i<5,a=m0+i*w-(i?0:m0),e=m0+(i+1)*w+(i===n-1?m1:0),u=(a+e)/2,W1=e-a,project=bay?.86:.12,k=bay?4:3;
+    b(W1,H,project,curtain,u,y,project/2);
+    for(let q=0;q<=(row[i+1]!=='G'?k:k-1);q++)ribs.push([...p(a+q*W1/k,y+H/2,project+.05),r,.075,H,.13]);
+    for(const f of bay?[0,.5]:[0,1/6,2/6,3/6,4/6,5/6])ribs.push([...p(u,y+H*f,project+.06),r,W1,.075,.13]);
+    if(jj===rows.length-1||rows[jj+1][i]!=='G')b(W1,.2,project+.12,frameW,u,y+H-.2,project/2);
+    if(!jj||rows[jj-1][i]!=='G')b(W1+.1,.42,project+.14,frameW,u,y-.3,project/2);
     continue;
    }
-   b(w,H,.16,mull,u,y,.08);
+   const u=m0+(i+.5)*w;
+   b(w,H,.16,frameW,u,y,.08);
    if(t==='-'){
-    b(w-.34,1.22,.11,pane,u,y+1.4,.23);
-    for(const k of [-1,0,1])strips.push([...p(u+k*(w-.34)/4,y+2.01,.32),r,.064,1.17,.092]);
-    for(const [a,h] of [[.17,1.32],[2.56,2.18]]){
-     b(w-.36,h,.3,screen,u,y+a,.325);
-     for(const v of range(.025,h-.025,Math.round(h/.182)))fins.push([...p(u,y+a+v,.495),r,w-.36,.022,.115]);
+    b(w-.4,1.16,.06,pane,u,y+1.85,.17);
+    for(const k of [-1,0,1])strips.push([...p(u+k*(w-.4)/4,y+2.43,.21),r,.064,1.12,.07]);
+    for(const [k0,k1] of [[1,10],[16,31]]){const a=k0*FP,h=(k1-k0)*FP;
+     b(w-.4,h,.3,screen,u,y+a,.31);
+     for(let v=0;v<=h+.01;v+=FP)fins.push([...p(u,y+a+v,.48),r,w-.36,.03,.12]);
     }
-   }else{
-    const s=t==='/'?1:-1;
-    b(w-.34,H-.32,.105,j===0&&r===P/2?curtain:s===1?shadow:tin,u,y+.16,.217);
-    const angle=Math.atan2(H-.36,w-.38)*s;
-    box(Math.hypot(H-.36,w-.38),.28,.21,silver,...p(u,y+H/2,.36),{ry:r,rz:angle});
-    diag[s===1?0:1].push([...p(u,y+H/2,.43),r,(w-.38)/6.02,1,1]);
+    b(w-.36,.08,.42,finG,u,y+2.93,.34);
+    continue;
    }
-  }
+   const open={o:'/',D:'d',r:'q'}[t],k=open||t,[s,back]=LEAN[k],pale=k==='/'||k==='d',o=pale?.05:.3;
+   b(w-.4,H-.36,o,open?curtain:back,u,y+.18,.16+o/2);
+   if(open)for(const q of [-1,0,1])strips.push([...p(u+q*(w-.4)/4,y+H/2,.2+o),r,.05,H-.4,.05]);
+   const angle=Math.atan2(H-.4,w-.42)*s;
+   box(Math.hypot(H-.4,w-.42)-.12,pale?.32:.12,.18,pale?frameW:finG,...p(u,y+H/2,.2+o),{ry:r,rz:angle});
+   if(open)(diag[k]||=[]).push([...p(u,y+H/2,.16+o),r,(w-.42)/6.02,1,1]);
+  }});
  };
- side(W,N,-P/2,9,['//d/ddd//','///dd--//','/-dd--d//','/-d--d-d/','--d-d---/','---d---d/','-/--d---/','---d----/','d--d----/','GG/d----/','GG-d-----']);
- side(E,N,P,3,['dd/','-d/','--/','d--','d--','-d-','/d-','-/-','-d-','GGG','GGG']);
- side(E,S,P/2,9,['ddd///dd/','GGGGG/d--','GGGGG/d--','GGGGG/d--','GGGGG----','GGGGG----','GGGGG-d--','GGGGG----','GGGGG--d-','GGGGG--GG','-----/dGG']);
- side(W,S,0,3,['d//','d/-','---','--d','d--','---','-/-','---','--d','---','---']);
+ side(W,N,-P/2,9,M0,0,0,['/q/SSSSS/','//oqrrr//','/--qq-/-/','---q-q-//','----q--//','-/-q-----','----q--//','q--q-q--/','GG/q----/','GG-q-----']);
+ side(E,N,P,3,0,M0,0,['ddp','-dp','--p','d--','-d-','d--','-d-','-p-','GGG','GGG']);
+ side(E,S,P/2,9,0,0,1,['dDDoo/d--','GGGGG/d--','GGGGG/d--','GGGGG/-d-','GGGGG--d-','GGGGG--d-','GGGGG-q--','GGGGG--GG','-----/qGG']);
+ side(W,S,0,3,0,0,1,['d/-','---','--d','d--','---','-/-','---','--d','---']);
+ // the white post on the Broadway corner, jointed at every storey, and the frame's foot and head
+ block(W-.16,W+M0,N-.16,N+M0,B0,8*H,frameW);
+ far(200,()=>{for(let j=1;j<8;j++)block(W-.17,W+M0,N-.17,N+M0,B0+j*H-.02,.035,shadow)});
+ block(W-.2,E+.1,N-.2,N+.1,B0-.1,.42,frameW);block(W-.2,W+.1,N,-276.9,B0-.1,.42,frameW);block(W-.2,W+.1,-245,S,B0-.1,.42,frameW);
+ block(W-.2,W+.1,-277.2,-244.5,B-.36,.5,frameW);block(E-.1,E+.2,N,S,B-.3,.44,frameW);
  // Profile of the extrusions clipped against a rectangular panel, with a gap over the brace.
  for(const s of [1,-1]){
   const geo=new THREE.BufferGeometry(),pos=[],ix=[];
   for(let i=-20;i<=20;i++)if(i){
    const v=i/21,lo=Math.max(0,-v),hi=Math.min(1,1-v),k=pos.length/3;
-   for(const [u,t] of [[lo,0],[hi,0],[hi,.03],[lo,.03]])for(const d of [-.16,.124])pos.push((u-.5)*6.02,(u+v-.5)*4.54*s+t*s,d);
+   for(const [u,t] of [[lo,0],[hi,0],[hi,.05],[lo,.05]])for(const d of [0,.17])pos.push((u-.5)*6.02,((u+v-.5)*5.56+t-.02)*s,d);
    for(const [a,b,c,d] of [[1,3,5,7],[0,2,3,1],[7,5,4,6]])for(const q of s>0?[a,b,c,a,c,d]:[a,d,c,a,c,b])ix.push(k+q)
   }
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
-  dims(geo,silver,diag[s===1?0:1],390);
+  for(const [k,m] of s>0?[['/',finW],['p',finG]]:[['d',finW],['q',finG]])if(diag[k])dims(geo,m,diag[k],150);
  }
  const g=new THREE.BoxGeometry(1,1,1);
- dims(g,silver,fins,120);dims(g,mull,strips.concat(ribs),380);
+ dims(g,finG,fins,40);dims(g,frameW,strips.concat(ribs),500);
  // Skybridges to both adjoining departments
- for(const [a,b,c,d,y,h] of [[-99,-92.8,S,-230.74,15,4.45],[-99,-92.8,S,-230.74,28,4.05],[E,-80.6,-294.25,-287,6,26.8]]){
+ for(const [a,b,c,d,y,h] of [[-99,-92.8,S,-230.74,15,4.45],[-99,-92.8,S,-230.74,28,4.05],[E,-80.6,-294.25,-287,7.9,24.9]]){
   block(a,b,c,d,y,h,curtain);
   for(const t of [y,y+h-.46])block(a-.06,b+.06,c-.06,d+.06,t,.46,silver);
   for(const x of range(a,b,6))for(const z of [c-.08,d+.08])box(.09,h,.15,mull,x,y,z);
@@ -270,7 +340,6 @@ function northwest(){
   if(h>6)for(let k=1;k<14;k++)block(a-.08,b+.08,c-.11,d+.11,y+k*h/14,.09,silver);
  }
  block(W-.18,E+.18,N-.17,S+.15,63.3,.28,silver);
- block(-104,-92,-283.6,-275.8,63.58,3.34,concrete);
  lobby();plant();
 }
 
@@ -283,12 +352,12 @@ const inside=[[-296,-292,-7.92,-7.92,0],[-292,-286.5,-7.92,-4.52,20],[-286.5,-28
 export const slabs=PLANTERS.map(([a,c,b,d])=>slab(a+.53,b-.53,c+.53,d-.53,4.655));
 if(campus){
  const end=campus.z1;
- campus.x0=-80.6;
- slabs.push(slab(-108,E,-263,end,L),slab(E,-80.6,-274.45,end,L));
+ campus.x0=-80.3; // inside Pupin's west wall, or the slab's own side would show through the brick
+ slabs.push(slab(-108,E,-263,end,L),slab(E,-80.3,-274.45,end,L),slab(-80.6,-80.3,-277.2,-274.45,L));
  for(const f of flights)slabs.push(slab(E,-80.6,...f));
  for(const f of inside)slabs.push(slab(-108,E,...f));
 }
-const clear=pmat('nwcClear',{params:{color:'#618794',transparent:true,opacity:.29,depthWrite:false,roughness:.14,metalness:.36},body:'gE=vec3(.02,.055,.08)*(1.-uNight);'});
+const clear=pmat('nwcClear',{params:{color:'#3d5a5f',transparent:true,opacity:.34,depthWrite:false,roughness:.14,metalness:.36},body:'gE=vec3(.008,.02,.024)*(1.-uNight);'});
 const mint=stone(5,'#b1bcb3',{bump:.16,k:.33,flood:.17}),soffit=stone(3,'#d3cfc1',{bump:.08,k:.21,flood:.38});
 function hand(x,a,b,y,Y,m=mull){
  const n=Math.ceil((b-a)/1.64);
@@ -311,10 +380,12 @@ function lobby(){
  block(W,E,N,S,9.14,.26,soffit);
  block(W,E,N-.04,-295.8,-5.03,.86,silver);
  block(W-.06,W+.33,N,-289.65,-5.03,.86,silver);
- face(E,N,P,19.8,-4.18,13.32,9,[.03,5.1,6.53,7.96,9.39,10.82,12.25]);
+ face(E,N,P,19.8,-4.18,7.6,9,[.03,2.9,4.1,5.3,6.45,7.5]);
+ // a ceiling at the foot of the louvres, and the wall that closes it off above the inner stair
+ block(W+.1,E,N+.1,-281,3.4,.3,soffit);block(W+.1,E,-281.2,-281,3.4,6,soffit);
  // Keep the corner counter visible from the sidewalk
- block(W+.22,E-.26,N+.27,-294.55,-4.17,.86,wood);
- block(W+.2,E-.22,N+.24,-294.52,-3.31,.09,white);
+ block(W+.2,E-.22,N+.3,-295.35,-3.27,.05,white);
+ for(const x of range(W+.6,E-.6,10))box(.05,.9,.4,mull,x,-4.17,-295.6);
  for(const x of range(-106.7,-90.3,11)){
   box(.39,.07,.46,wood,x,-3.63,-294.11);
   cyl(.047,.047,.55,sash,x,-4.15,-294.11,8);
@@ -322,31 +393,31 @@ function lobby(){
  }
  rail(-107.55,-292.1,-88.94,-292.1,-4.15,{open:true,m:mull});
  for(const x of range(-106.2,-90.7,8)){
-  cyl(.018,.018,8.73,sash,x,.4,-294.94,6);cyl(.15,.27,.23,globe,x,.17,-294.94,10)
+  cyl(.018,.018,2.6,sash,x,.8,-294.94,6);cyl(.15,.27,.23,globe,x,.6,-294.94,10)
  }
- face(W,N,-P/2,6.5,-4.16,13.3,3,[.03,5.1,6.53,7.96,9.39,10.82,12.25]);
+ face(W,N,-P/2,6.5,-4.16,7.58,3,[.03,2.9,4.1,5.3,6.45,7.5]);
  // A setback of just over two metres leaves the sidewalk open on both sides
  block(-106,-105.78,-294,-291.95,-8.42,3.45,pearl);solid(-106,-105.78,-294,-291.95,-9,-4.9);
  for(const [a,b] of [[-105.92,-104],[-99.4,E]]){
-  face(b,-294,P,b-a,-7.94,2.93,Math.ceil((b-a)/1.52),[0,2.65],pane);solid(a,b,-294.1,-293.9,-8.6,-5.04);
+  face(b,-294,P,b-a,-7.94,2.93,Math.ceil((b-a)/1.52),[0,2.65],clear);solid(a,b,-294.1,-293.9,-8.6,-5.04);
  }
- doors(-102.9,-294,P,-7.92,2.18,mull,true);doors(-100.6,-294,P,-7.92,2.24);
+ doors(-102.9,-294,P,-7.92,2.18,mull,true);doors(-100.6,-294,P,-7.92,2.24,mull,false,clear);
  solid(-101.68,-99.4,-294.1,-293.9,-8.6,-5.04);
  for(const x of range(-107.4,-89.4,11))for(const z of [-295.73,-294.66])cyl(.088,.088,.046,globe,x,-5.08,z,10);
  // Broadway's granite base and the long glazed reading room
  for(const [a,b] of [[-289.65,-276.95],[-244.95,S]]){block(W,W+.62,a,b,-9,B+9,pearl);solid(W,W+.62,a,b,-10,B)}
- far(130,()=>{
+ far(110,()=>{
   for(const [a,b] of [[-289.65,-276.95],[-244.95,S]]){
    for(let i=0;i<26;i++){
     const q=i*.84,at=Math.min(q,b-a),bt=Math.max(0,q-13.5*.68);
     if(at<=bt)continue;
-    bar([W-.018,9.34-(q-at)/.68,a+at],[W-.018,9.34-(q-bt)/.68,a+bt],.017,bluestone,5);
+    bar([W-.018,3.4-(q-at)/.68,a+at],[W-.018,3.4-(q-bt)/.68,a+bt],.017,bluestone,5);
    }
   }
  });
  block(W,W+.6,-276.95,-244.95,-9,9.46,pearl);solid(W,W+.6,-276.95,-244.95,-10,B);
  face(W,-276.95,-P/2,32,.46,8.68,20,[0,1.15,2.43,3.68,4.93,6.18,7.43],curtain);
- for(const z of [-281.7,-241.78])box(.14,1.9,1.56,globe,W-.05,5.77,z);
+ for(const z of [-281.9,-241.78]){box(.1,1.9,1.7,mull,W-.03,.75,z);box(.1,1.72,1.52,pane,W-.06,.84,z)}
  block(W,E,S-.34,S,-8,17.25,pearl);solid(W,E,S-.34,S,-9,B);
  block(E-.28,E+.048,N,-277,-9,18.24,mint);solid(E-.28,E,N,-277,-10,9);
  block(E-.34,E,-244.95,S,-7,16.23,pearl);solid(E-.34,E,-244.95,S,-9,B);
@@ -354,7 +425,7 @@ function lobby(){
  for(const [a,b] of [[-244.95,-258.8],[-263.4,-277]]){
   face(E,a,P/2,a-b,L,4.84,8,[.05,1,2.73],clear);solid(E-.08,E+.08,b,a,-8,9);
  }
- doors(E,-259.94,P/2,L,2.26);doors(E,-262.25,P/2,L,2.28,mull,true);
+ doors(E,-259.94,P/2,L,2.26,mull,false,clear);doors(E,-262.25,P/2,L,2.28,mull,true);
  solid(E-.1,E+.1,-261.1,-258.8,4,8);
  face(E,-258.8,P/2,4.6,7.06,2.09,3,[.06]);
  block(E-.23,E-.09,-277,-263,-6,10.27,mint);
@@ -372,13 +443,13 @@ function lobby(){
  block(E-.03,E+.07,-241.24,-239.41,L,2.43,tin);
  block(E+.07,E+.11,-241.12,-239.53,L,2.32,silver);
  box(.09,.42,.03,iron,E+.14,L+.82,-240.91);
- far(125,()=>{for(const sign of [-1,1])for(let i=1;i<18;i++){
+ far(125,()=>{for(const sign of [-1])for(let i=1;i<18;i++){
   const u=i*.77,v=Math.min(6.32,u),t=Math.max(0,u-4.79);
   if(v<=t)continue;
   const p=q=>[E+.023,L+u-q,sign<0?S-.04-q:-244.91+q];
   bar(p(v),p(t),.014,bluestone,5);
  }});
- for(const z of [-255.32,-257.33,-265.01])doors(E+.16,z,P/2,L,1.93);
+ for(const z of [-255.32,-257.33,-265.01])doors(E+.16,z,P/2,L,1.93,mull,false,clear);
  block(-97.64,E,-254.86,-251,L,.031,mint);
  // Reading ledge and stools behind the plaza glass
  block(-89.58,-88.75,-254.2,-251.1,5.14,.075,white);
@@ -393,36 +464,46 @@ function lobby(){
    const dz=(b-a)/(n||1);
    for(let i=0;i<(n||1);i++){
     const h=y+(Y-y)*(i+.5)/(n||1);
-    block(x0,x1,a+dz*i+.003,a+dz*(i+1)-.003,h-.18,.21,mat);
+    block(x0+.02,x1-.02,a+dz*i-.014,a+dz*(i+1)-.014,h-.19,.215,mat);
    }
    const xs=run===flights?[E+.33,-84.65,-80.94]:a<-287?[-105.3,-100.65,-96.5]:[-97.2,-92.96,-89.3];
    if(n||run===flights||a===-272.6)for(const x of xs)hand(x,a,b,y,Y);
   }
  }
  for(const x of [-86.75,-82.6])for(const z of [-292.75,-288.7])box(.72,.07,.21,globe,x,5.94,z);
- for(const x of range(-106.1,-89.8,7))for(const z of range(-293.5,-256,11))box(1.28,.065,.18,globe,x,9.09,z);
+ for(const x of range(-106.1,-89.8,7))for(const z of range(-293.5,-256,11))box(1.28,.065,.18,globe,x,z<-281?3.32:9.09,z);
 }
+// The roof as the 2024 aerial photo shows it: a white rim round a dark plant well, the lift house, fans, a long duct beside a
+// rank of louvre blades, and the chillers at the south end.
 function plant(){
- for(const [z,h,n] of [[-293.7,8.95,3],[-273.7,19.2,5],[-252.8,11.5,3]]){
-  block(-103.8,-92.25,z,z+h,63.58,1.64,concrete);
-  for(const x of [-101,-95])for(const v of range(z+1.55,z+h-1.55,n)){
-   cyl(1.03,1.23,.39,silver,x,65.22,v,18);cyl(.91,.91,.06,iron,x,65.61,v,18);
-   for(let i=0;i<5;i++)box(1.69,.04,.075,shadow,x,65.69,v,{ry:i*P/5});
-  }
+ const y=63.58,fan=(x,z,r,h)=>{cyl(r,r*1.12,h,silver,x,y,z,20);cyl(r*.86,r*.86,.05,iron,x,y+h,z,18);for(let i=0;i<4;i++)box(r*1.8,.04,.09,shadow,x,y+h+.05,z,{ry:i*P/4})};
+ block(-106.6,-92.9,-293.8,-240.1,y,.05,shadow);
+ for(const [a,b,c,d] of [[-106.8,-106.6,-294,-239.9],[-92.9,-92.7,-294,-239.9],[-106.6,-92.9,-294,-293.8],[-106.6,-92.9,-240.1,-239.9]])block(a,b,c,d,y,1.05,frameW);
+ block(-105.7,-93.3,-283.4,-275.7,y,3.34,concrete);block(-105.85,-93.15,-283.55,-275.55,y+3.34,.16,frameW);box(1.4,1,1.2,silver,-95,y+3.5,-282);
+ for(const x of [-103.2,-99.3,-95.4])fan(x,-290.5,1.05,1.3);
+ for(const x of range(-104.6,-94.3,9))box(.75,1.5,1.5,silver,x,y,-286.4);
+ for(const z of [-269.7,-266.1,-262.6,-259.1,-255.7])fan(-103.9,z,1,1.5);
+ block(-101.9,-98.9,-271.7,-253,y,1.7,frameW);block(-93.95,-93.05,-271.7,-253,y,1.9,silver);
+ for(const z of range(-271,-253.8,18))box(4,1.55,.32,frameW,-96.6,y+.1,z);
+ for(const [x,z,w,d,n,k] of [[-102.6,-248.6,2.6,4.8,2,4],[-98.3,-248.6,2.2,4.8,2,4],[-102.6,-242.9,2.6,4.8,2,4]]){
+  box(w,1.9,d,silver,x,y,z);
+  for(let i=0;i<n;i++)for(let j=0;j<k;j++)cyl(.42,.42,.12,iron,x+(i-.5)*w*.48,y+1.9,z+(j-1.5)*d/4,14);
  }
- for(const z of [N+1,S-1])rail(W+1,z,E-1,z,63.58,{m:silver,open:true});
- for(const x of [W+1,E-1])rail(x,N+1,x,S-1,63.58,{m:silver,open:true});
+ box(4.3,2.2,3,frameW,-97.6,y,-242.7);
+ for(const z of [N+1,S-1])rail(W+.6,z,E-.6,z,y,{m:silver,open:true});
+ for(const x of [W+.6,E-.6])rail(x,N+1,x,S-1,y,{m:silver,open:true});
 }
 
 // Plaza paving, raised brick beds and pale coping. The shared campus furniture
 // supplies the benches, four eastern trees and the two smaller trees by Pupin.
-const pave=pmat('pupinPavers',{params:{color:'#806e67'},body:`
+const leafy=plain('#1f5a41',.8),deckM=stone(4,'#9c8f7d',{scale:.4,k:.6,bump:.2}),umber=plain('#4b4038',.55,.3);
+const pave=pmat('pupinPavers',{params:{color:'#76675c'},body:`
  vec2 u=vWP.xz*vec2(5.25,2.62);u.y+=.5*mod(floor(u.x),2.);
  vec2 fw=max(fwidth(vWP.xz)*vec2(5.25,2.62),vec2(.002));
  vec2 d=abs(fract(u+.5)-.5);vec2 edge=(1.-smoothstep(vec2(.004),fw*.76+vec2(.034,.017),d))*(1.-smoothstep(vec2(.14),vec2(.66),fw));
  float joint=max(edge.x,edge.y);
  gAlb*=alb(4,vWP.xz*.56,.42)*(.89+.2*h21(floor(u)))*(.78+.32*vn(vWP.xz*.44))*(1.-.45*joint);
- gR=.87;`}),clinker=stone(0,'#583b36',{k:.88,scale:.52}),turf=stone(7,'#50602f',{scale:.5,k:.84,bump:1.1});
+ gR=.87;`}),clinker=stone(0,'#4d3a35',{k:.88,scale:.52}),turf=stone(7,'#50602f',{scale:.5,k:.84,bump:1.1});
 export const trees=[[-71,-261.6,8,1],[-70.5,-241.65,6,1],[-61.8,-241.6,6,1]];
 export function paint(g,{R,Cn,Gn,Br,Gs}){
  R(Cn,-88.55,-277,-27.5,-235.5);R(Cn,-56,-235.5,-35,-225.5);
@@ -431,7 +512,7 @@ export function paint(g,{R,Cn,Gn,Br,Gs}){
  for(const [a,c,b,d] of PLANTERS)R(Gs,a+.4,c+.4,b-.4,d-.4)
 }
 function plaza(){
- block(-85.35,-27.5,-276.95,-235.53,L,.026,pave);
+ block(-85.35,-80.6,-274.4,-235.53,L,.026,pave);block(-80.6,-27.5,-276.95,-235.53,L,.026,pave);
  block(-56,-35.1,-235.5,-225.5,L,.026,pave);
  block(-58.1,-48.2,-273.5,-270.6,L+.027,.026,clinker);
  for(const [a,c,b,d] of PLANTERS){
@@ -450,9 +531,24 @@ function plaza(){
  // Rectangular post lights cast the long thin shadows south of the two main lawns.
  for(const x of [-71.9,-61.2,-46.65,-36.35]){
   const z=-249.64,y=groundAt(x,z).h;
-  box(.113,3.38,.119,tin,x,y,z);box(.19,.14,.19,sash,x,y,z);
-  box(.16,.16,.66,tin,x,y+3.12,z+.27);box(.47,.24,.62,sash,x,y+3.02,z+.63);
-  box(.39,.048,.53,globe,x,y+2.99,z+.63);solid(x-.08,x+.08,z-.08,z+.08,y,7.6);
+  box(.15,4.5,.15,umber,x,y,z);box(.3,.05,.3,umber,x,y,z);
+  box(.62,.3,.46,umber,x-.42,y+4.02,z);box(.5,.03,.36,globe,x-.42,y+3.995,z);solid(x-.08,x+.08,z-.08,z+.08,y,7.6);
+ }
+ // Areaway with a grille beside the entrance pavilion, and a green cafe umbrella outside the coffee bar
+ for(const [a,b,c,d] of [[-65.4,-62.2,-276.3,-276],[-65.4,-62.2,-278.3,-278],[-65.4,-65.1,-278,-276.3],[-62.5,-62.2,-278,-276.3]])block(a,b,c,d,L,.5,step);
+ block(-65.1,-62.5,-278,-276.3,L+.02,.12,dark);solid(-65.4,-62.2,-278.3,-276,L-.4,L+.5);
+ far(90,()=>{for(const x of range(-64.95,-62.65,15))box(.03,.05,1.7,iron,x,L+.4,-277.15)});
+ {const x=-86.9,z=-270.6,g=L+.02;cyl(.025,.025,2.5,sash,x,g,z,8);cyl(.28,.3,.08,sash,x,g,z,14);cyl(.42,.42,.035,silver,x,g+.72,z,18);
+  add(new THREE.ConeGeometry(1.35,.5,8),leafy,x,g+2.42,z);cyl(1.24,1.25,.16,leafy,x,g+2.03,z,8);solid(x-.3,x+.3,z-.3,z+.3,L-.4,L+.8);
+  for(const a of [.5,2.6,4.7]){const u=x+.8*Math.sin(a),v=z+.8*Math.cos(a);box(.4,.04,.4,silver,u,g+.44,v,{ry:a});box(.4,.4,.03,silver,u+.2*Math.sin(a),g+.48,v+.2*Math.cos(a),{ry:a});for(const c of [-1,1])for(const d of [-1,1])cyl(.012,.012,.44,silver,u+c*.15,g,v+d*.15,5)}}
+ // South-west corner: the low plant room over the edge of the gym court, behind a black fence on a pale kerb. A gap by the
+ // Northwest Corner Building's service door leads round to Chandler.
+ block(-86.8,-75.2,-238.4,-235.85,L,2.5,concrete);block(-86.95,-75.05,-238.55,-235.7,L+2.5,.14,ash);solid(-86.8,-75.2,-238.4,-235.7,L-.4,L+2.6);
+ cyl(.3,.3,.7,tin,-84.3,L+2.64,-237.1,14);cyl(.4,.4,.08,tin,-84.3,L+3.34,-237.1,14);
+ box(1.3,.14,1.9,tin,-76.4,L+2.64,-237.1);
+ for(const [a,b,c,d] of [[-86.8,-241.2,-79,-241.2],[-79,-241.2,-74.3,-239]]){
+  const n=Math.hypot(c-a,d-b),ry=Math.atan2(b-d,c-a),X=(a+c)/2,Z=(b+d)/2;
+  box(n,.5,.3,ash,X,L,Z,{ry});box(n,1.75,.05,iron,X,L+.55,Z,{ry});rail(a,b,c,d,L+.5,{h:1.95,m:iron});
  }
  far(110,()=>{for(const x of [-75.3,-57.9,-50.2,-32.45])for(const z of [-262,-252.4])bin(x,z)});
 }
@@ -462,6 +558,7 @@ function bin(x,z){
  for(let i=0;i<14;i++){const a=i*P/7;box(.041,.71,.037,sash,x+.284*Math.sin(a),y+.08,z+.284*Math.cos(a),{ry:a})}
  solid(x-.25,x+.25,z-.25,z+.25,y-.4,y+.9)
 }
+const maroon=plain('#2b1517',.6);
 // Dodge court. Keep the existing six bays, shade the doors behind the projecting canopy.
 function gym(){
  const x=-80,z=-228.5,y=.3,r=P/2;
@@ -486,7 +583,7 @@ function gym(){
   for(const h of [.08,1.04,2.71])box(.127,.093,1,sash,x+2.16,y+h,q-v*.5);
  }
  doors(x+2.17,z,r,y,1.84,sash,true);
- box(.13,.58,3.73,sash,x+2.16,y+2.83,z);
+ box(.13,.58,3.73,maroon,x+2.16,y+2.83,z);
  box(2.63,.22,11.66,concrete,x+1.316,y+3.45,z);
  box(.38,1.04,11.66,ash,x+2.45,y+3.65,z);
  box(.46,.09,11.78,step,x+2.45,y+4.69,z);

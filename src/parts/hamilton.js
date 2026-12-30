@@ -25,8 +25,8 @@ export function paint(g,{R,Gs,Br,Cn}){
 const palm=()=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape([[-.08,0],[-.15,.07],[-.13,.17],[-.08,.2],[0,.31],[.08,.2],[.13,.17],[.15,.07],[.08,0]].map(p=>new THREE.Vector2(...p))),{depth:.06,bevelEnabled:false});g.translate(0,0,-.03);return g},lawnst=stone(5,'#b5ab98',{scale:.3,k:.4,bump:.25,flood:.1});
 export default function build(){
  const gr=stone(5,'#a39c90',{scale:.3,k:.5,bump:.35,flood:.1}),marb=plain('#16241e',.22,.1,'hammarb'),teal=plain('#3a595b',.6,0,'hamteal');teal.side=THREE.DoubleSide;
- // ---- pedestal of the Hamilton statue (the bronze figure is cast in life.js, feet at y -0.4)
- {const x=96,z=49.5;box(1.75,.3,1.75,gran,x,L,z);box(1.4,.22,1.4,gran,x,L+.3,z);box(1.12,.12,1.12,gran,x,L+.52,z);box(.98,.96,.98,gran,x,L+.64,z);box(1.08,.07,1.08,gran,x,L+1.6,z);box(1.24,.12,1.24,gran,x,L+1.67,z);box(1.1,.05,1.1,gran,x,L+1.79,z);box(.92,.07,.92,bronze,x,L+1.83,z);
+ // ---- pedestal of the Hamilton statue at the head of the forecourt steps (the bronze figure is cast in life.js, feet at y .2)
+ {const L=-1.7,x=95.5,z=46.9;box(1.75,.9,1.75,gran,x,L-.6,z);box(1.4,.22,1.4,gran,x,L+.3,z);box(1.12,.12,1.12,gran,x,L+.52,z);box(.98,.96,.98,gran,x,L+.64,z);box(1.08,.07,1.08,gran,x,L+1.6,z);box(1.24,.12,1.24,gran,x,L+1.67,z);box(1.1,.05,1.1,gran,x,L+1.79,z);box(.92,.07,.92,bronze,x,L+1.83,z);
   far(80,()=>{for(const s of[-1,1]){for(const[w,h,dx,y]of[[.72,.03,0,L+.75],[.72,.03,0,L+1.46],[.03,.74,.36,L+.75],[.03,.74,-.36,L+.75]]){box(w,h,.03,gran,x+dx,y,z+s*.495);box(.03,h,w,gran,x+s*.495,y,z+dx)}}});txt(['HAMILTON'],.62,.12,x,L+1.14,z+.505,0,250);solid(x-.85,x+.85,z-.85,z+.85,L-1,L+4)}
  // ---- Van Amringe Memorial (1918): ten plain granite columns under a low shingled dome, the dean's bust on dark green marble
  {const x=95.9,z=92.5,y=L,yc=y+.52,ye=yc+4.2,V=a=>a.map(q=>new THREE.Vector2(...q));

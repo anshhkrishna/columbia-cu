@@ -6,7 +6,7 @@
 // portico in the north recess and an engaged Ionic colonnade in the south one. Philosophy has smooth pilasters and paired windows.
 // Kent's brick terrace stands four steps above the lawn.
 import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,balus,decal,rail,lamps,hedge,far,lime,gran,smooth,step,glass,copper,bronze,iron,dark,globe,stone,plain,pmat,addSolid,groundAt} from '../kit.js';
-const THINKER=[106.5,-57];   // same spot as the bronze in life.js; the 2024 aerial photo puts the real one at about [95.7,-58.8], on the lawn
+const THINKER=[95.7,-58.8];   // same spot as the bronze in life.js, on the lawn (2024 aerial photo)
 export const drop=[/^Kent Hall$/,/^Philosophy Hall$/];
 const L=4.3,LK=4.9,PI=Math.PI,F1=240,F2=320,F3=440;   // how far off small, middling and large detail is still drawn
 // ---- materials (stone options match the kit's own, so only the tint differs and no new shader program is compiled)
@@ -146,8 +146,6 @@ const stack=(x,z,y,h,w=1.5)=>{box(w,h,w,bk,x,y,z);box(w+.24,.22,w+.24,ls,x,y+h,z
 export const slabs=[
  // Kent's brick terrace, eased down to the walk at its west end, and the four steps from the lawn
  {x0:67,x1:127.9,z0:-36.4,z1:-25.2,y0:LK},{x0:61,x1:67,z0:-36.4,z1:-25.2,y0:L,y1:LK,ax:'x'},{x0:87.8,x1:106.2,z0:-37.65,z1:-36.4,y0:L+.075,y1:LK-.075,ax:'z',steps:3},
- // the granite ledge between Kent's south wall and College Walk's
- {x0:65.2,x1:127.8,z0:-8.8,z1:-6.3,y0:4.7},
  // the portico floor four risers above the brick, the steps along its west two thirds, the platform at the east end and the ramp up to it
  {x0:88.7,x1:104.3,z0:-29.4,z1:-25.2,y0:LK+.6},{x0:88.7,x1:99.6,z0:-30.45,z1:-29.4,y0:LK+.075,y1:LK+.525,ax:'z',steps:3},{x0:99.6,x1:104.3,z0:-30.45,z1:-29.4,y0:LK+.6},{x0:104.3,x1:110.2,z0:-30.45,z1:-28.95,y0:LK+.6,y1:LK,ax:'x'},
  // the flight between the halls that climbs toward the Revson bridge, and its landing
@@ -161,7 +159,7 @@ export function paint(g,{R,Gs,Br,Gn,Cn}){
  R(Br,61,-53.4,64.9,-36.4);R(Cn,61,-55.2,103.9,-53.4);R(Cn,95.5,-53.4,97.8,-37.6);R(Cn,94.2,-47,98.8,-44.2);
  R(Br,103.9,-78,107.6,-37.6);R(Gn,107.6,-78,110.4,-36.4);R(Gn,87.6,-39.4,107.6,-36.3);R(Gn,103.9,-78,104.2,-37.6);
  for(const x of[82.4,110.9])R(Gn,x,-36.4,x+1.1,-25.2);for(const x of[88.9,94.1,99.3,104.4])R(Gn,x,-36.4,x+.4,-31.2);R(Gn,61,-36.8,128,-36.2);R(Gn,87.4,-31.6,105,-25.2);R(Gn,104.3,-30.5,110.3,-28.9);R(Gn,122.7,-33.4,127.9,-29.9);
- R(Gn,65.2,-8.9,127.8,-6);R(Gn,107.6,-61,110.4,-54.2)}
+ R(Gn,107.6,-61,110.4,-54.2)}
 
 export default function build(){
  // ================= Kent Hall =================

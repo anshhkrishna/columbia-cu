@@ -4,7 +4,7 @@
 // Measured from the survey outline (walls, roof levels), the 2024 orthophoto (terrace, roof plant) and Commons photographs (the fronts).
 import {THREE,scene,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,pedi,balus,entab,lines,sign,decal,portico,front,rail,fence,lamps,bench,hedge,put,far,fwall,fring,froof,fblock,lime,gran,smooth,step,tile,brick,glass,dkb,copper,bronze,iron,dark,water,wood,wood2,globe,alu,concrete,hedgeM,bluestone,stone,plain,pmat,addSolid,slabs as SL,terrain,groundAt,PLANTERS} from '../kit.js';
 // axis, South Field, terrace, bay; survey walls (west, east, antae, pavilion face, centre face, 114th St, window wall, stack block north and south)
-const cx=10.05,L=-2.3,T=-.8,S=3.62,X0=-30,X1=50.1,XA=cx-29.75,XB=cx+29.75,ZN=113.3,ZC=112.5,ZS=163.2,ZW=115,ZU=119.8,ZV=155.6,XW=-25.1,XE=45.2,
+const cx=10.05,L=-2.3,T=-1.3,S=3.62,X0=-30,X1=50.1,XA=cx-29.75,XB=cx+29.75,ZN=113.3,ZC=112.5,ZS=163.2,ZW=115,ZU=119.8,ZV=155.6,XW=-25.1,XE=45.2,
  // heights: base, stylobate, column top, entablature scale and top, attic, stack roof, stack cornice top
  yB=6,yS=6.6,yC=17.4,K=1,yE=yC+3*K,yA=24.6,yR=29.3,yP=30.1,P=Math.PI,I=.12,LIM=[.62,.575,.45],BRK=[.235,.1,.068];
 // tints share the kit's shader programs: same options as lime, brick, concrete, gran and iron
@@ -28,10 +28,10 @@ const lion=(x,y,z)=>{const m=copper,S=(r,a,b,c,sx,sy,sz)=>add(new THREE.SphereGe
 // a clipped bush: a ball (or an egg, with sy) with its surface broken up
 const shrub=(r,sy,seed,amp=.12)=>{const g=new THREE.IcosahedronGeometry(r,3),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+amp*(Math.sin(x*7/r+seed)*Math.sin(y*6/r+seed*2)+.6*Math.sin(z*11/r+x*5/r+seed));p.setXYZ(i,x*k,y*k*sy,z*k)}g.computeVertexNormals();return g};
 
-// the terrace either side of the flight and landing that ground.js already has (x -2..22.2), the bastions the pedestals stand on,
+// the terrace either side of the flight and landing that ground.js already has (flight x 4.3..14.5, landing x -2..22.2), the bastions the pedestals stand on,
 // the steps down to the brick walks at each end, and the steps of the two side doors
 export const slabs=[{x0:-14.7,x1:-2,z0:103.5,z1:112.6,y0:T},{x0:22.2,x1:33.5,z0:103.5,z1:112.6,y0:T},{x0:-2,x1:4.3,z0:102.5,z1:106.6,y0:T},{x0:14.5,x1:22.2,z0:102.5,z1:106.6,y0:T},{x0:-2,x1:22.2,z0:112.3,z1:112.6,y0:T},
- {x0:-17.7,x1:-14.7,z0:106.4,z1:110.2,y0:L,y1:T,ax:'x',steps:10},{x0:33.5,x1:36.5,z0:106.4,z1:110.2,y0:T,y1:L,ax:'x',steps:10},{x0:50.2,x1:52,z0:127.4,z1:129.8,y0:-1.45,y1:L,ax:'x',steps:5},{x0:-31.9,x1:-30.1,z0:127.4,z1:129.8,y0:L,y1:-1.45,ax:'x',steps:5}];
+ {x0:-17.7,x1:-14.7,z0:106.4,z1:110.2,y0:L,y1:T,ax:'x',steps:6},{x0:33.5,x1:36.5,z0:106.4,z1:110.2,y0:T,y1:L,ax:'x',steps:6},{x0:50.2,x1:52,z0:127.4,z1:129.8,y0:-1.45,y1:L,ax:'x',steps:5},{x0:-31.9,x1:-30.1,z0:127.4,z1:129.8,y0:L,y1:-1.45,ax:'x',steps:5}];
 // the 114th Street sidewalk is level along the wall (the raw heights dip into the basement areaway)
 export const level=[[-32,159,52,165,-4.4,'max']];
 export function paint(g,{R,Gs,Br,Gn,Cn}){
@@ -196,19 +196,19 @@ export default function build(){
   far(70,()=>{blk(cx+.32,cx+.6,d-.075,d-.062,y+1.4,y+1.75,crm);const D=[];for(let x=-1.2;x<1.22;x+=.085)D.push([cx+x,y+3.4,d-.23]);inst(new THREE.BoxGeometry(.045,.07,.06),bzm,D)});
   decal((g,W,H)=>{g.fillStyle='#59605f';g.fillRect(0,0,W,H);g.strokeStyle='#1d1a15';const u=W/20,v=H/6.3;g.lineWidth=11;for(let j=-1;j<8;j++)for(let i=-1;i<21;i++){const X=i*u+(j&1)*u/2,Y=H-j*v*.86;g.beginPath();g.moveTo(X,Y);g.quadraticCurveTo(X+u*.02,Y-v*.7,X+u/2,Y-v*1.12);g.quadraticCurveTo(X+u*.98,Y-v*.7,X+u,Y);g.stroke()}
    g.lineWidth=15;for(let i=1;i<5;i++){g.beginPath();g.moveTo(W*i/5,0);g.lineTo(W*i/5,H);g.stroke()}g.lineWidth=26;g.strokeRect(6,6,W-12,H-12);g.textAlign='center';g.textBaseline='middle';g.font="600 100px Georgia,'Times New Roman',serif";try{g.letterSpacing='7px'}catch{}
-   for(const[t,Y]of[['BUTLER',H*.38],['LIBRARY',H*.62]]){g.fillStyle='#120d05';g.fillText(t,W/2+7,Y+8);g.fillStyle='#e0b955';g.fillText(t,W/2,Y)}},1024,464,2.5,1.12,cx,y+4.1,d-.03,P,{opaque:true,far:170,rough:.6,emissive:true,glow:.16});
+   for(const[t,Y]of[['BUTLER',H*.38],['LIBRARY',H*.62]]){g.fillStyle='#120d05';g.fillText(t,W/2+7,Y+8);g.fillStyle='#e0b955';g.fillText(t,W/2,Y)}},1024,671,2.5,1.61,cx,y+4.345,d-.03,P,{opaque:true,far:170,rough:.6,emissive:true,glow:.16});
   // surround: three stepped fasciae, the rosette band, the egg moulding
   for(const s of[-1,1]){blk(cx+s*1.25,cx+s*1.38,z-.05,z+.12,y,3.98,bs);blk(cx+s*1.38,cx+s*1.47,z-.1,z+.1,y,4.07,bs);blk(cx+s*1.47,cx+s*1.85,z-.06,z+.1,y,4.46,bs);blk(cx+s*1.51,cx+s*1.81,z-.065,z-.05,y+.1,4.4,bsd);blk(cx+s*1.85,cx+s*1.9,z-.11,z+.1,y,4.5,bs)}
   blk(cx-1.38,cx+1.38,z-.05,z+.12,3.85,3.98,bs);blk(cx-1.47,cx+1.47,z-.1,z+.1,3.98,4.07,bs);blk(cx-1.85,cx+1.85,z-.06,z+.1,4.07,4.46,bs);blk(cx-1.81,cx+1.81,z-.065,z-.05,4.11,4.4,bsd);
   blk(cx-1.9,cx+1.9,z-.13,z+.1,4.46,4.52,bs);blk(cx-1.9,cx+1.9,z-.14,z+.1,4.52,4.66,bsd);blk(cx-2.2,cx+2.2,z-.42,z+.1,4.66,4.76,bs);blk(cx-2.26,cx+2.26,z-.46,z+.1,4.76,5.08,bsd);blk(cx-2.36,cx+2.36,z-.58,z+.1,5.08,5.15,bs);
   for(const s of[-1,1]){const x=cx+s*2.06;blk(x-.13,x+.13,z-.2,z+.1,4,4.66,bs);add(new THREE.CylinderGeometry(.17,.17,.3,14).rotateZ(P/2),bs,x,4.52,z-.24);add(new THREE.CylinderGeometry(.12,.12,.32,12).rotateZ(P/2),bs,x,4.02,z-.16);add(new THREE.ConeGeometry(.13,.3,7).rotateX(P),bs,x,3.78,z-.09)}
-  far(100,()=>{const R=[],E=[],Rp=[];for(let i=-3;i<=3;i++)R.push([cx+i*.555,4.26,z-.09]);for(const s of[-1,1])for(let j=0;j<9;j++)R.push([cx+s*1.665,y+.27+j*.505,z-.09]);const f=new THREE.Shape();for(let i=0;i<=80;i++){const a=i/80*P*2,q=.108+.026*Math.abs(Math.sin(a*5));f[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}
+  far(100,()=>{const R=[],E=[],Rp=[];for(let i=-3;i<=3;i++)R.push([cx+i*.555,4.26,z-.09]);for(const s of[-1,1])for(let j=0;j<10;j++)R.push([cx+s*1.665,y+.27+j*.505,z-.09]);const f=new THREE.Shape();for(let i=0;i<=80;i++){const a=i/80*P*2,q=.108+.026*Math.abs(Math.sin(a*5));f[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}
    inst(new THREE.ExtrudeGeometry(f,{depth:.04,bevelEnabled:false}).translate(0,0,-.02),bs,R);inst(new THREE.TorusGeometry(.06,.014,4,12),bs,R.map(p=>[p[0],p[1],p[2]-.025]));inst(new THREE.SphereGeometry(.032,7,5),bs,R.map(p=>[p[0],p[1],p[2]-.03]));
    for(let x=-1.8;x<=1.81;x+=.12)E.push([cx+x,4.59,z-.15]);inst(new THREE.SphereGeometry(.05,7,6).scale(.85,1.2,.7),bs,E);
    for(const s of[-1,1])for(const q of[1.425,1.875])for(let v=y+.05;v<4.05;v+=.075)Rp.push([cx+s*q,v,z-(q<1.5?.1:.11)]);for(let x=-1.4;x<=1.41;x+=.075)Rp.push([cx+x,4.025,z-.1]);inst(new THREE.SphereGeometry(.026,5,4),bs,Rp);
    const A=[];for(let i=0;i<17;i++)A.push([cx-2.12+i*4.24/16,4.8,z-.47]);inst(palm(.36,.34,.06,7),bs,A)});
   // the lanterns: a six-sided iron cage with a white pane in each face, balustered gallery, crown of curved spikes
-  const lantern=x=>{const zz=z-.62;blk(x-.15,x+.15,z-.07,z,y+1.95,y+2.8,irn);lathe([[.001,2.02],[.05,2.05],[.09,2.2],[.05,2.34],[.15,2.5],[.17,2.6],[.07,2.72],[.05,2.95],[.09,3.02],[.05,3.1],[.14,3.24],[.36,3.42],[.44,3.48],[.44,3.56],[.4,3.6],[.4,3.94],[.44,3.97],[.44,4.02],[.37,4.04],[.37,4.76],[.42,4.8],[.42,4.92],[.48,4.97],[.48,5.05],[.4,5.1],[.001,5.12]],irn,x,y,zz,6);
+  const lantern=(x,y=-.8)=>{const zz=z-.62;blk(x-.15,x+.15,z-.07,z,y+1.95,y+2.8,irn);lathe([[.001,2.02],[.05,2.05],[.09,2.2],[.05,2.34],[.15,2.5],[.17,2.6],[.07,2.72],[.05,2.95],[.09,3.02],[.05,3.1],[.14,3.24],[.36,3.42],[.44,3.48],[.44,3.56],[.4,3.6],[.4,3.94],[.44,3.97],[.44,4.02],[.37,4.04],[.37,4.76],[.42,4.8],[.42,4.92],[.48,4.97],[.48,5.05],[.4,5.1],[.001,5.12]],irn,x,y,zz,6);
    tube([[x,y+2.1,z-.05],[x,y+2.05,z-.35],[x,y+2.25,zz]],.045,irn,6);tube([[x,y+2.75,z-.05],[x,y+2.5,z-.2],[x,y+2.5,zz+.05]],.035,irn,5);
    // panes: tall, round-headed, in the middle of each face
    {const g=new THREE.Shape();g.moveTo(-.125,0);g.lineTo(-.125,.5);g.absarc(0,.5,.125,P,0,true);g.lineTo(.125,0);for(let i=0;i<6;i++){const a=i*P/3+P/6;add(new THREE.ShapeGeometry(g,8),globe,x+Math.sin(a)*.332,y+4.07,zz+Math.cos(a)*.332,{ry:a})}}
@@ -227,7 +227,7 @@ export default function build(){
   for(const[a,b]of[[-14.7,-14.3],[33.1,33.5]]){W(a,b,103.9,106.4);W(a,b,110.2,112.5)}
   lamps([[-.4,104.4],[20.4,104.4]]);
   // handrails down the steps, each ending in a ball
-  far(150,()=>{for(const x of[4.75,14.05]){const a=[x,L+.95,102.5],b=[x,T+.95,106.5];bar(a,b,.024,irn,8);bar([a[0],a[1]-.4,a[2]],[b[0],b[1]-.4,b[2]],.016,irn,6);bar(a,[x,L+.95,102.15],.024,irn,8);bar(b,[x,T+.95,106.95],.024,irn,8);for(const p of[[x,L+.95,102.15],[x,T+.95,106.95]])add(new THREE.SphereGeometry(.05,10,8),bzm,...p);cyl(.024,.024,.95,irn,x,L,102.45,8);cyl(.024,.024,.95,irn,x,T,106.7,8);cyl(.024,.024,1.3,irn,x,-1.9,104.5,8)}});
+  far(150,()=>{for(const x of[4.75,14.05]){const a=[x,L+.95,102.5],b=[x,T+.95,104.9];bar(a,b,.024,irn,8);bar([a[0],a[1]-.4,a[2]],[b[0],b[1]-.4,b[2]],.016,irn,6);bar(a,[x,L+.95,102.15],.024,irn,8);bar(b,[x,T+.95,105.25],.024,irn,8);for(const p of[[x,L+.95,102.15],[x,T+.95,105.25]])add(new THREE.SphereGeometry(.05,10,8),bzm,...p);cyl(.024,.024,.95,irn,x,L,102.45,8);cyl(.024,.024,.95,irn,x,T,105,8);cyl(.024,.024,1.1,irn,x,-1.95,103.7,8)}});
   // the two library-return bins behind the pedestals
   for(const x of[3.1,15.7]){const y=T,z=105.35,w=1.1;blk(x-w/2,x+w/2,104.72,z+.42,y,y+1.0,crm);prism([[-.55,0],[.42,0],[.5,.06],[.5,.2],[.36,.3],[-.55,.3]],w+.04,crm,x,y+1,z,{ry:-P/2});blk(x-.34,x+.34,z+.44,z+.51,y+1.08,y+1.17,irn);solid(x-w/2,x+w/2,104.8,z+.5,y-.5,y+1.3);
    far(140,()=>decal((g,W,H)=>{g.fillStyle='#ddd6bd';g.fillRect(0,0,W,H);g.fillStyle='#15171a';g.fillRect(96,20,320,82);g.fillStyle='#f2efe4';g.textAlign='center';g.font='600 21px Georgia,serif';['Return Reserves, Recalls and Media','to the 3rd floor Circulation Desk.','Return materials inside if bin is locked.'].forEach((t,i)=>g.fillText(t,256,46+i*24,308));

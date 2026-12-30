@@ -1,11 +1,10 @@
 // St. Paul's Chapel, Buell Hall and the ground between them: terraces, stairs, the sunken walk round the apse, paving, lawns, hedges, gates.
 // The two buildings are in st-pauls-chapel.js and st-pauls-buell.js; shared pieces in st-pauls-kit.js.
-import {THREE,add,box,cyl,bar,inst,far,solid,addSolid,fence,rail,lime,gran,smooth,iron,copper,slabs as SL,concrete} from '../kit.js';
+import {THREE,add,box,cyl,bar,inst,far,solid,addSolid,fence,rail,lime,gran,smooth,iron,copper,concrete} from '../kit.js';
 import {PI,bk,black,arc,board,hedge,shrub,leaves} from './st-pauls-kit.js';import {chapel,CX,CZ,G,FL,LC} from './st-pauls-chapel.js';import {buell} from './st-pauls-buell.js';
 export const drop=[/^Saint Paul's Chapel/,/^Buell Hall/];
 const ST=-.8; // the Amsterdam Avenue sidewalk at the gate
-// The upper campus is one big slab at 4.3 m. East of the chapel the real ground drops about 3 m, so that slab is cut in three round the hole.
-{const i=SL.findIndex(s=>s.x0===-108&&s.x1===128&&s.z0===-222&&s.z1===-56);if(i>=0){const s=SL[i];SL.splice(i,1,{...s,z1:-112.4},{...s,z0:-86.1},{...s,x1:104.5,z0:-112.4,z1:-86.1})}}
+// East of the chapel the real ground drops about 3 m: ground.js leaves x 104.5..128, z -112.4..-86.1 out of the upper campus.
 const xz=(x0,x1,z0,z1,y0,o={})=>({x0,x1,z0,z1,y0,...o});
 export const slabs=[
  // north stair, in two flights

@@ -7,7 +7,7 @@ import {openBox,capital,palmette,shrub,ball,torchBearer} from './barnard-hall-ki
 // ---- the numbers everything hangs on (read off the 2024 orthophoto and photographs from Broadway)
 const ZC=-98.2,XE=-175.6,XW=-213.8,XM=-192.6;      // axis of the front; east wall; west wall; back of the front range
 const ZN=-121.8,ZS=-74.6,ZN2=-113.5,ZS2=-81.7;     // ends of the front range; north and south walls of the block behind it
-const G=-.2,T=.5,D=300;                             // forecourt level; wall thickness; how far off the fine detail is still drawn
+const G=-.2,T=.5,D=150;                             // forecourt level; wall thickness; how far off the fine detail is still drawn
 // storey lines: b first floor (top of the steps), sp spring of the arcade, s2/s3 second and third floors, belt, attic, main entablature, cornice top
 const Y={b:.76,sp:4.8,s2:7,s3:11,b0:16.28,b1:17.4,e:20.95,t:23.45,r:22.4,rl:20.6};
 
@@ -40,7 +40,7 @@ const bk=stone(0,'#80574a',{scale:.42,k:.55,flood:.05}),bkd=stone(0,'#694539',{s
  WG=n=>pmat('bhwin'+n,{params:{color:'#55595a',roughness:.07,metalness:.12},body:`gAlb*=mix(.7,1.12,vn(vWP.xy*.33+vWP.z*.21));gE=mix(vec3(1.,.6,.28),vec3(1.,.78,.5),vn(vWP.xy*.4))*uNight*${n?'.3':'.01'};`}),wg0=WG(0),wg1=WG(1),
  verd=stone(3,'#8aa388',{k:.5,bump:.2,rough:.6}),shade=plain('#d6cfbd',.95,0,'bhroof'),
  paper=plain('#efeee8',.95,0,'bhroof'),signG=plain('#1d2b27',.6,.3,'bhfr'),slate=plain('#4a4d50',.6,.3,'bhfr'),petal=[plain('#efe9ea',.95,0,'bhroof'),plain('#d98aa0',.95,0,'bhroof')],spikeM=plain('#6a3b3a',.95,0,'bhroof'),
- mulch=stone(3,'#3a2a1f',{scale:.8,k:.9,bump:.9}),yew=stone(7,'#4a5f2d',{scale:.9,k:.9,bump:1.2}),leafM=stone(7,'#566a30',{scale:.9,k:.9,bump:1.2}),twig=stone(7,'#2f3f1c',{scale:.9,k:.9,bump:1.2}),boxM=stone(7,'#3f5626',{scale:.9,k:.9,bump:1.2}),
+ mulch=stone(3,'#3a2a1f',{scale:.8,k:.9,bump:.9}),sealM=stone(3,'#8f887a',{k:.5,bump:.2}),yew=stone(7,'#4a5f2d',{scale:.9,k:.9,bump:1.2}),leafM=stone(7,'#566a30',{scale:.9,k:.9,bump:1.2}),twig=stone(7,'#2f3f1c',{scale:.9,k:.9,bump:1.2}),boxM=stone(7,'#3f5626',{scale:.9,k:.9,bump:1.2}),
  // copper cresting: a running guilloche between beaded edges, one 1.2 m length of it drawn once and repeated
  crestM=(()=>{const W=512,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#8fb8a6';g.fillRect(0,0,W,H);for(let i=0;i<260;i++){g.fillStyle=i%2?'#a9cdbc30':'#6f9c8a30';g.fillRect((i*197)%W,(i*83)%H,9+i%23,30+i%60)}
   const wave=(d,w,col,oy)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(let x=-8;x<=W+8;x+=4){const y=H/2+oy+d*56*Math.sin(x/W*Math.PI*4);x<0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()};
@@ -218,7 +218,14 @@ export default function build(){
  // ================= forecourt =================
  {// the black wayfinding pylon on the north edge of the court, facing the gate
   {const x=-166,z=-103.25;box(.16,2,.78,frm,x,G,z);decal((g,W,H)=>{g.fillStyle='#161616';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='600 34px Georgia,serif';try{g.letterSpacing='4px'}catch{}g.fillText('BARNARD',W/2+2,52);g.fillStyle='#dfe6ea';g.fillRect(24,90,W-48,300);g.fillStyle='#7fa3c4';for(const[a,b,c,d]of[[40,104,70,50],[40,170,60,90],[120,110,64,70],[124,200,60,54],[40,280,150,40],[150,330,60,44]])g.fillRect(a,b,c,d);g.fillStyle='#9fbf8a';g.fillRect(118,262,70,12);g.fillStyle='#c33';g.beginPath();g.arc(205,225,6,0,7);g.fill()},256,512,.7,1.4,x+.085,G+1.22,z,Math.PI/2,{opaque:true,far:D});solid(x-.1,x+.1,z-.4,z+.4,G-.5,G+2)}
-  // planting. Beds along the fence are mulched, with loose leafy shrubs: tall ones against the ironwork, low ones at the edge; yews stand along the wall
+  // the college's round seal set in the brick on the gate's axis: a pale stone ring with a B that reads upright as you come in (placed from the 2015 photograph)
+ {const cx=-158.2,R=1.52,lay=(P,I)=>{const g=new THREE.BufferGeometry(),q=[];for(const[x,z]of P)q.push(x,groundAt(x,z).h+.014,z);g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.setIndex(I);g.computeVertexNormals();add(g,sealM,0,0,0,{noShadow:true})};
+  const P=[],I=[],n=64;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);P.push([cx+c*(R-.085),ZC+s*(R-.085)],[cx+c*R,ZC+s*R]);if(i<n){const k=i*2;I.push(k,k+2,k+1,k+1,k+2,k+3)}}lay(P,I);
+  // the letter, u to the right and v up as seen from the gate (right is north, up is west)
+  const s=new THREE.Shape();s.moveTo(-.4,-.65);s.lineTo(.12,-.65);s.bezierCurveTo(.62,-.65,.62,.02,.16,.06);s.bezierCurveTo(.5,.12,.48,.65,.06,.65);s.lineTo(-.4,.65);s.closePath();
+  const h=(y0,y1,w)=>{const p=new THREE.Path();p.moveTo(-.14,y0);p.lineTo(-.14,y1);p.lineTo(.02,y1);p.bezierCurveTo(w,y1,w,y0,.02,y0);p.closePath();s.holes.push(p)};h(-.53,-.04,.3);h(.13,.54,.22);
+  const g=new THREE.ShapeGeometry(s,10),p=g.attributes.position,Q=[];for(let i=0;i<p.count;i++)Q.push([cx-p.getY(i),ZC-p.getX(i)-.06]);lay(Q,[...g.index.array])}
+ // planting. Beds along the fence are mulched, with loose leafy shrubs: tall ones against the ironwork, low ones at the edge; yews stand along the wall
   let sd=7;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,SH=[[],[],[],[]],put1=(k,x,z,r,h)=>{SH[k].push([x,groundAt(x,z).h-.03,z,rn()*6,r*2,h,r*2*(.85+rn()*.3)])},near=(x,z)=>trees.some(t=>Math.hypot(t[0]-x,t[1]-z)<.7);
   const sheet=rows=>{const P=[],I=[],N=6;for(const[z,a,b]of rows)for(let i=0;i<=N;i++){const x=a+(b-a)*i/N;P.push(x,groundAt(x,z).h+.045,z)}for(let q=0;q<rows.length-1;q++)for(let i=0;i<N;i++){const k=q*(N+1)+i;I.push(k,k+N+1,k+1,k+1,k+N+1,k+N+2)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();add(g,mulch,0,0,0,{noShadow:true})};
   const nE=z=>-162.3+.35*Math.sin(z*.7)+(z>-108.4?-1.6*Math.min(1,(z+108.4)/3):0),sE=z=>z<-88.5?-165.1:z<-83.4?-168.1:-168.9+(z+82.9)*.99;   // inner edges of the two beds

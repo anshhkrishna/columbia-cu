@@ -1,7 +1,7 @@
 // Low Memorial Library (McKim, Mead & White, 1897): the building itself. Its plaza, steps and fountains are in low-plaza.js.
 // Plan and heights follow the city survey (cornice line, arm roofs 25.5, drum 35.1, dome 45.7); the orders, windows and
 // inscriptions follow photographs. The granite base is 12 ft high, so the portico floor is at y = 8.
-import {THREE,hedge,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,lines,decal,put,far,gran,smooth,step,dkb,copper,bronze,iron,dark,globe,hedgeM,stone,plain,pmat,addSolid,groundAt,scene} from '../kit.js';import {solids} from '../city.js';import {leafMat} from '../mats.js';
+import {THREE,hedge,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,lines,decal,put,far,gran,smooth,step,dkb,copper,bronze,iron,dark,globe,hedgeM,stone,plain,pmat,addSolid,groundAt,scene} from '../kit.js';import {leafMat} from '../mats.js';
 export const CX=10,CZ=-97.4,B=8,CT=18.7,ET=21.8,AT=24.6,RT=25.45,T0=4.3;
 // ---- outlines. ring(d): the cross-shaped plan with its four chamfered corners, d metres inside the surveyed cornice line (clockwise from the NW corner of the north arm)
 export const ring=(d,zs)=>{const a=17.3-d,b=17.15-d,k=38.5-d*1.4142,rx=29.85-d,rn=30.1-d,rs=zs??29.7-d;return[[-a,-rn],[a,-rn],[a,-(k-a)],[k-b,-b],[rx,-b],[rx,b],[k-b,b],[a,k-a],[a,rs],[-a,rs],[-a,k-a],[-(k-b),b],[-rx,b],[-rx,-b],[-(k-b),-b],[-a,-(k-a)]].map(p=>[CX+p[0],CZ+p[1]])};
@@ -32,11 +32,6 @@ export const carve=(L,w,h,x,y,z,ry,px,o={})=>{const e=lines(L,w,h,x,y,z,ry,px,{c
 const T3={k:.5,bump:.2,flood:.14},aged=stone(3,'#8d877a',T3),soot=stone(3,'#5f594e',T3),shade=stone(3,'#d0c9b8',T3),blind=stone(3,'#a39d8e',T3),lattice=stone(3,'#a9aca6',T3),blueB=stone(3,'#7d92b8',T3),white=stone(3,'#eeeeea',T3);
 const verd=stone(3,'#5d9080',{k:.5,bump:.2,rough:.65});
 export const rail=plain('#6c6b5e',.5,.4);
-const OLD=[[-5,-77.2],[25,-77.2],[25,-74.5],[33,-74.5],[33,-82],[39.4,-82],[39.4,-114],[33,-114],[33,-121],[25,-121],[25,-128.3],[-5,-128.3],[-5,-121],[-13,-121],[-13,-114],[-19.4,-114],[-19.4,-82],[-13,-82],[-13,-74.5],[-5,-74.5]];
-// city.js still draws an older, hand-typed body for Low (its last block) that pokes out at the four cut corners. Fold away just those triangles and its solid.
-const clearOld=()=>{const on=(x,z)=>OLD.some(p=>Math.abs(p[0]-x)<.01&&Math.abs(p[1]-z)<.01);scene.traverse(o=>{const g=o.isMesh&&o.geometry;if(!g||!g.attributes.aW||g.index||/:facade$/.test(o.name))return;const a=g.attributes.position,A=a.array;let n=0;
-  for(let i=0;i<A.length;i+=9)if(on(A[i],A[i+2])&&on(A[i+3],A[i+5])&&on(A[i+6],A[i+8])){for(let k=0;k<9;k+=3){A[i+k]=10;A[i+k+1]=0;A[i+k+2]=-97}n++}if(n)a.needsUpdate=true});
- for(const s of solids)if(s.r.length===20&&s.r[0][0]===-5&&s.r[0][1]===-77.2)s.y0=s.y1=-99};
 const beech=stone(7,'#33251f',{scale:.9,k:.9,bump:1.2});
 // three lumpy shrub shapes
 const lump=[1,2,3].map(q=>{const g=new THREE.IcosahedronGeometry(1,4),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.13*Math.sin(v.x*5.1+q*3)*Math.sin(v.y*4.7+q)*Math.sin(v.z*5.3+q*2)*2+.07*Math.sin(v.x*13+q)*Math.sin(v.y*11)*Math.sin(v.z*12+q);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}const m=new THREE.BufferGeometry();m.setAttribute('position',p);const n=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();n.set([v.x,v.y,v.z],i*3)}m.setAttribute('normal',new THREE.BufferAttribute(n,3));return m});
@@ -49,7 +44,7 @@ export const flushTufts=()=>{if(!leafM){const t=new THREE.TextureLoader().load('
   C.forEach((p,i)=>{o.setMatrixAt(i,m.compose(v.set(p[0],p[1],p[2]),q.setFromEuler(e.set(rnd()*3,rnd()*6,rnd()*3)),w.setScalar(.7+rnd()*.7)));o.setColorAt(i,c.set(p[3]).offsetHSL((rnd()-.5)*.03,0,(rnd()-.5)*.05))});o.castShadow=o.receiveShadow=true;far(170,()=>put(o))}cards.length=0};
 export {lump,yew as yewM};
 export default function build(){
- const W=.75,E=edges(ring(W)),glass=gl;clearOld();
+ const W=.75,E=edges(ring(W)),glass=gl;
  // ---- body: granite base, limestone walls, the main entablature carried right round, attic storey, crown cornice with its cresting
  ext(ring(W-.42),T0-1,T0+.55,base);ext(ring(W-.3),T0+.55,B-.5,base);ext(ring(W-.38),B-.5,B-.32,trim);ext(ring(W-.22),B-.32,B,base);
  ext(ring(W,24.8),B,CT,wall);for(const s of[-1,1])box(1.65,CT-B,4.16,wall,CX+s*15.725,B,-70.53);   // the south arm stops at the back wall of the portico; its side walls end in antae

@@ -53,13 +53,19 @@ export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'vary
  vec2 jq=abs(fract(p/1.52)-.5)*1.52;float jw=max(fwidth(p.x),.008);float joint=smoothstep(.76-.02-jw,.76-.005,max(jq.x,jq.y))*smoothstep(.25,.03,jw);
  vec3 cG=turf(big,mid)*mix(alb(7,p*.5,.75),alb(7,p*.13+.3,.6),.35);
  vec3 cP=vec3(.185,.078,.062)*alb(4,p*.55,.9)*(.75+.35*mid+.15*fine)*(1.-.25*smoothstep(.6,.95,big));
+
+ // campus brick: narrow bricks on edge in a 45-degree herringbone, the same bond as College Walk's (college-walk-paving.js); it melts into the plain colour before it can shimmer
+ vec2 bn=vec2(0.);float bl=0.;{float w=max(fwidth(p.x),fwidth(p.y))/.06;bl=smoothstep(1.1,.3,w)*step(.02,pv);if(bl>0.){vec2 q=vec2(p.x+p.y,p.y-p.x)*.70711/.06,c=floor(q),f=fract(q);float d=mod(c.x-c.y,8.);vec2 id,l,s;
+  if(d<3.5){id=vec2(c.x-d,c.y);l=vec2(d+f.x,f.y);s=vec2(4.,1.);}else{float e=7.-d;id=vec2(c.x,c.y-e)+.37;l=vec2(f.x,e+f.y);s=vec2(1.,4.);}id=mod(id,512.);
+  vec2 k=min(l,s-l);float ed=min(k.x,k.y),jt=1.-smoothstep(.04,.13+w*.8,ed),h=h21(id),h2=h21(id+7.7);vec3 b=cP*(.74+.52*h);b=mix(b,b*vec3(.78,.82,.95),step(.72,h2));b=mix(b,b*vec3(1.12,1.35,1.3),step(.86,h));
+  cP=mix(cP,mix(b,vec3(.05,.042,.036),jt*.85),bl);vec2 e2=k.x<k.y?vec2(l.x<s.x*.5?-1.:1.,0.):vec2(0.,l.y<s.y*.5?-1.:1.);vec2 t=e2*(1.-smoothstep(.05,.24,ed))*.45+(vec2(h,h2)-.5)*.16;bn=vec2(t.x-t.y,t.x+t.y)*.70711*bl;}}
  vec3 cN=vec3(.40,.365,.32)*alb(5,p*.28,.75)*(.8+.25*mid+.1*big);
  {float inC=step(-118.,p.x)*step(p.x,135.);float band=max(step(2.6,p.y)*step(p.y,10.),max(step(-4.2,p.y)*step(p.y,21.2)*step(.5,gn),step(24.,p.y)*step(p.y,97.)));float hx=inC*band*step(abs(p.x-9.5),200.);if(hx*gn>.02){vec2 r=vec2(1.,1.732),u=p/.32;vec2 a=mod(u,r)-.5*r,b=mod(u-.5*r,r)-.5*r;vec2 gv=dot(a,a)<dot(b,b)?a:b;vec2 id=u-gv;vec2 ag=abs(gv);float ed=.5-max(dot(ag,normalize(vec2(1.,1.732))),ag.x);float fw2=fwidth(u.x);float jt=smoothstep(.06+fw2,.02,ed)*smoothstep(.6,.2,fw2);cN=mix(cN,vec3(.115,.118,.122)*(.75+.5*h21(floor(id*2.+.5)))*(.8+.35*mid)*(1.-.45*jt),hx);}}
  vec3 cA=vec3(.062,.063,.066)*alb(6,p*.45,.8)*(.8+.5*big*mid+.2*fine);
  vec3 cC=vec3(.33,.315,.29)*alb(3,p*.2,.5)*(.8+.22*mid+.1*big)*(1.-.35*joint)*(1.-.1*smoothstep(.6,.9,vn(p*3.3)));
  {float pz=step(-86.,p.x)*step(p.x,-27.5)*step(-277.,p.y)*step(p.y,-222.);cC=mix(cC,cC*vec3(.62,.55,.48),pz);} // Pupin Plaza's pavers are a brown-grey
  gAlb=(cG*gr+cP*pv+cN*gn+cA*asp+cC*ct+vec3(.6)*white*(.75+.25*fine));float ws=gr+pv+gn+asp+ct+white;gAlb/=max(ws,.3);
- vec2 nn=n7.xy*gr+n4.xy*pv+n5.xy*gn+n6.xy*asp+n3.xy*ct*.5;float w2=smoothstep(.6,.95,abs(Nw.y));nn*=w2;gN=normalize(Nw+vec3(nn.x,0.,nn.y)*.9);gR=.95*gr+(.72+.2*n4.w)*pv+(.62+.25*n5.w)*gn+(.75+.2*n6.w)*asp+.88*ct+.8*white;gR=clamp(gR,.4,1.);
+ vec2 nn=n7.xy*gr+(n4.xy*(1.-.6*bl)+bn)*pv+n5.xy*gn+n6.xy*asp+n3.xy*ct*.5;float w2=smoothstep(.6,.95,abs(Nw.y));nn*=w2;gN=normalize(Nw+vec3(nn.x,0.,nn.y)*.9);gR=.95*gr+(.72+.2*n4.w)*pv+(.62+.25*n5.w)*gn+(.75+.2*n6.w)*asp+.88*ct+.8*white;gR=clamp(gR,.4,1.);
  if(abs(Nw.y)<.5)gAlb=vec3(.4,.365,.32)*(.8+.2*mid);`});
 // walls with true parallax reveals, sash bars, blinds and lit interiors
 export const facade=()=>pmat('facade',{params:{vertexColors:true},vDecl:'attribute vec4 aW,aF;attribute vec3 aK;attribute vec3 aT;varying vec4 vW,vF;varying vec3 vK;varying vec3 vT;',vMain:'vF=aF;vW=aW;vK=aK;vT=aT;',

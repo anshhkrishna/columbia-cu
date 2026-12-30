@@ -1,7 +1,7 @@
 // Avery Hall (McKim, Mead & White, 1912), Fayerweather Hall and Schermerhorn Hall (same architects, 1896-97) and the brick plaza between them,
 // which is the roof of the underground Avery library extension (1977). All three halls are rebuilt by hand in place of the survey blocks:
 // plans, eaves (25.6) and roof planes follow the city survey, the fronts follow photographs, plaza and roof furniture the 2024 aerial photo.
-import {THREE,add,box,cyl,sphere,lathe,prism,bar,solid,inst,M4,cols,decal,rail,far,fwall,froof,lime,smooth,step,brick,dkb,copper,iron,dark,globe,alu,concrete,hedgeM,stone,plain,pmat,addSolid,terrain} from '../kit.js';
+import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,M4,cols,decal,rail,far,fwall,froof,lime,smooth,step,brick,dkb,copper,iron,dark,globe,alu,concrete,hedgeM,stone,plain,pmat,addSolid,terrain} from '../kit.js';
 export const drop=[/^Avery Hall$/,/^Fayerweather Hall$/,/^Schermerhorn Hall$/];
 const L=4.3,PI=Math.PI,V2=(x,y)=>new THREE.Vector2(x,y);
 // ---- materials (same shader settings as the kit's, so they share its programs)
@@ -261,6 +261,14 @@ function plaza(){reset(77);const T=[],TR=[];
   // the carved limestone block that closes each outer bed
   const x=PX+sx*(89.65-PX),z=PZ+sz*(-155.45-PZ);box(2.5,.2,.9,smooth,x,L,z);box(2.3,.5,.72,smooth,x,L+.2,z);box(2.54,.16,.92,smooth,x,L+.7,z);far(80,()=>{for(const q of[-1,1])box(.95,.34,.76,lime,x+q*.55,L+.28,z)});solid(x-1.25,x+1.25,z-.45,z+.45,L-1,L+.86)}
  far(90,()=>{inst(BALL,shrubM,T);inst(BALL,rust,TR)});
+ // the south edge of the plaza: a rose arch of iron on the chapel's centre line between two brick beds of oakleaf hydrangea (dusk photograph from the plaza)
+ {const ax=96,az=-114.35,hw=.88,FL=[],LV=[];for(const s of[-1,1]){const X=[ax+s*.98,ax+s*4.7].sort((p,q)=>p-q);bed(X[0],X[1],-115,-112.6);
+   for(const[u,z,r,h]of[[1.7,-114.4,.42,.9],[2.5,-113.4,.8,1.5],[3.5,-113.7,.9,1.7],[4.05,-114.35,.55,1.1]]){const x=ax+s*u,y=L+.5;add(SH,shrubM,x,y+h*.45,z,{ry:x,s:[r*.86,h*.5,r*.86]});LV.push([x,y+h*.47,z,x,r,h*.56,r]);if(r>.5)for(let i=0;i<r*44;i++){const a=i*2.4,v=-.1+1.05*((i*.7549)%1),q=Math.sqrt(Math.max(.05,1-v*v)),k=1.02+.1*((i*.37)%1);FL.push([x+Math.cos(a)*r*q*k,y+h*.47+v*h*.56*k,z+Math.sin(a)*r*q*k,a,.8+.4*((i*.71)%1),1.4,1])}}}
+  far(90,()=>{inst(BALL,shrubM,LV);inst(new THREE.IcosahedronGeometry(.06,1),hydr,FL)});
+  const rise=.62,sp=1.75,arc=(r,z)=>Array.from({length:13},(_,i)=>{const t=Math.PI*i/12;return[ax-r*Math.cos(t),L+sp+rise*r/hw*Math.pow(Math.sin(t),.8),z]});
+  for(const z of[az-.24,az+.24]){tube(arc(hw,z),.022,iron,6);for(const s of[-1,1])bar([ax+s*hw,L,z],[ax+s*hw,L+sp+.02,z],.022,iron,6)}
+  far(110,()=>{const A=arc(hw,0);for(const[x,y]of A)bar([x,y,az-.24],[x,y,az+.24],.012,iron,5);for(const s of[-1,1]){for(let y=.25;y<sp;y+=.25)bar([ax+s*hw,L+y,az-.24],[ax+s*hw,L+y,az+.24],.012,iron,5);for(const z of[az-.08,az+.08])bar([ax+s*hw,L,z],[ax+s*hw,L+sp,z],.01,iron,5);for(const z of[az-.24,az+.24])tube(Array.from({length:11},(_,i)=>{const t=i/10,a=t*6.6,r=.13*(1-t*.75);return[ax+s*(hw-.15+Math.cos(a)*r),L+sp-.18+Math.sin(a)*r,z]}),.011,iron,5)}});
+  for(const s of[-1,1])solid(ax+s*hw-.04,ax+s*hw+.04,az-.26,az+.26,L-1,L+2)}
  glassRoof(82.75,1,-140.1,-135.8);glassRoof(110.15,-1,-140.1,-135.8);
  for(const z of[-152.6,-143.9,-132,-123.4])lampV(108.6,z);
  for(const[x,z,k]of[[84.9,-159.7,.3],[84.6,-151.6,1.2],[94.4,-141.6,2],[94.4,-134.6,.5],[98.4,-134.4,1.6]])table(x,z,k);
@@ -284,7 +292,7 @@ function plaza(){reset(77);const T=[],TR=[];
  far(70,()=>{const H=[];for(const[a,b,c,d]of[[53.2,60.9,-141.3,-140.55],[53.2,60.9,-135.25,-134.5],[53.2,54,-158.8,-141.3],[53.2,54,-134.5,-116.6],[54,61.4,-117.4,-116.6],[55,61.4,-161,-160.2]]){const X=b-a>d-c,l=Math.max(b-a,d-c),n=Math.round(l);for(let i=0;i<n;i++){const t=(i+.5)*l/n;H.push([X?a+t:(a+b)/2,L,X?(c+d)/2:c+t,X?0:PI/2,1.05,1,1])}}inst(HEDGE,shrubM,H)});
  const G2=[];for(const[x,z,r]of[[60,-132.8,.8],[60.6,-143.4,.75],[59.4,-144.6,.6],[60.3,-119.2,.9],[57,-119,.7],[60,-157.6,.9]]){add(SH,shrubM,x,L+r*.5,z,{s:[r*1.02,r*.88,r*1.02],ry:x});G2.push([x,L+r*.6,z,x,r*1.2,r,r*1.2])}far(90,()=>inst(BALL,hedgeM,G2));
  box(.05,1.1,.05,iron,61.2,L,-133.6);box(.05,.32,.75,plain1,61.2,L+.85,-133.6)}
-const plain1=plain('#1d4f86',.8);
+const plain1=plain('#1d4f86',.8),hydr=plain('#cdb7a2',.9);
 
 // ---- where people walk, paving, names
 export const slabs=[{x0:62.4,x1:65.3,z0:-140,z1:-135.8,y0:L+.95},{x0:60.6,x1:62.4,z0:-140,z1:-135.8,y0:L,y1:L+.95,ax:'x',steps:6},

@@ -1,6 +1,6 @@
 // Barnard's Broadway edge from 116th to 120th Street: the main gate at 117th Street on the axis of Barnard Hall
 // (the Geer Memorial Gate of 1921, by Polhemus & Coffin: openwork iron piers, a lintel of cut-out gilt letters, a scrolled overthrow with
-// the bear shield and a gilded crown; its scrolls are in barnard-gates-iron.js), the iron fence between stone piers with the hedge behind it,
+// the bear shield and a gilded crown; its scrolls are in barnard-gates-iron.js), the iron fence between ball-topped granite piers with the hedge behind it,
 // the 119th Street gate between the Diana Center and Milbank, the guard booth, and the pavement in front: kerb, tree pits, lamp banners,
 // the 116th Street subway stairs and the bus shelter by Milbank.
 // Positions are measured from the 2024 orthophoto (the stone piers show in it as pale caps about 8 m apart); the gate follows photographs from 2015 and the 1980s,
@@ -11,7 +11,7 @@ import {overthrow,pierPanel,pierFinial,cresting,frieze} from './barnard-gates-ir
 // ---- the numbers everything hangs on
 const FX=-154.7,KX=-146.6;                 // fence line (campus edge of the pavement); outer face of the kerb (the street lamps stand on it)
 const ZC=-98.2;                            // axis of the main gate = axis of Barnard Hall
-const HO=2.3,PW=.56,SW=1.84,OW=1;         // half the clear opening; main pier; side screen; stone pier
+const HO=2.3,PW=.56,SW=1.84,OW=1.2;         // half the clear opening; main pier; side screen; stone pier
 const ZS=-65.35,ZD=-178.45;                // the fence runs from Sulzberger's corner to the Diana's corner
 const X9=-154.3,Z9=[-247.45,-244.3,-240.5,-238.35];   // 119th Street gate: Milbank's wall, the two posts, the Diana's wall
 const PIERS=[-69.4,-77.3,-85.2,-111.4,-119.3,-127.2,-135.4,-143.8,-152.2,-160.7,-169.3];   // stone piers in the fence (orthophoto)
@@ -46,7 +46,7 @@ export const stops=[['Barnard 119th Street gate',-149.5,-242.4,1.57]];
 // ---- materials
 const gran=stone(5,'#8f8f8b',{scale:.3,k:.5,bump:.3}),bglass=pmat('bgbg',{params:{color:'#33464d',roughness:.08,metalness:.35},body:'gE=vec3(1.,.78,.5)*uNight*.05*(.6+.8*vn(vWP.xy*1.3));'}),
   gold=plain('#d8a92e',.5,.4),bth=plain('#17201d',.5,.4),mta=plain('#17352b',.5,.4),lens=globe,
-  rim=stone(3,'#5b5e5e',{k:.6,bump:.5}),steel=plain('#8f9698',.5,.4),limeP=stone(1,'#bdb097',{flood:.03,k:.55,bump:.4}),sky=plain('#a3cfe8',.5,.4),bthW=plain('#c9d2d4',.5,.4),
+  rim=stone(3,'#5b5e5e',{k:.6,bump:.5}),steel=plain('#8f9698',.5,.4),limeP=stone(5,'#b9a48f',{scale:.3,k:.5,bump:.3}),rockP=stone(5,'#ab967f',{scale:.3,k:.7,bump:.9}),sky=plain('#a3cfe8',.5,.4),bthW=plain('#c9d2d4',.5,.4),
   pane=pmat('bgpane',{params:{color:'#b9d0d2',roughness:.1,transparent:true,opacity:.22,depthWrite:false}}),globeS=pmat('bggs',{params:{color:'#e9e4d6',roughness:.35},body:'gE=vec3(1.,.86,.62)*uNight*1.3;'}),
   gglobe=pmat('bggl',{params:{color:'#1f7a4c',roughness:.3},body:'gE=vec3(.1,.8,.32)*uNight*1.1;'}),soil=stone(7,'#3f3526',{scale:.9,k:.9,bump:1.2});
 export default function build(){
@@ -62,12 +62,26 @@ export default function build(){
    for(let j=1;j<m;j++){const t=j/m,z=z0+len*t,y=y0+(y1-y0)*t+KB;pk.push([x,y+H/2,z,0,1,H,1]);spr.push([x,y+H+.06,z])}
    for(const[z,y]of i<n-1?[[z0,y0]]:[[z0,y0],[z1,y1]]){po.push([x,y+KB+(H+.1)/2,z,0,1,H+.1,1]);ball.push([x,y+KB+H+.14,z])}}
   solid(x-.14,x+.14,za,zb,lo-1,hi+KB+H)};
- // a dressed limestone pier: plinth, coursed shaft, moulded cap with a low pyramid
+ // a dressed granite pier of the fence: plinth, coursed shaft, moulded cap, and a stone ball on top (2022 photograph)
  const pierS=(x,z,w,h)=>{const y=gy(x,z);box(w+.16,.62,w+.16,limeP,x,y-.3,z);box(w+.08,.07,w+.08,limeP,x,y+.32,z);const n=Math.round((h-.75)/.42),ch=(h-.75)/n;
-  box(w-.024,h-.3,w-.024,limeP,x,y+.1,z,{noShadow:true});for(let i=0;i<n;i++)box(w,ch-.026,w,limeP,x,y+.39+i*ch,z);
+  box(w-.024,h-.3,w-.024,limeP,x,y+.1,z,{noShadow:true});cyl(.13,.19,.1,limeP,x,y+h-.02,z,16);sphere(.25,limeP,x,y+h+.3,z);for(let i=0;i<n;i++)box(w,ch-.026,w,limeP,x,y+.39+i*ch,z);
   const k=w/.72;box(w+.06,.06,w+.06,limeP,x,y+h-.36,z);box(w+.16*k,.07*k,w+.16*k,limeP,x,y+h-.3,z);box(w+.26*k,.13,w+.26*k,limeP,x,y+h-.3+.07*k,z);
   add(new THREE.CylinderGeometry(.05,(w+.22*k)/Math.SQRT2,.17*k,4,1).rotateY(Math.PI/4).toNonIndexed(),limeP,x,y+h-.17+.155*k,z);solid(x-w/2-.06,x+w/2+.06,z-w/2-.06,z+w/2+.06,y-1,y+h)};
- const PWS=.72;for(const[a,b]of[[ZD,ZC-HO-PW-SW-OW],[ZC+HO+PW+SW+OW,ZS]]){let z=a;for(const p of PIERS.filter(p=>p>a&&p<b).sort((p,q)=>p-q)){run(FX,z,p-PWS/2);pierS(FX,p,PWS,3.05);z=p+PWS/2}run(FX,z,b)}
+ // the two great piers of the main gate: rock-faced courses, a carved shield on the street and court faces, a heavy cap swept up to a pineapple,
+ // and a low scrolled buttress on the fence side (2022 photograph). out: +1 the south pier, -1 the north
+ const pierG=(x,z,w,h,out)=>{const y=gy(x,z),n=9,b0=.42,ch=(h-.55-b0)/n,sh=y+b0+4*ch;box(w+.14,b0+.4,w+.14,rockP,x,y-.4,z);box(w-.06,h-.5,w-.06,limeP,x,y+.1,z,{noShadow:true});
+  for(let i=0;i<n;i++){const yy=y+b0+i*ch,hh=ch-.03,J=i>3&&i<7?[-.5,-.31,.31,.5]:i%2?[-.5,-.2,.2,.5]:[-.5,0,.5];for(let k=0;k<J.length-1;k++){const mid=J.length===4&&k===1&&i>3&&i<7;if(!mid)box(w,hh,(J[k+1]-J[k])*w-.025,rockP,x,yy,z+(J[k]+J[k+1])/2*w)}}
+  for(const s of[-1,1]){box(.07,3*ch-.03,.6*w,limeP,x+s*(w/2-.045),sh,z);box(.03,.05,.52*w,limeP,x+s*(w/2),sh+.08,z);
+   const S=k=>[[-.2,.98],[-.13,.93],[0,.97],[.13,.93],[.2,.98],[.22,.74],[.15,.42],[.11,.24],[-.11,.24],[-.15,.42],[-.22,.74]].map(([u,v])=>[u*k*w,(.6+(v-.6)*k)*3*ch]);prism(S(1),.05,limeP,x+s*(w/2),sh,z,{ry:Math.PI/2});prism(S(.8),.08,limeP,x+s*(w/2),sh,z,{ry:Math.PI/2})}
+  const c=y+h-.55;box(w+.1,.08,w+.1,limeP,x,c,z);box(w+.02,.14,w+.02,limeP,x,c+.08,z);box(w+.18,.09,w+.18,limeP,x,c+.22,z);box(w+.32,.12,w+.32,limeP,x,c+.31,z);box(w+.42,.12,w+.42,limeP,x,c+.43,z);
+  const q=Math.SQRT2/2,T=[[0,0],[w*q+.05,0],[w*q-.02,.07],[w*q*.62,.17],[w*q*.4,.36],[.24,.6],[.23,.68],[0,.68]];lathe(T,limeP,x,y+h,z,4);
+  cyl(.2,.17,.07,limeP,x,y+h+.68,z,16);cyl(.17,.2,.06,limeP,x,y+h+.75,z,16);sphere(.23,limeP,x,y+h+1.05,z,{s:[1,1.35,1]});
+  far(90,()=>{const L=[];for(let j=0;j<8;j++){const v=-.8+j*.23,r=Math.sqrt(1-v*v);for(let i=0;i<10;i++){const a=(i+(j%2)/2)*Math.PI/5;L.push([x+Math.cos(a)*r*.225,y+h+1.05+v*.31,z+Math.sin(a)*r*.225,-a,1,1,1])}}inst(new THREE.OctahedronGeometry(.055),limeP,L)});
+  // buttress: a short pier with its own cap and a scroll leaning on the big one
+  const bz=z+out*(w/2+.17),bh=3.1;box(w*.7,b0+.4,.36,rockP,x,y-.4,bz);for(let i=0;i<6;i++)box(w*.62,(bh-b0)/6-.03,.32,rockP,x,y+b0+i*(bh-b0)/6,bz);box(w*.58,bh,.3,limeP,x,y,bz,{noShadow:true});box(w*.72,.14,.44,limeP,x,y+bh,bz);
+  prism([[0,0],[.36,0],[.36,.1],[.2,.2],[.12,.42],[.1,.66],[0,.72]].map(([u,v])=>[out*(u-.18),v]),w*.5,limeP,x,y+bh+.14,bz,{ry:-Math.PI/2});add(new THREE.CylinderGeometry(.12,.12,w*.56,14).rotateZ(Math.PI/2),limeP,x,y+bh+.27,bz+out*.05);
+  solid(x-w/2-.07,x+w/2+.07,Math.min(z-out*w/2,bz+out*.18),Math.max(z-out*w/2,bz+out*.18),y-1,y+h)};
+ const PWS=.72;for(const[a,b]of[[ZD,ZC-HO-PW-SW-OW-.32],[ZC+HO+PW+SW+OW+.32,ZS]]){let z=a;for(const p of PIERS.filter(p=>p>a&&p<b).sort((p,q)=>p-q)){run(FX,z,p-PWS/2);pierS(FX,p,PWS,3.05);z=p+PWS/2}run(FX,z,b)}
 
  // ================= the main gate =================
  const G0=gy(FX,ZC);
@@ -82,7 +96,9 @@ export default function build(){
    for(let i=0;i<4;i++){const a=i*Math.PI/2;PL.push([FX+Math.sin(a)*(PW/2-.03),G0+.5,zc+Math.cos(a)*(PW/2-.03),a])}
    box(PW+.03,.04,PW+.03,iron,FX,G0+PH+CO-.03,zc);add(new THREE.CylinderGeometry((PW+.26)/Math.SQRT2,(PW+.04)/Math.SQRT2,.17,4,1).rotateY(Math.PI/4).toNonIndexed(),iron,FX,top-.125,zc);box(PW+.32,.05,PW+.32,iron,FX,top-.04,zc);
    for(const a of[0,Math.PI/3,-Math.PI/3])FL.push([FX,top,zc,a]);
-   solid(FX-PW/2,FX+PW/2,zc-PW/2,zc+PW/2,G0-1,G0+PH);pierS(FX,ZC+s*(HO+PW+SW+OW/2),OW-.06,4.5)}
+   solid(FX-PW/2,FX+PW/2,zc-PW/2,zc+PW/2,G0-1,G0+PH);pierG(FX,ZC+s*(HO+PW+SW+OW/2),OW,5.1,s);
+   // the lantern on its post just inside the fence
+   const lz=ZC+s*7.35,lx=FX-.45,ly=gy(lx,lz);cyl(.045,.06,2.95,iron,lx,ly,lz,10);cyl(.15,.06,.12,iron,lx,ly+2.95,lz,6);cyl(.2,.13,.42,globeS,lx,ly+3.07,lz,6);cyl(.05,.25,.16,iron,lx,ly+3.49,lz,6);sphere(.04,iron,lx,ly+3.69,lz);far(90,()=>{for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.sin(a),k=Math.cos(a);bar([lx+c*.13,ly+3.07,lz+k*.13],[lx+c*.2,ly+3.49,lz+k*.2],.012,iron,4)}})}
   far(230,()=>{inst(pg,iron,PL);inst(pierFinial(),iron,FL)});
   // lintel: a bar, cut-out gilt letters with daylight behind them, and the cornice over
   corn(2*HO,ZC);box(.13,.075,2*HO,iron,FX,G0+PH,ZC);
@@ -148,7 +164,7 @@ export default function build(){
   leaf(Z9[1]+.1,1,y1);leaf(Z9[2]-.1,-1,y2)}
 
  // ================= everything gathered above, drawn as instanced meshes =================
- far(420,()=>{inst(PK,iron,pk);inst(PO,iron,po)});far(150,()=>{inst(SPR,iron,spr);inst(BALL,iron,ball)});far(70,()=>inst(RING,iron,ring));
+ far(230,()=>{inst(PK,iron,pk);inst(PO,iron,po)});far(150,()=>{inst(SPR,iron,spr);inst(BALL,iron,ball)});far(70,()=>inst(RING,iron,ring));
 
  // ================= the hedge behind the fence, clipped square, with a rough top =================
  {const T=[],HX0=FX-1.3,HX1=FX-.38,hs=(z0,z1,h)=>{const n=Math.max(1,Math.round((z1-z0)/5));for(let i=0;i<n;i++){const a=z0+(z1-z0)*i/n,b=z0+(z1-z0)*(i+1)/n,y=Math.min(gy(HX0,a),gy(HX0,b),gy(HX1,a),gy(HX1,b)),top=Math.max(gy(HX1,a),gy(HX1,b))+h;box(HX1-HX0,top-y+.3,b-a+.02,hedgeM,(HX0+HX1)/2,y-.3,(a+b)/2);

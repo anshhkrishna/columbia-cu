@@ -2,6 +2,7 @@
 // and the Arthur Ross Courtyard they enclose. Measured from the 2024 aerial photo and the survey outlines.
 import {THREE,add,box,cyl,sphere,lathe,prism,bar,solid,inst,range,M4,pedi,balus,lines,decal,fence,far,fwall,fring,froof,lime,smooth,step,brick,glass,dkb,copper,iron,dark,wood,wood2,globe,stone,plain,pmat,addSolid,inside,terrain,groundAt} from '../kit.js';
 import {parts} from './index.js';
+import {bS,bD,bL} from './barnard-sulzberger.js';
 
 // ---- the numbers everything hangs on
 const CT=.3,F1=.9;                                   // courtyard paving, first-floor (terrace) level
@@ -56,7 +57,7 @@ export function paint(g,{R,Gs,Br,Gn,Cn}){
 // ---- small helpers
 // Small detail is hidden beyond NEAR metres. It is this far because the model is also looked at from across the courtyard and the avenue,
 // and the whole part is only a few tens of thousands of triangles.
-const NEAR=300;
+const NEAR=150;
 const V3=(a)=>new THREE.Vector3(...a);
 // a flat face from 3D corner points (convex), facing the side `up` points to
 const face=(P,m,up=[0,1,0],o)=>{const c=[0,0,0];P.forEach(p=>{c[0]+=p[0]/P.length;c[1]+=p[1]/P.length;c[2]+=p[2]/P.length});const n=V3(P[1]).sub(V3(P[0])).cross(V3(P[2]).sub(V3(P[0])));const fl=n.dot(V3(up))<0,v=[];
@@ -83,8 +84,8 @@ const ROOM='vec3 rp=mix(vWP,vRC.xyz,vRC.w);float rm=h21(floor(rp.xz/(vRC.w>.5?.5
  `,decl:'varying vec4 vRC;'};
 const limeD=stone(1,'#a59a84',{flood:.12,k:.5,bump:.4}),tileR=stone(4,'#7e3d27',{scale:.3,k:.6,bump:.6}),blindM=plain('#b4b2a8',.9),oak=stone(3,'#4d3421',{scale:.9,k:.6}),
  glassL=pmat('lglassBQ',{...ROOMV,params:{color:'#1d262c',roughness:.08,metalness:.2},body:ROOM+'gE=lc*uNight*(.03+.8*lit);'}),shadeM=pmat('shadeBQ',{...ROOMV,params:{color:'#bebaad',roughness:.9},body:ROOM+'gE=lc*uNight*(.01+.7*lit);'}),brH=stone(0,'#7f5e51',{scale:.42}),brB=stone(0,'#785a4f',{scale:.42}),sashK=plain('#15191a',.5,.1),bistroG=plain('#1f3328',.5,.1),bronzeP=plain('#4a3b22',.5,.4),
- // the Sulzberger wing's materials, the same recipes barnard-sulzberger.js uses
- sbS=stone(0,'#7c5a49',{scale:.42}),sbD=stone(0,'#5a4a43',{scale:.42}),sbL=stone(0,'#5a3329',{scale:.42}),sCast=stone(1,'#c4baa4',{k:.45,bump:.3,flood:.05}),sLead=stone(3,'#5c6b68',{k:.5,bump:.2,rough:.5,metal:.3}),copD=stone(3,'#5f8576',{k:.5,bump:.2,rough:.65}),frameG=plain('#2c3a33',.5,.1),white=plain('#d9d6cc',.7),flowerM=plain('#b3ba8c',.9),leafV=stone(7,'#7d8c62',{scale:.9,k:.9,bump:1.2}),potG=stone(3,'#b5b8ae',{k:.5,bump:.2}),alu0=plain('#b9a36a',.3,.8,'alu'),teak=stone(3,'#8d7a5c',{scale:.9,k:.6}),potM=stone(3,'#a9573a',{k:.5,bump:.2}),leafM=stone(7,'#3f5a26',{scale:.9,k:.9,bump:1.2});
+ // the Sulzberger wing's materials, its brick taken straight from barnard-sulzberger.js
+ sbS=bS,sbD=bD,sbL=bL,sCast=stone(1,'#c4baa4',{k:.45,bump:.3,flood:.05}),sLead=stone(3,'#5c6b68',{k:.5,bump:.2,rough:.5,metal:.3}),copD=stone(3,'#5f8576',{k:.5,bump:.2,rough:.65}),frameG=plain('#2c3a33',.5,.1),white=plain('#d9d6cc',.7),flowerM=plain('#b3ba8c',.9),leafV=stone(7,'#7d8c62',{scale:.9,k:.9,bump:1.2}),potG=stone(3,'#b5b8ae',{k:.5,bump:.2}),alu0=plain('#b9a36a',.3,.8,'alu'),teak=stone(3,'#8d7a5c',{scale:.9,k:.6}),potM=stone(3,'#a9573a',{k:.5,bump:.2}),leafM=stone(7,'#3f5a26',{scale:.9,k:.9,bump:1.2});
 
 // classical cornice along a list of wall lines: bed mould, modillion blocks, corona, cymatium. k scales it; top comes out at y+1.0k
 const cornice=(W,y,k,m,o={})=>{const mod=[];for(const[a,b]of W){run(a,b,y,.3*k,.14*k,m,.14*k);run(a,b,y+.3*k,.2*k,.3*k,m,.3*k);run(a,b,y+.62*k,.2*k,.78*k,m,.78*k);run(a,b,y+.82*k,.18*k,.9*k,m,.9*k);if(!o.plain)mod.push(...along(a,b,.62*k,.52*k,y+.5*k,.2))}
@@ -184,9 +185,9 @@ export default function build(){
  // Same floors, brick, stone courses, lead fascia and window rhythm as barnard-sulzberger.js builds east of x = -190.2, so the two halves read as one wall.
  {const FH=2.95,F=n=>.7+FH*(n-1),zn=-68.3,zs=-57.4,x0=HX1,x1=-190.2,xm=(x0+x1)/2,len=x1-x0,T=.34;
   for(const[z,o]of[[zn,-1],[zs,1]]){const zc=z-o*T/2,b=(y,h,d,m,e=0)=>box(len+e,h,d,m,xm,y,z+o*d/2);
-   box(len,F(8)-.35+9,T,sbS,xm,-9,zc);box(len,24.6-F(8)+.35,T,sbD,xm,F(8)-.35,zc);
-   b(F(3)-.45,.45,.06,sCast);b(F(3)+.76,.13,.05,sCast);b(F(8)-.35,1.2,.07,sCast);b(F(8)+.72,.14,.14,sCast);b(24.05,.85,.1,sLead);b(24.84,.08,.17,sLead);
-   far(NEAR,()=>{for(let n=4;n<=7;n++)b(F(n)-.04,.075,.012,sbL);for(let x=x1-.3;x>x0;x-=.6)box(.025,.78,.025,sLead,x,24.07,z+o*.11)})}
+   box(len,F(8)+.2+9,T,sbS,xm,-9,zc);box(len,24.6-F(8)-.2,T,sbD,xm,F(8)+.2,zc);
+   b(F(3)-.45,.45,.06,sCast);b(F(3)+.76,.13,.05,sCast);b(F(8)+.2,.6,.07,sCast);b(F(8)+.72,.14,.14,sCast);b(24.05,.85,.1,sLead);b(24.84,.08,.17,sLead);
+   far(NEAR,()=>{for(let n=4;n<=7;n++)b(F(n)-.32,.075,.012,sbL);for(let x=x1-.3;x>x0;x-=.6)box(.025,.78,.025,sLead,x,24.07,z+o*.11)})}
   box(T,24.6+9,zs-zn,sbS,x1-T/2,-9,(zn+zs)/2);froof([[x0,zn],[x1,zn],[x1,zs],[x0,zs]],24.3,{color:[.3,.29,.27]});addSolid([[x0,zn],[x1,zn],[x1,zs],[x0,zs]],-12,24.6);
   // court side: wide pairs on every floor, glazed doors beside Hewitt; north side: four-light windows
   const fs=frame(xm,zs,0),fn=frame(xm,zn,Math.PI),sq=[];
@@ -194,8 +195,8 @@ export default function build(){
   for(let n=2;n<=8;n++)win(fs,-199.75-xm,F(n)+.95,1.2,1.6,.03,{bare:1,v:1,sill:1});
   fs.b(2.5,2.5,.08,glassL,-196.7-xm,F(1),.02);fs.b(2.74,.16,.14,sCast,-196.7-xm,F(1)+2.5,.07);far(NEAR,()=>{for(const q of[-1.25,-.42,.42,1.25])fs.b(.06,2.5,.06,frameG,-196.7-xm+q,F(1),.05);fs.b(2.5,.06,.06,frameG,-196.7-xm,F(1)+2.05,.05);fs.b(2.5,.1,.06,frameG,-196.7-xm,F(1),.05)});
   fs.b(len,.75,.05,sCast,0,.3,.025);fs.b(2.6,F(1)-CT,1,step,-196.7-xm,CT,.5);
-  for(const x of[-191.76,-194.87,-197.99])for(let n=1;n<=8;n++)win(fn,xm-x,F(n)+.9,1.2,1.6,.03,{bare:1,v:1,sill:1});
-  for(let n=4;n<=7;n++){for(const x of[-194.5,-198.6])sq.push([x,F(n),zs+.02]);for(const x of[-190.25,-193.3,-196.4,-199.5])sq.push([x,F(n),zn-.02])}far(NEAR,()=>inst(new THREE.BoxGeometry(.16,.16,.03),sCast,sq))}
+  for(const x of[-191.76,-194.87,-197.99])for(let n=1;n<=8;n++)win(fn,xm-x,F(n)+.9,1.85,1.6,.03,{bare:1,v:1,sill:1});
+  for(let n=4;n<=7;n++){for(const x of[-194.5,-198.6])sq.push([x,F(n)-.28,zs+.02]);for(const x of[-190.25,-193.3,-196.4,-199.5])sq.push([x,F(n)-.28,zn-.02])}far(NEAR,()=>inst(new THREE.BoxGeometry(.16,.16,.03),sCast,sq))}
 
  // ================= Reid Hall block, only if nobody else rebuilds the dropped survey outline =================
  if(!theyDrop){const q={kind:0,color:[.25,.105,.072],seed:9,L:-1,H:28.2,fh:3.3,bay:3.1};fring(REID,-9,27.2,q);froof(REID,26.8,{color:[.42,.41,.39]})}

@@ -151,14 +151,14 @@ function street(){
  const door=(q,name)=>{const g=yg(q.z),h=q.y1;b(2*q.hw,h+q.hw-g,.04,glass,u(q.z),g,-.46);for(const s of[-1,0,1])b(.12,2.6,.1,blk,u(q.z)+s*(q.hw-.06),g,-.38);b(2*q.hw,.12,.1,blk,u(q.z),g+2.55,-.38);for(const s of[-1,1]){b(q.hw-.1,.32,.07,blk,u(q.z)+s*q.hw/2,g,-.38);b(q.hw-.1,.1,.07,blk,u(q.z)+s*q.hw/2,g+1.05,-.38);b(.05,.4,.08,brass,u(q.z)+s*.1,g+.95,-.32)}
   b(2*q.hw+.1,.16,.6,step,u(q.z),g-.1,-.2);f.ring(u(q.z),q.y1,q.hw,q.hw+.05,.03,pink,1);if(name){b(2*q.hw,.42,.1,blk,u(q.z),g+2.72,-.16);letters([name],1.75,.26,...p(u(q.z),g+2.93,-.1),ry,120,{color:'#d8c48a',weight:600,far:140})}};
  // Dodge: a grilled window, the Miller Theatre door, a second window. Between the halls: two arched doors. Lewisohn: a row of small windows
- const D1={z:-17.2,hw:.98,y0:-3.2,y1:1.55,arch:1},wd=(z,hw=.72,a=.55,c=2.65)=>({z,hw,y0:a,y1:c}),WD=[wd(-11.9,.85,.3)],LK=[{z:-29.4,hw:.95,y0:-3.2,y1:1.6,arch:1},{z:-33,hw:.95,y0:-3.2,y1:1.6,arch:1}],WL=[-39.2,-43.1,-48.3,-52.2,-58.1,-64,-67.9,-73.1,-77].map(z=>wd(z,.6,.95,2.65));
- wall(-25.9,-6,[D1,...WD]);wall(-36,-25.9,LK);wall(-80.6,-36,WL);[...WD,...WL].forEach(grille);door(D1,'MILLER THEATRE');LK.forEach(q=>door(q));
+ const D1={z:-17.2,hw:.98,y0:-3.2,y1:1.55,arch:1},wd=(z,hw=.72,a=.55,c=2.65)=>({z,hw,y0:a,y1:c}),WD=[wd(-13.75,.85,.3)],LK=[{z:-29.4,hw:.95,y0:-3.2,y1:1.6,arch:1},{z:-33,hw:.95,y0:-3.2,y1:1.6,arch:1}],WL=[-39.2,-43.1,-48.3,-52.2,-58.1,-64,-67.9,-73.1,-77].map(z=>wd(z,.6,.95,2.65));
+ wall(-25.9,-8.55,[D1,...WD]);wall(-36,-25.9,LK);wall(-80.6,-36,WL);[...WD,...WL].forEach(grille);door(D1,'MILLER THEATRE');LK.forEach(q=>door(q));
  // the wall north of Lewisohn: plain, with an iron fence on it. Where the ground is cut down for the 117th Street entrance it is a low retaining wall
  const top=CUT?1.15:G+.05,gap=CUT?[[-114,-101.5],[-97.4,-80.6]]:[[-114,-80.6]];for(const[a,c]of gap){b(c-a,top-y0,.5,pink,u((a+c)/2),y0,-.27);b(c-a,.2,.66,ls,u((a+c)/2),top,-.27);for(let y=-.34;y<top-.2;y+=.86)f.I(JV,c-a,.022,.02,u((a+c)/2),y,-.02);fence([[-108.3,a],[-108.3,c]],{y:top+.2,h:CUT?1.9:1.35})}
  if(CUT)for(const z of[-101.75,-97.15]){box(.9,4,.9,pink,-108.3,-1.2,z);box(1.1,.24,1.1,ls,-108.3,2.8,z);sphere(.34,ls,-108.3,3.36,z);solid(-108.8,-107.8,z-.5,z+.5,-2,4);far(F1,()=>{const s=z<-99?1:-1;bar([-105.2,.5,z+s*.7],[-95.2,G+.9,z+s*.7],.022,iron,6);for(let i=0;i<=8;i++){const x=-105.2+i*1.25,y=-.4+4.7*i/8;bar([x,y,z+s*.7],[x,y+.9,z+s*.7],.018,iron,5)}})}
- solid(-108.6,-108,-114,CUT?-101.5:-80,-3,G+1.5);solid(-108.6,-108,CUT?-97.4:-80.5,-6,-3,G);
+ solid(-108.6,-108,-114,CUT?-101.5:-80,-3,G+1.5);solid(-108.6,-108,CUT?-97.4:-80.5,-8.55,-3,G);
  // roll moulding and weathered ledge under both halls; plain coping and a balustrade across the gap between them
- for(const[a,c]of[[-80.6,-36],[-25.9,-6]]){const m=u((a+c)/2);add(new THREE.CylinderGeometry(.24,.24,c-a+.2,14).rotateZ(PI/2),ls,...p(m,3.72,-.06),{ry});b(c-a,.86,.5,ls,m,3.44,-.27);b(c-a,.9,.75,ls,m,4.2,-.75);b(c-a,.12,1,ls,m,4.24,-.55)}
+ for(const[a,c]of[[-80.6,-36],[-25.9,-8.55]]){const m=u((a+c)/2);add(new THREE.CylinderGeometry(.24,.24,c-a+.2,14).rotateZ(PI/2),ls,...p(m,3.72,-.06),{ry});b(c-a,.86,.5,ls,m,3.44,-.27);b(c-a,.9,.75,ls,m,4.2,-.75);b(c-a,.12,1,ls,m,4.24,-.55)}
  b(10.1,.85,.54,ls,u(-30.95),3.45,-.27);b(10.1,.16,.72,ls,u(-30.95),4.3,-.3);for(const z of[-35.6,-30.95,-26.3]){box(.6,1.75,.6,lsS,-108.1,4.4,z);box(.76,.14,.76,ls,-108.1,6.1,z)}for(const[a,c]of[[-35.3,-31.25],[-30.65,-26.6]]){b(c-a,.62,.4,ls,u((a+c)/2),4.4,.02-.45);balus(-108.1,a,-108.1,c,5,lsS)}
  // torches, poster cases, the name of the school in bronze letters, the theatre's blue banner
  for(const z of[-19.15,-15.25,-34.85,-31.2,-27.55])torch(-108.55,1.1,z,ry,globe);
@@ -167,9 +167,9 @@ function street(){
  const art=(g,W,H,n)=>{const w=W/n;for(let k=0;k<n;k++){const x=k*w;g.fillStyle=['#1d3f78','#173057','#24528f'][k%3];g.fillRect(x,0,w,H);g.fillStyle='#e9ecef';g.fillRect(x,0,w,H*.11);g.fillStyle='#1d3f78';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${H*.055}px Helvetica,Arial,sans-serif`;g.fillText('MILLER THEATRE',x+w/2,H*.058,w*.86);
    g.fillStyle='#e9ecef';g.textAlign='left';g.font=`700 ${H*.1}px Helvetica,Arial,sans-serif`;['MILLER','THEATRE'].forEach((t,i)=>g.fillText(t,x+w*.1,H*(.68+i*.1),w*.8));g.font=`500 ${H*.034}px Helvetica,Arial,sans-serif`;['SCHOOL OF THE ARTS','COLUMBIA UNIVERSITY'].forEach((t,i)=>g.fillText(t,x+w*.1,H*(.86+i*.045),w*.8));
    g.fillStyle=['#6d8fc0','#b98a3e','#8fa9c9'][k%3];g.fillRect(x+w*.1,H*.2,w*.8,H*.36)}};
- for(const z of[-9.95,-8.75,-7.55])frameK(z,1.15,2,yb);decal((g,W,H)=>art(g,W,H,3),1024,576,3.55,1.9,...p(u(-8.75),yb+1,.148),ry,{opaque:1,far:160,rough:.6});
+ for(const z of[-12,-10.8,-9.6])frameK(z,1.15,2,yb);decal((g,W,H)=>art(g,W,H,3),1024,576,3.55,1.9,...p(u(-10.8),yb+1,.148),ry,{opaque:1,far:160,rough:.6});
  {const y=yg(-22)+1.15;frameK(-22.6,2.3,1.5,y);decal((g,W,H)=>art(g,W,H,2),1024,640,2.2,1.4,...p(u(-22.6),y+.75,.148),ry,{opaque:1,far:160,rough:.6})}
- letters(['COLUMBIA UNIVERSITY','SCHOOL OF THE ARTS · MILLER THEATRE'],3.7,.62,...p(u(-8.75),yb+2.42,.02),ry,62,{color:'#2a2018',weight:600,sp:.1});
+ letters(['COLUMBIA UNIVERSITY','SCHOOL OF THE ARTS · MILLER THEATRE'],3.7,.62,...p(u(-10.8),yb+2.42,.02),ry,62,{color:'#2a2018',weight:600,sp:.1});
  {const z=-13.9,y=2.75;for(const h of[0,2.75])bar([-108.5,y+h,z],[-109.55,y+h,z],.025,iron,6);box(.86,2.7,.03,poster,-109.05,y+.03,z);for(const s of[-1,1])far(130,()=>{const e=letters(['MILLER THEATRE','COLUMBIA UNIVERSITY'],2.5,.62,-109.05,y+1.38,z+s*.024,s>0?0:PI,150,{color:'#f3f6f9',weight:700,font:'Helvetica,Arial,sans-serif',sp:.04});e.rotation.set(0,s>0?0:PI,-PI/2,'YXZ')})}
  far(F1,()=>{inst(U1,jm,JV);inst(U1,iron,IR)})}
 const poster=plain('#1f4f8f',.7,0,'kpsash');

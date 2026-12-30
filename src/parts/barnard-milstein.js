@@ -7,7 +7,7 @@ import {THREE,add,box,cyl,bar,tube,decal,far,dark,alu,stone,plain,pmat,addSolid}
 const GL=-1.1,F=4.6,RH=F/13,PW=1.507;      // campus level along the lawn walk; floor to floor; one zinc course (13 a floor); one panel or window bay
 const XE=-189.3,XW=-214.2,ZN=-199.5,ZT=-178.4,TXW=-211.3,ZS=-128.7;   // east (lawn) face, west (Claremont) face, tower north and south faces, tower west face, south end
 const CX0=-205.6,CX1=-197.3,CZ=-177.2,SZ=-180.7;                       // the blank lift and stair core that rises out of the tower, and the tower's lower west strip
-const FAR=340;                             // small detail stays drawn to this distance
+const FAR=150;                             // small detail stays drawn to this distance
 const EN=[-164.4,-159.6],ED=1.7;           // the entrance recess on the lawn side (z range, depth)
 
 export const drop=[/Milstein/];
@@ -15,7 +15,7 @@ export const drop=[/Milstein/];
 export const level=[[-190,-200,-190,-125,GL],[-195,-135,-190,-125,GL]];
 export const places=[['The Milstein Center',-191,-162,36,'Barnard\'s library and teaching centre, by SOM, opened in 2018 where Lehman Hall stood. Zinc-clad, with planted terraces stepping up from the lawn and an eleven-storey tower.']];
 export const stops=[['Milstein Center',-184,-162,1.57]];
-export function paint(g,{R,Br,Cn}){R(Cn,-220,-203,XW,-124);R(Br,XE-ED,EN[0],-190,EN[1])}
+export function paint(g,{R,Br,Cn}){R(Cn,-220,-203,XW,-124);R(Br,XE-ED,EN[0],-190,EN[1]);R(Br,-197.2,-138.3,XE,-124)}
 
 // ---- materials
 // patinated zinc: courses 35 cm high in stacked 1.5 m panels, every panel its own tone of bronze, finely mottled. uS=1 for the shingle courses, whose overhanging lips shade the course below

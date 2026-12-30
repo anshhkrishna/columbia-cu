@@ -12,20 +12,22 @@ export function terrain(x,z){const{X0,Z0,ST,NX,NZ,H}=hf;let u=(x-X0)/ST,v=(z-Z0)
 const S=(x0,x1,z0,z1,y0,y1=y0,ax='z',steps=0,o={})=>({x0,x1,z0,z1,y0,y1,ax,steps,...o});
 export const slabs=[
  S(-97,135,-6,21,-1.1),S(-118,-97,-6,21,-2.4,-1.1,'x'),
+ // the north walk runs on to the foot of Dodge, the plaza stair and Kent
+ S(-97,128,-9.5,-6,-1.1),S(-108,-97,-9.5,-6,-1.781,-1.1,'x'),
  S(-97,128,21,24,-1.1,-2.3,'z',8),S(-108,128,24,156,-2.3),S(-108,50,156,163,-2.3),S(66,128,156,163,-2.3),
  S(50,66,156,164,-2.3,-4.2,'z',13),
- S(-41,58,-18,-9.5,.4,-1.1,'z',10),S(-41,58,-9.5,-6,-1.1),S(-44,61,-37,-18,.4),
+ S(-41,58.4,-18,-9.5,.4,-1.1,'z',10),S(-41,59.7,-37,-18,.4),
  // the broad flight up to Butler's door, and the landing in front of it
- S(-2,22.2,102.6,106.6,-2.3,-.8,'z',10),S(-2,22.2,106.6,112.3,-.8),
- S(-13,33,-43,-37,2.3,.4,'z',12),S(-13,33,-49,-43,2.3),S(-13,33,-54,-49,4.3,2.3,'z',13),
- S(-44,-13,-48,-37,4.1,.4,'z'),S(33,61,-48,-37,4.1,.4,'z'),S(-44,-13,-56,-48,4.3),S(33,61,-56,-48,4.3),S(-13,33,-56,-54,4.3),
- S(-108,128,-296,-235.5,4.3),S(-108,-80,-235.5,-222,4.3),S(-56,128,-235.5,-222,4.3),S(-108,128,-222,-56,4.3),
+ S(4.3,14.5,102.6,104.8,-2.3,-1.3,'z',6),S(4.3,14.5,104.8,106.6,-1.3),S(-2,22.2,106.6,112.3,-1.3),
+ S(-13,33,-43,-37,2.3,.4,'z',12),S(-13,33,-45.4,-43,2.3),S(-13,33,-50.4,-45.4,4.3,2.3,'z',13),
+ S(-41,-13,-48.5,-37,2,.4,'z'),S(33,59.7,-48.5,-37,2,.4,'z'),S(-41,-13,-56,-48.5,4.3),S(33,59.7,-56,-48.5,4.3),S(-13,33,-56,-50.4,4.3),
+ S(-108,128,-296,-235.5,4.3),S(-108,-80,-235.5,-222,4.3),S(-56,128,-235.5,-222,4.3),
+ // the upper campus, less the 117th Street entrance west of Earl Hall and the low ground behind the chapel
+ S(-108,0,-222,-112.5,4.3),S(-95.2,0,-112.5,-84.5,4.3),S(-108,0,-84.5,-56,4.3),S(0,128,-222,-112.4,4.3),S(0,104.5,-112.4,-86.1,4.3),S(0,128,-86.1,-56,4.3),
  // the sunken court in front of the Dodge gym doors, and the stair down to it
  S(-80,-56,-235.5,-222,.3),S(-64,-56,-235.5,-232,.3,4.3,'x',25),
- S(-108,-44,-56,-6,4.3),S(61,128,-56,-6,4.3),
- S(-44,-36,-30,-24,4.3,.4,'x',22),S(53,61,-30,-24,.4,4.3,'x',22),
- S(-7,27,-67,-60,6.4,4.3,'z',13),S(-10,30,-77,-67,6.4),
- S(-60,-50,-6,2,4.3,-1.1,'z',28),S(67,77,-6,2,4.3,-1.1,'z',28),
+ S(-108,-41,-56,-8.6,4.3),S(59.7,128,-56,-8.6,4.3),
+ S(-41,-32.6,-30,-25.2,4.3,.4,'x',24),S(51.3,59.7,-30,-25.2,.4,4.3,'x',24),
  S(128,162,-84,-38,4.3,4.3,'z',0,{bridge:1}),S(162,172,-84,-76,4.3,-.3,'x',24),
 ];
 export const top=(s,x,z)=>{if(s.y0===s.y1)return s.y0;const t=s.ax==='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);return s.y0+(s.y1-s.y0)*t};
@@ -56,8 +58,8 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  for(const q of[[-76,-82,-46,-56],[-76,-160,-46,-116],[-34,-160,-12,-112],[32,-160,50,-112],[-34,-104,-22,-60],[42,-104,52,-60],[-60,-110,-47,-86],[62,-84,74,-60]]){R(Gs,...q)}
  R(Br,-40,-160,-34,-56);R(Br,-57,-118,-44,-112);R(Br,-57,-84,-34,-80);
  R(Gs,-11,-158,31,-146);R(Gn,-44,-64,61,-56);R(Br,-44,-57,61,-54);
- R(Gn,-13,-54,33,-37);R(Gs,-41,-54,-13,-37);R(Gs,33,-54,59,-37);
- R(Gn,-44,-37,61,-9.5);
+ R(Gn,-13,-50.4,33,-37);R(Gs,-41,-54,-13,-37);R(Gs,33,-54,59,-37);
+ R(Gn,-41,-37,59.7,-9.5);
  for(let i=0;i<5;i++)for(let j=0;j<2;j++){const x=-12.2+i*8.95,z=-36+j*9.2;R(Br,x,z,x+8.2,z+8.4);R(Gn,x+1,z+1,x+7.2,z+7.4);R(Br,x+1.7,z+1.7,x+6.5,z+6.7);R(Gn,x+2.5,z+2.5,x+5.7,z+5.9);R(Br,x+3.1,z+3.1,x+5.1,z+5.3)}
  for(const[a,b]of[[-41,-32],[-30.4,-22.4],[-21,-14.6],[33,39.8],[41.4,48],[49.6,58]])for(const[e,f]of[[-35.8,-29],[-25.4,-18.6]])R(Gs,a,e,b,f);
  R(Gn,-21,-32,-8,-22);R(Gn,27,-32,40,-22);
@@ -78,13 +80,13 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  R(Br,-27.5,-278,-17.5,-236);for(let z=-278;z<-236;z+=5.2)R(Gn,-27.5,z,-17.5,z+.5);for(const x of[-27.5,-22.7,-18])R(Gn,x,-278,x+.5,-236);g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,3.4,0,7);g.fill();g.fillStyle=Br;g.beginPath();g.arc(-24.4,-252,2.5,0,7);g.fill();g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,1,0,7);g.fill();
  // Pupin Plaza: grey pavers and six raised lawns, with the gym court cut into its south edge
  R(Cn,-86,-277,-27.5,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
- R(Cn,-60,-6,-50,2);R(Cn,67,-6,77,2);R(Gn,-7,-67,27,-60);R(Gn,-97,21.2,128,24);
+ R(Gn,-97,21.2,128,24);
  // parts paint last, over everything above
  for(const f of PAINT){g.save();try{f(g,{R,poly,line,Gs,Br,Gn,As,Wt,Cn,w,ppm,rect:[x0,z0,x1,z1]})}catch(e){console.error('paint',e)}g.restore()}
  return c}
 export let sampleMask;
 export function buildGround(scene,w,matG,stone,maxTex){
- const CR=[-240,-320,200,190],MR=[-160,-320,200,190],OR=[hf.X0,hf.Z0,hf.X0+(hf.NX-1)*hf.ST,hf.Z0+(hf.NZ-1)*hf.ST];
+ const CR=[-312,-320,200,190],MR=[-160,-320,200,190],OR=[hf.X0,hf.Z0,hf.X0+(hf.NX-1)*hf.ST,hf.Z0+(hf.NZ-1)*hf.ST];
  const tx=(r,p)=>{const t=new THREE.CanvasTexture(paint(w,r,p));t.anisotropy=8;t.flipY=false;return t};
  const core=tx(CR,maxTex>=4096?8:4),outer=tx(OR,maxTex>=4096?2:1),mc=matG(core,'gc'),mo=matG(outer,'go');
  const SW=(CR[2]-CR[0])*2,SH=(CR[3]-CR[1])*2;{const c=core.image,k=document.createElement('canvas');k.width=SW;k.height=SH;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,SW,SH);const d=g.getImageData(0,0,SW,SH).data;sampleMask=(x,z)=>{const i=Math.floor((x-CR[0])*2),j=Math.floor((z-CR[1])*2);if(i<0||j<0||i>=SW||j>=SH)return false;const q=(j*SW+i)*4;return d[q]>200&&d[q+1]<60}}

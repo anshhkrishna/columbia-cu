@@ -9,7 +9,7 @@ const lime=stone(1,'#b5a78e',{flood:.05,k:.5,bump:.4}),smooth=stone(3,'#b8a88b',
  cu=pmat('hmseam',{params:{color:new THREE.Color('#8fbaa8'),roughness:.62},body:`
  float u=abs(Nw.x)>abs(Nw.z)?vWP.z:vWP.x;float fx=fwidth(u),f=abs(fract(u/.6)-.5)*.6,sm=smoothstep(.25-fx,.288,f),lod=smoothstep(.4,.1,fx);
  gAlb*=mix(.8,1.12,vn(vec2(u*.9,vWP.y*.6)+3.))*(.86+.24*vn(vWP.xz*.2));gAlb*=1.-.33*sm*lod;gR=.62;`}),tint=(m,c,o={})=>{const n=m.clone();n.onBeforeCompile=m.onBeforeCompile;n.customProgramCacheKey=m.customProgramCacheKey;n.color.set(c);return Object.assign(n,o)},   // same program, other colour
- cuP=tint(cu,'#b7c8bb'),glass=tint(gl0,'#262c2e',{metalness:.12}),base=tint(gran,'#b3aba2'),unlit=plain('#1b2022',.08),yewM=tint(hedgeM,'#3f4b27'),mapleM=tint(hedgeM,'#4e2023'),sky=tint(gl0,'#66716d'),post=tint(gran,'#a59c92'),bark=plain('#4b4038',.9),moore=stone(3,'#66583e',{k:.4,bump:.1,rough:.5,metal:.35});   // Havemeyer's older sheets have weathered paler
+ cuP=tint(cu,'#b7c8bb'),glass=tint(gl0,'#262c2e',{metalness:.12}),base=tint(gran,'#b3aba2'),unlit=plain('#1b2022',.08),yewM=tint(hedgeM,'#3f4b27'),mapleM=tint(hedgeM,'#4e2023'),sky=tint(gl0,'#66716d'),post=tint(gran,'#a59c92'),bark=plain('#4b4038',.9),soilH=stone(3,'#3a2a1f',{scale:.8,k:.9,bump:.9}),moore=stone(3,'#66583e',{k:.4,bump:.1,rough:.5,metal:.35});   // Havemeyer's older sheets have weathered paler
 const step1=(l,n)=>Array.from({length:n},(_,i)=>l*(i+.5)/n);   // n even bays along a wall l long
 // the pavement runs level up to the granite on Broadway (the campus fill otherwise leaves a ditch at the foot of the wall)
 const ST=[[-235,-5],[-230,-4.9],[-220,-4.4],[-210,-4],[-200,-3.4],[-190,-3],[-180,-2.5],[-170,-2],[-160,-1.6],[-150,-1.1],[-140,-.7],[-130,-.5],[-115,-.4]],street=z=>{for(let i=1;i<ST.length;i++)if(z<=ST[i][0]){const[a,p]=ST[i-1],[b,q]=ST[i];return p+(q-p)*(z-a)/(b-a)}return -.4};
@@ -209,14 +209,17 @@ function broadway(){const g=(z0,z1,top)=>{const f=face(XW,z0,-PI/2),l=z1-z0,n=Ma
  for(const s of[-1,1])box(.68,1.15,.68,base,XW+.32,L,-165.9+s*4.9)}
 
 // ---- the lawns: the Moore, seats, yews, planters and bicycles
-function lawn(){
+function lawn(){const SH=[];
  // Reclining Figure on its granite plinth: a limb that swells and thins along a curve
  const limb=(P,m=moore)=>{const c=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),n=P.length*6,s=12,V=[],I=[],fr=c.computeFrenetFrames(n);for(let i=0;i<=n;i++){const t=i/n,q=c.getPoint(t),u=t*(P.length-1),k=Math.min(P.length-2,u|0),w=u-k,e=w*w*(3-2*w),r=P[k][3]+(P[k+1][3]-P[k][3])*e;for(let j=0;j<=s;j++){const a=j/s*PI*2,A=Math.cos(a)*r,B=Math.sin(a)*r;V.push(q.x+fr.normals[i].x*A+fr.binormals[i].x*B,q.y+fr.normals[i].y*A+fr.binormals[i].y*B,q.z+fr.normals[i].z*A+fr.binormals[i].z*B)}}for(let i=0;i<n;i++)for(let j=0;j<s;j++){const a=i*(s+1)+j;I.push(a,a+1,a+s+1,a+1,a+s+2,a+s+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();add(g,m,mx,my,mz);for(const p of[P[0],P[P.length-1]])add(new THREE.SphereGeometry(p[3],12,9),m,mx+p[0],my+p[1],mz+p[2])};
  const mx=-59.2,mz=-155.4,my=L+.62;box(4.2,.62,1.7,gran,mx,L,mz);solid(mx-2.1,mx+2.1,mz-.85,mz+.85,L-1,L+1.9);
  limb([[-1.6,.16,.1,.17],[-1.35,.5,.12,.2],[-1.05,.95,.05,.27],[-.75,1.2,-.02,.25],[-.35,.95,-.05,.2],[.1,.62,0,.25],[.55,.5,.05,.27],[.95,.75,.1,.21],[1.2,1.02,.14,.2],[1.45,.7,.2,.16],[1.7,.18,.22,.15]]);
  limb([[-1.05,.98,-.05,.2],[-.8,.55,-.3,.17],[-.55,.16,-.36,.16]]);limb([[.45,.5,-.05,.22],[.85,.42,-.3,.2],[1.25,.58,-.34,.17],[1.6,.16,-.36,.14]]);limb([[-.85,1.25,0,.2],[-.93,1.5,.02,.13],[-.99,1.64,.04,.13]]);
+ // two narrow beds with pale kerbs against Havemeyer's east front, clipped low (orthophoto)
+ for(const[a,b]of[[-186.2,-182.1],[-181.1,-172.8]]){const x0=-44.4,x1=-42.7,zc=(a+b)/2,l=b-a;box(.3,.2,l,smooth,x1-.15,L-.02,zc);for(const z of[a+.13,b-.13])box(x1-x0-.3,.2,.26,smooth,(x0+x1-.3)/2,L-.02,z);box(x1-x0-.3,.1,l-.5,soilH,(x0+x1-.3)/2,L-.02,zc);
+  for(let z=a+.62;z<b-.4;z+=.52)SH.push([-43.62+Math.sin(z*9)*.07,L+.3,z,z*5,.42,.36+.05*Math.sin(z*17),.38]);solid(x0,x1,a,b,L-1,L+.5)}
  // yew mounds and clipped balls at Mathematics' door and foot, two small conical evergreens at its corners
- const SH=[];const yew=(x,z,r,h)=>{for(let i=0;i<5;i++){const a=i*1.6+x,q=i?r*.5:0;SH.push([x+Math.cos(a)*q,L+h*(i?.42:.52),z+Math.sin(a)*q,a,r*(i?.55:.75),h*(i?.42:.48),r*(i?.55:.75)])}solid(x-r*.7,x+r*.7,z-r*.7,z+r*.7,L-1,L+h)};
+ const yew=(x,z,r,h)=>{for(let i=0;i<5;i++){const a=i*1.6+x,q=i?r*.5:0;SH.push([x+Math.cos(a)*q,L+h*(i?.42:.52),z+Math.sin(a)*q,a,r*(i?.55:.75),h*(i?.42:.48),r*(i?.55:.75)])}solid(x-r*.7,x+r*.7,z-r*.7,z+r*.7,L-1,L+h)};
  const c=-137.82;for(const s of[-1,1]){yew(-87.2,c+s*3.9,1.05,1.15);yew(-88.4,c+s*5.6,.9,1);for(let i=0;i<3;i++)SH.push([-88.9,L+.34,c+s*(7.4+i*1.1),i,.42,.4,.42]);for(let j=0;j<17;j++){const a=j*2.4,q=1.12-j*.063;SH.push([-87.9+Math.cos(a)*q*.16,L+.42+j*.2,c+s*20.4+Math.sin(a)*q*.16,a,q,.46,q])}
   for(let i=0;i<5;i++)yew(-88.7,c+s*(11+i*1.7),.62,.7);
   // pale pots by the door

@@ -20,12 +20,12 @@ const ash=pmat('urisLime',{params:{color:'#bdb6ab'},body:`
 const reveal=stone(1,'#9f9282',{k:.5,bump:.26,flood:.09}),
  silver=plain('#cdd1cf',.36,.32),blind=plain('#95a19f'),
  base=stone(5,'#716e65',{k:.5,bump:.28}),roof=stone(3,'#454547',{k:.8,bump:.45});
-const pane=pmat('urisPane',{params:{color:'#293b49',roughness:.14},body:`
+const pane=pmat('urisPane',{params:{color:'#333a3d',roughness:.17},body:`
  vec3 v=normalize(vWP-cameraPosition);float u=abs(Nw.x)>.5?vWP.z:vWP.x;
- float r=h21(floor(abs(Nw.x)>.5?vec2((u+194.16)/1.54,(vWP.y-4.27)/4.29):vec2((u-10.1)/1.445,(vWP.y-18.3)/3.78)));
+ float r=h21(floor(abs(Nw.x)>.5?vec2((u+194.16)/1.54,(vWP.y-5.72)/4.13):vec2((u-10.1)/1.445,(vWP.y-18.3)/3.78)));
  float sky=smoothstep(-.09,.57,v.y+.12*vn(vec2(u*.15,vWP.y*.23)));
  float lower=step(-167.15,vWP.z);float trees=vn(vec2(u*.82,vWP.y*.6))+vn(vec2(u*2.,vWP.y*2.))*.4;
- gAlb*=.42+.98*r;gAlb+=sky*vec3(.12,.17,.22)*(.35+.72*r)*(1.-uNight);
+ gAlb*=.42+.98*r;gAlb+=sky*vec3(.17,.185,.19)*(.35+.72*r)*(1.-uNight);
  if(lower>.5){
   // Reflected north arm and tree canopy across the lawn
   vec2 q=vWP.xy-vec2(10.,0.)+v.xy*39./max(.18,-v.z);
@@ -49,7 +49,7 @@ const pane=pmat('urisPane',{params:{color:'#293b49',roughness:.14},body:`
  }
  // Filter the narrow ribs and louvres as they shrink below one pixel.
  bool side=abs(Nw.x)>.5;float height=vWP.y;
- vec2 bay=side?vec2((u+194.16)/3.08+.5,(height-4.30)/4.29):vec2((u-10.1)/2.89,(height-18.32)/3.78);
+ vec2 bay=side?vec2((u+194.16)/3.08+.5,(height-5.74)/4.13):vec2((u-10.1)/2.89,(height-18.32)/3.78);
  float rib=bay.x*26.,anti=fwidth(rib);
  vec2 cell=vec2((fract(bay.x)-.5)*9.4,(height-33.44)*2.64);
  vec2 fw=max(fwidth(cell),vec2(.001)),edge=abs(fract(cell+.5)-.5);
@@ -65,23 +65,35 @@ const wall=(x,z,a=0)=>{const p=M4(x,z,a);return (w,h,d,m,u,y,v)=>box(w,h,d,m,...
 const hash=i=>Math.abs(Math.sin(i*131.73)*43758.54)%1;
 
 // Paired lights, roll shades, fluted spandrels and the tall silver grilles at the crown.
+// Each bay of the tower is a shallow prow: two leaves folded out to a central mullion. The side fronts are flat.
 function curtain(cx,cz,a,tower){
- const b=wall(cx,cz,a),n=tower?14:13,w=tower?2.89:3.08,Y=tower?18.32:L,H=tower?40.76:18.36,
-  fh=tower?3.78:4.29,rows=tower?4:3,W=n*w,fin=tower?.74:.4;
- b(W,H-Y,.176,pane,0,Y,.092);
+ const b=wall(cx,cz,a),p=M4(cx,cz,a),n=tower?14:13,w=tower?2.89:3.08,Y=tower?18.32:T,H=tower?40.76:18.36,G=tower?39.62:H,
+  fh=tower?3.78:4.13,rows=tower?4:3,W=n*w,fin=tower?.74:.4,q=w-(tower?.43:.5),fold=tower?.36:0,th=Math.atan2(fold,q/2),len=Math.hypot(fold,q/2);
+ // leaf(s): a piece lying on the left or right leaf of a bay, d proud of the glass
+ const leaf=(u,s,W,h,d,m,y,off)=>box(W,h,d,m,...p(u+s*q/4+Math.sin(s*th)*off,y,.09+fold/2+Math.cos(th)*off),{ry:a+s*th});
  b(W+.55,.28,fin+.13,ash,0,H-.24,fin/2);
  for(let i=0;i<=n;i++)b(tower?.43:.5,H-Y-.22,fin,ash,(i-n/2)*w,Y,fin/2+.04);
+ if(tower){
+  // open crown: the plant screen shows between the fins above the grilles
+  b(W,1.7,.03,blind,0,38.9,.02);far(220,()=>{for(let i=0;i<112;i++)b(.12,1.6,.05,silver,(i-55.5)*W/112,38.95,.05)});
+ }else b(W,T-L,.2,base,0,L,.06);
  for(let i=0;i<n;i++){
-  const u=(i-(n-1)/2)*w,q=w-(tower?.43:.5);
-  for(const j of[-1,0,1])b(j?.075:.125,H-Y-.24,.2,silver,u+j*(q/2-.035),Y,.25);
-  for(let j=0;j<rows;j++){
-   const y=Y+j*fh,h=fh*.57;
-
-   for(const s of S){
-    const r=hash(i*7.7+j*55+s*7+cx+a),x=u+s*q/4;
-    if(r>.49)far(260,()=>b(q/2-.11,h*(r-.47)*1.85,.025,blind,x,y+h-h*(r-.47)*1.85,.222));
+  const u=(i-(n-1)/2)*w;
+  b(.125,G-Y+(tower?.2:-.24),.2,silver,u,Y,.17+fold);
+  for(const s of S)b(.075,G-Y-.05,.2,silver,u+s*(q/2-.035),Y,.2);
+  for(const s of S){
+   leaf(u,s,len,G-Y,.06,pane,Y,0);
+   for(let j=0;j<rows;j++){
+    const y=Y+j*fh,h=fh*.57,r=hash(i*7.7+j*55+s*7+cx+a);
+    if(r>.4&&(tower||j))far(260,()=>leaf(u,s,len-.12,h*(r-.47)*1.85,.02,blind,y+h-h*(r-.47)*1.85,.045));
+    for(const t of[0,h*.26,h])if(tower||j||t!==h*.26)leaf(u,s,len,.075,.1,silver,y+t,.05);
    }
-   for(const t of[0,h*.26,h])b(q,.075,.11,silver,u,y+t,.218);
+   if(tower)leaf(u,s,len,.1,.12,silver,33.36,.05),leaf(u,s,len,.1,.12,silver,G-.05,.05);
+  }
+  // glazed doors out to the terrace
+  if(!tower&&(i===4||i===9))for(const s of S){
+   for(const k of S)b(.09,2.3,.12,alu,u+s*(q/4+.03)+k*(q/4-.13),T,.17);
+   b(q/2-.2,.24,.12,alu,u+s*(q/4+.03),T,.17);b(.035,.5,.05,iron,u+s*.24,T+.85,.27);
   }
  }
 }
@@ -101,11 +113,12 @@ function building(){
  }
 }
 export default function build(){
- building();entrance();curl();garden();plantRoom();terraces();
+ building();entrance();curl();garden();plantRoom();terraces();lion();
 }
 
 
 // South addition. Stone face assembled around open reveals, with the glass set back to the survey wall.
+const tread=stone(5,'#b7a091',{scale:.3,k:.5,bump:.3});
 const Z=-166.51,A=20.55,green=plain('#75a396',.45,.24),shadow=plain('#242524');
 const stair=[
  {x0:-16,x1:36.2,z0:-168,z1:-165.06,y0:T,look:1},
@@ -166,8 +179,7 @@ function entrance(){
      for(const h of[0,1,2.56])b(1.07,.082,.11,base,a,T+h,-.35);b(.05,.43,.13,silver,a-k*.32,T+.85,-.316)}
    }
   }
-  b(.35,A-18.27,6.53,ash,s*24.285,18.27,-3.3);
-  b(19.04,A-18.27,.23,ash,s*14.93,18.27,-6.48);
+  b(.35,A-18.27,5.4,ash,s*24.285,18.27,-2.75);b(.5,A-18.27,.8,ash,s*5.73,18.27,-.4);
   b(19.12,.1,.86,reveal,s*14.93,A,-.38);
   b(.48,.62,.28,iron,s*15.4,A+.09,-.45);b(.36,.37,.07,blind,s*15.4,A+.23,-.28);
   solid(C+Math.min(24.46*s,2.18*s),C+Math.max(24.46*s,2.18*s),Z-.65,Z,T-.5,A);
@@ -176,8 +188,8 @@ function entrance(){
  box(52.2,T-L,2.94,step,C,L,-166.53);
  for(let i=0;i<9;i++){
   const h=(T-L)*(9-i)/9,z=-165.06+(i+.5)*2.7/9;
-  box(52.2,h-.036,2.7/9,gran,C,L,z);
-  box(52.26,.036,.326,step,C,L+h-.036,z+.013);
+  box(52.2,h-.036,2.7/9,tread,C,L,z);
+  box(52.26,.036,.326,tread,C,L+h-.036,z+.013);
  }
  far(160,()=>{for(const x of[C-2.26,C,C+2.26]){
   bar([x,T+.93,-165.19],[x,L+.98,-162.45],.029,alu,8);
@@ -195,7 +207,7 @@ const steel=pmat('urisSteel',{params:{color:'#24252a',roughness:.36,metalness:.2
  gE+=uNight*vec3(.026,.018,.011)*smoothstep(.7,1.,-rr.z);`});
 function curl(){
  const V=(...p)=>new THREE.Vector3(...p),R=[],X=9.86,Z=-151.93,Y=groundAt(X,Z).h;
- let A=V(-3.12,2.13,1.39),B=V(.62,.74,.2);
+ let A=V(-3.12,2.13,1.39),B=V(.58,.54,.60);
  const turn=(p,q,e,f,n=24)=>{
   const curve=new THREE.CubicBezierCurve3(A,V(...p),V(...q),V(...e)),F=V(...f);
   for(let i=R.length?1:0;i<=n;i++){
@@ -206,7 +218,7 @@ function curl(){
   }
   A=V(...e);B=F;
  };
- turn([-2.65,1.78,1.25],[-2.18,1.43,1.11],[-1.71,1.08,.97],[.62,.74,.2],2);
+ turn([-2.65,1.78,1.25],[-2.18,1.43,1.11],[-1.71,1.08,.97],[.58,.54,.60],2);
  turn([-1.41,.85,.817],[-1.35,.74,.27],[-1.62,.74,-.34],[.94,.23,-.34]);
  turn([-1.9,.74,-.94],[-1.54,1.07,-1.44],[-1.33,1.7,-1.46],[.92,-.32,-.23]);
  turn([-1.12,2.33,-1.48],[-.75,2.83,-1.04],[-.39,2.83,-.36],[.91,.16,-.35]);
@@ -237,6 +249,8 @@ export function paint(g,{R,poly,Gs,Br,Gn,Cn}){
  R(Gs,-44,-156.1,-34.7,-141.4);R(Gs,-44,-137.6,-34.7,-130);
  R(Gs,-28.9,-158,-17.5,-141.1);R(Gs,36.65,-158,47.8,-141.1);
  R(Gs,-29,-136.8,-8.54,-130);R(Gs,27.5,-136.8,47.4,-130);
+ // the lawn against the back of Low, with a paved strip along its wall
+ R(Gs,-8.5,-135.7,27.5,-131.2);R(Gn,-8.5,-131.2,27.5,-130);
  R(Gs,-21.5,-138.5,-8.5,-136.8);R(Gs,27.5,-138.5,40.5,-136.8);
  R(Gn,-17.5,-158,36.65,-141.1);R(Gs,-3.75,-158,23.75,-141.1);
  for(const x of beds){poly(bed(x));g.fillStyle=Gs;g.fill()}
@@ -273,7 +287,7 @@ function garden(){
  }
  for(const s of S){
   const x=10+s*13.35;
-  for(let i=0;i<31;i++)plant(D,x,L+.22,-157.65+i*.535,.46,.27+.12*hash(i),.47);
+  for(let i=0;i<18;i++)plant(D,x+.05*Math.sin(i*5),L+.27,-157.5+i*.94,.5+.06*hash(i),.36+.09*hash(i+9),.5,70);
   solid(x-.34,x+.34,-158,-141.1,L,L+.5);
   // Pale stone benches along both sides of each court
   for(const u of[x+s*.82,x+s*13.4])for(const z of[-152.96,-145.92]){
@@ -292,16 +306,16 @@ function garden(){
   add(new THREE.ShapeGeometry(new THREE.Shape(r.map(([u,v])=>new THREE.Vector2(u,-v)))),mulch,0,L+.22,0,{rx:-P/2});
   for(let i=0;i<6;i++)for(let j=0;j<11;j++){
    if((j===0||j===10)&&(i===0||i===5))continue;
-   const h=hash(j+41*i+x),u=x-2.44+i*.98,v=-154.8+j*.986;
-   plant(h<.32?M:h<.69?D:G,u+.19*Math.sin(i*21+j),L+.42,v+.12*Math.cos(i+j),.6,.25+h*.38,.65,68);
+   const h=hash(j+41*i+x),k=hash(j*7+13*i+x),u=x-2.44+i*.98,v=-154.8+j*.986;
+   plant(k<.07?M:D,u+.3*Math.sin(i*21+j),L+.42,v+.26*Math.cos(i*5+j),.56+.2*k,.24+h*.42,.6+.16*h,76);
   }
   solid(x-2.91,x+2.91,-154.54,-145.16,L,L+.82);solid(x-2.05,x+2.05,-155.32,-144.38,L,L+.82);
  }
  // Liriope edging around the plinth
  for(const s of S)for(let i=0;i<58;i++){
   const x=9.86+s*(i<37?2.86-i*.159:2.91),z=-151.93+(i<37?s*1.73:1.57-(i-37)*.157);
-  G.push([x,L+.088,z,i,.24,.132,.24]);
-  for(let j=0;j<4;j++)grasses.push([x,L,z,j*1.57+i,.6+hash(i*j),.65+hash(x*j)*.6,1]);
+  D.push([x,L+.06,z,i,.2,.1,.2]);
+  for(let j=0;j<6;j++)grasses.push([x+.2*Math.sin(i*3+j*2),L,z+.2*Math.cos(i*5+j*3),j*1.1+i,.8+.5*hash(i*j),.8+hash(x*j)*.5,.8+.5*hash(i+j)]);
  }
  far(160,()=>{inst(bush,yew,D);inst(bush,hedgeM,G);inst(bush,wine,M)});
  far(68,()=>{
@@ -310,9 +324,15 @@ function garden(){
    m.makeRotationFromEuler(new THREE.Euler(hash(i+1)*3,a,hash(z)*3));m.setPosition(x,y,z);o.setMatrixAt(i,m);
    o.setColorAt(i,c.set(tint).offsetHSL(.02*hash(x),0,hash(y)*.058-.014));
   });o.castShadow=false;
-  const grass=new THREE.BufferGeometry(),verts=[];
-  for(let i=0;i<6;i++){const x=.05*i-.125,z=.18*hash(i+1),y=.25+hash(i)*.15;verts.push(x-.023,0,0,x+.023,0,0,x,y,z)}
-  grass.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));grass.computeVertexNormals();inst(grass,hedgeM,grasses);
+  // strappy leaves that arch over, two-sided
+  const grass=new THREE.BufferGeometry(),verts=[],ix=[];
+  for(let i=0;i<9;i++){
+   const a=i*2.4,R=.16+.12*hash(i+3),H=.2+.12*hash(i+1),ca=Math.cos(a),sa=Math.sin(a),k=verts.length/3;
+   for(let t=0;t<=3;t++){const q=t/3,o=R*q,y=H*(1.9*q-1.05*q*q),w=.011*(1-q*.85);verts.push(o*ca-w*sa,y,o*sa+w*ca,o*ca+w*sa,y,o*sa-w*ca)}
+   for(let t=0;t<3;t++){const b=k+t*2;ix.push(b,b+1,b+2,b+1,b+3,b+2,b+2,b+1,b,b+2,b+3,b+1)}
+  }
+  grass.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));grass.setIndex(ix);
+  grass.setAttribute('normal',new THREE.Float32BufferAttribute(verts.map((_,i)=>i%3===1?1:0),3));inst(grass,yew,grasses);
   // Overlapping wire hoops at the brick edge of the lawn
   const hoop=new THREE.CurvePath();hoop.add(new THREE.LineCurve3(new THREE.Vector3(-.14,0,0),new THREE.Vector3(-.14,.21,0)));
   const points=range(P,0,9).map(t=>new THREE.Vector3(.14*Math.cos(t),.21+.14*Math.sin(t),0));
@@ -325,11 +345,17 @@ function garden(){
 // Gravel wings, dark membrane on the extension and six rooftop cooling fans.
 function plantRoom(){
  const z=-195.86;
- box(48.5,.09,10,roof,C,18.31,-176.5);
- box(48.07,.21,5.76,roof,C,19.07,-170.1);
- for(const s of S){box(18.71,.18,5.78,roof,C+s*14.78,20.13,-170.1);box(.21,1.27,5.8,ash,C+s*5.48,19.27,-170.1)}
- box(11.05,1.12,.19,ash,C,18.25,-173.03);
+ // One dark membrane behind the parapet of the south addition, with a low curved rail over the entrance
+ box(48.5,.09,14.05,roof,C,18.31,-174.4);
+ const arc=range(-1,1,13).map(t=>[C-.85+t*2.75,-169.35-.95*Math.sqrt(1-t*t)]),track=[[2.55,-168.4],[2.55,-169.35],...arc,[15.9,-169.35],[15.9,-168.4]];
+ for(let i=1;i<track.length;i++){const [a,b]=track[i-1],[c,d]=track[i];for(const y of[18.9,19.45])bar([a,y,b],[c,y,d],.026,alu,6);cyl(.026,.026,1.1,alu,c,18.38,d,6)}
  box(68.6,.08,13.64,concrete,C,18.31,-207.65);
+ // Dark roof with a white kerb behind the tower; the lower link beyond it is planted
+ box(41.9,.05,10.6,roof,9.8,18.39,-208.7);
+ for(const [w,d,x,v]of[[42.3,.22,9.8,-214.05],[.22,10.9,-11.25,-208.7],[.22,10.9,30.85,-208.7]])box(w,.2,d,reveal,x,18.39,v);
+ for(const [x,v]of[[-1.6,-207.4],[-5.1,-205.6],[36,-204.1],[37.1,-194.9],[40.1,-191.6],[37.2,-183.7],[33.6,-178.9],[-23.4,-193.6],[-19.6,-196.8]]){box(.72,.42,.72,base,x,18.38,v);box(.84,.08,.84,silver,x,18.8,v)}
+ box(3.1,.35,2.2,shadow,-20.8,18.38,-189.4);box(1.1,1.2,2.2,silver,-17,18.38,-189.6);
+ box(3.05,1.9,7.1,blind,32.25,40.9,-195.1);far(200,()=>{for(let i=0;i<9;i++)box(3.1,.04,.06,silver,32.25,42.8,-198.2+i*.78)});
  box(49.45,.11,9.7,roof,C,40.8,-186.14);
  box(49.6,.12,9.56,roof,C,43.32,z+.43);
  box(6.25,2.91,8.03,base,C,43.44,z-.33);
@@ -343,8 +369,9 @@ function plantRoom(){
   box(4.38,.06,6.67,roof,u,21.17,-177);box(.9,.36,.98,silver,u,21.23,-177);
   // Oval exhaust stacks and the roof screen along the taller setback
   const a=C+s*22.48;
-  for(const [r,h,y,m]of[[1.27,2.92,43.44,base],[1.35,.18,46.36,concrete],[1,.04,46.54,shadow]])
+  for(const [r,h,y,m]of[[1.2,2.92,43.44,silver],[1.32,.18,46.36,concrete],[1,.04,46.54,shadow]])
    cyl(r,r,h,m,a,y,-199.03,24,{s:[1.54,1,1]});
+  far(400,()=>{for(let i=0;i<30;i++){const t=i*P/15;box(.13,2.9,.13,alu,a+Math.cos(t)*1.85,43.44,-199.03+Math.sin(t)*1.2,{ry:-t})}});
   box(.28,2.8,11.64,silver,C+s*20.23,43.4,-194.46);
   box(40.8,.28,.24,base,C,46.03,s<0?-200.35:-188.72);
   box(40.8,.24,.24,base,C,43.24,s<0?-200.36:-188.74);
@@ -369,26 +396,32 @@ function plantRoom(){
    const t=i*P*.4;box(1.27,.105,.45,concrete,x+Math.cos(t)*.8,46.19,z+.97-Math.sin(t)*.8,{ry:t+.18,rx:.16})
   }cyl(.33,.39,.21,silver,x,46.17,z+.97,14)});
  }
- // Channel glazing in two skylights
- for(const [x,v,d] of[[9.9,-176.95,3.1],[17,-176.3,4.04]]){
-  box(3.25,.46,d,base,x,18.4,v);box(3.07,.08,d-.14,blind,x,18.86,v);
-  for(let i=0;i<7;i++)box(3.14,.08,.065,silver,x,18.94,v+(i-3)*(d-.12)/6);
-  for(const s of S)box(.1,.12,d,silver,x+s*1.52,18.9,v);
- }
+ // Pyramid skylight, a ribbed one beside it, and a packaged air handler
+ {const x=9.25,v=-177.4,y=18.4,h=1.05,k=1.62;box(3.4,.3,3.4,base,x,y-.05,v);
+  add(new THREE.ConeGeometry(k*1.414,h,4,1).rotateY(P/4),pane,x,y+.25+h/2,v);
+  for(const s of S)for(const t of S)bar([x+s*k,y+.27,v+t*k],[x,y+.29+h,v],.05,silver,6);
+  for(const [e,f]of[[1,0],[-1,0],[0,1],[0,-1]])bar([x+e*k,y+.27,v+f*k],[x,y+.29+h,v],.035,silver,6)}
+ {const x=16.3,v=-176.3,d=4.04;box(3.25,.46,d,base,x,18.4,v);box(3.07,.08,d-.14,blind,x,18.86,v);
+  for(let i=0;i<9;i++)box(3.14,.08,.065,silver,x,18.94,v+(i-4)*(d-.12)/8);for(const s of S)box(.1,.12,d,silver,x+s*1.52,18.9,v)}
+ box(1.9,1.35,2.3,blind,20.6,18.55,-179.1);box(1.94,.1,2.34,silver,20.6,19.9,-179.1);cyl(.36,.36,.07,shadow,20.3,20,-178.5,16);cyl(.36,.36,.07,shadow,20.9,20,-179.4,16);
+ box(1.2,.75,1.2,silver,20.8,18.4,-175.6);
 }
 
 
 // Register after the other parts have loaded. Keep the campus surface unchanged
 // around the small stairwell west of the building, including any other local cuts.
+// the survey's plain block against the west terrace wall
+export const drop=[[-31.7,-185.7]];
+export const places=[["Scholars' Lion",-39.4,-160,6,'Greg Wyatt, bronze, 2004. A gift for the 250th anniversary.']];
 const stairwell=[[-216.6,-204.1,1.74,1.74,0],[-204.1,-201.5,1.74,3.1,8],[-201.5,-199.6,3.1,3.1,0],[-199.6,-197.4,3.1,L,7]];
 let well=false;
 export const slabs=surfaces();
 function* surfaces(){
  yield* stair;
- for(const [x0,x1,lo,hi] of[[-30.1,-14.25,-30.1,-24.05],[34.45,49.8,44.5,49.8]]){
+ for(const [x0,x1,lo,hi,e,f] of[[-30.1,-14.25,-30.1,-24.05,-24.05,-14.95],[34.45,49.8,44.5,49.8,35.05,44.5]]){
   yield {x0,x1,z0:-173.8,z1:-168,y0:T};
-  yield {x0:lo,x1:hi,z0:-194.1,z1:-173.8,y0:T};
-  yield {x0:lo,x1:hi,z0:-197.1,z1:-194.1,y0:L,y1:T,steps:9};
+  yield {x0:lo,x1:hi,z0:-221.7,z1:-173.8,y0:T};
+  yield {x0:e,x1:f,z0:-221.7,z1:-214.5,y0:T};
  }
  yield {x0:49.8,x1:52.35,z0:-188.5,z1:-170.5,y0:L,y1:T};
  yield {x0:49.8,x1:52.35,z0:-170.5,z1:-168,y0:T};
@@ -414,9 +447,13 @@ function terraces(){
   for(const y of[.49,1])bar([x,y0+y,z0],[x,y1+y,z1],.028,alu,8);
   for(let j=0;j<=n;j++)cyl(.026,.026,1.12,alu,x,y0+(y1-y0)*j/n-.1,z0+(z1-z0)*j/n,8);
  }
- parapet(-23.05,-167.87,0,14.1);parapet(44.14,-167.87,0,16.05);
- parapet(-29.95,-181,P/2,25.9);parapet(49.59,-182.48,P/2,23.07);
- for(const x of[-29.91,-24.82,45.24,49.53])hand(x,-197.14,-194.06,L,T);
+ parapet(-23.07,-167.87,0,14.13);parapet(44.14,-167.87,0,16.05);
+ parapet(-29.95,-194.85,P/2,53.7);parapet(49.59,-196.3,P/2,50.8);
+ parapet(-22.5,-221.55,0,15);parapet(42.4,-221.55,0,14.6);
+ // The tall stone enclosure against the west wall
+ box(3.1,3.3,14.2,ash,-31.75,L,-186.7);box(3.14,.42,14.24,base,-31.75,L,-186.7);box(3.3,.16,14.4,bluestone,-31.75,L+3.3,-186.7);
+ solid(-33.3,-30.2,-193.8,-179.6,L,L+3.5);
+ cafe();
  for(const x of[49.95,52.2])hand(x,-188.5,-170.5,L,T);
  hand(52.2,-170.5,-168,T,T);
  solid(52.15,52.29,-188.5,-168,L,T+1);
@@ -441,3 +478,79 @@ function terraces(){
 }
 
 
+
+
+// Wire tables and chairs on both terraces, set out as in the 2024 aerial.
+function cafe(){
+ const T1=[[45.8,-193.7],[48,-194.6],[48,-190],[45.8,-187.6],[48,-186.6],[45.8,-181.6],[48,-180.6],[47.9,-177.3],[45.8,-175.6],[48.2,-173.1],[40.8,-171.9],[38.2,-169.6],[41.6,-169.3],[45.5,-169.3],[48,-169.4],
+  [-28.6,-176.7],[-28.6,-171.5],[-26.4,-169.4],[-24,-170.9],[-21.4,-169.4],[-18.7,-171.6]];
+ far(130,()=>{
+  T1.forEach(([x,z],i)=>{
+   cyl(.4,.4,.03,iron,x,T+.71,z,16);cyl(.03,.03,.7,iron,x,T,z,7);cyl(.22,.25,.03,iron,x,T,z,12);
+   for(let k=0;k<3;k++){
+    const a=i*1.3+k*2.1,p=M4(x,z,a),c=(w,h,d,u,y,v,o={})=>box(w,h,d,chair,...p(u,T+y,v),{ry:a,...o});
+    c(.42,.025,.4,0,.44,.68);c(.4,.3,.025,0,.55,.89);
+    for(const s of S){c(.025,.44,.025,s*.19,0,.5);c(.025,.86,.025,s*.19,0,.88)}
+   }
+   solid(x-.38,x+.38,z-.38,z+.38,T,T+.74);
+  });
+ });
+}
+const chair=plain('#33475c',.5,.2);
+
+
+// Greg Wyatt, Scholars' Lion: a striding lion, 2.5 m long, facing east on a granite block.
+// Modelled as blended rounds measured from a side photograph, then skinned.
+const plinth=stone(5,'#a39c90',{scale:.3,k:.5,bump:.3});
+const verdigris=stone(3,'#7f8a7c',{k:1,bump:.8,rough:.62,metal:.15,scale:1.4});
+function lion(){
+ const X=-39.4,Z=-160,Y=groundAt(X,Z).h,H=1.12;
+ box(2.95,.16,1.3,plinth,X,Y,Z);box(2.75,H-.16,1.1,plinth,X,Y+.16,Z);box(2.5,.05,.92,verdigris,X,Y+H,Z);
+ solid(X-1.48,X+1.48,Z-.65,Z+.65,Y,Y+3);
+ // [x,y,z,r, x2,y2,z2,r2]: x forward, y up, z to the side
+ const body=[[.2,.9,0,.33,-.6,.98,0,.255],[-.6,.98,0,.25,-.78,.88,0,.27],
+  [.27,.72,.17,.19,.35,.34,.18,.112],[.35,.34,.18,.105,.42,.1,.18,.08],[.42,.07,.18,.1,.56,.05,.18,.085],
+  [.2,.7,-.17,.18,.17,.36,-.18,.11],[.17,.36,-.18,.1,.17,.1,-.18,.078],[.17,.07,-.18,.095,.31,.05,-.18,.085],
+  [-.73,.76,.15,.21,-.63,.45,.17,.13],[-.63,.45,.17,.12,-.74,.3,.17,.08],[-.74,.3,.17,.078,-.67,.08,.17,.075],[-.67,.06,.17,.09,-.52,.05,.17,.08],
+  [-.82,.74,-.15,.2,-.86,.5,-.17,.13],[-.86,.5,-.17,.115,-1.02,.33,-.17,.078],[-1.02,.33,-.17,.075,-.95,.08,-.17,.075],[-.95,.06,-.17,.088,-.8,.05,-.17,.08],
+  [-.84,1.1,0,.07,-1.0,1.16,0,.052],[-1.0,1.16,0,.052,-1.14,1.07,0,.046],[-1.14,1.07,0,.046,-1.2,.88,0,.042],[-1.2,.88,0,.042,-1.14,.64,0,.042],[-1.14,.64,0,.045,-1.03,.46,-.04,.062]],
+ face=[[.76,1.43,0,.2,.88,1.37,0,.175],[.9,1.36,0,.15,1.07,1.26,0,.128],[.84,1.36,.06,.12,1.09,1.24,.05,.09],[.84,1.36,-.06,.12,1.09,1.24,-.05,.09],[.78,1.18,0,.15,1.03,1.03,0,.088],[1.17,1.32,0,.045,1.19,1.29,0,.042],
+  [.55,1.55,.27,.08,.48,1.6,.34,.05],[.55,1.55,-.27,.08,.48,1.6,-.34,.05],[.9,1.51,.09,.06,.96,1.48,.09,.045],[.9,1.51,-.09,.06,.96,1.48,-.09,.045]],
+ mane=[[.62,1.58,0,.22,.35,1.5,0,.3],[.52,1.32,0,.4,.35,1.14,0,.4],[.5,1.02,0,.36,.38,.8,0,.29],[.74,.98,0,.2,.64,.74,0,.15],[.35,1.4,0,.28,.0,1.16,0,.18]];
+ const cone=(x,y,z,c)=>{const dx=c[4]-c[0],dy=c[5]-c[1],dz=c[6]-c[2],t=Math.max(0,Math.min(1,((x-c[0])*dx+(y-c[1])*dy+(z-c[2])*dz)/(dx*dx+dy*dy+dz*dz)));return Math.hypot(x-c[0]-dx*t,y-c[1]-dy*t,z-c[2]-dz*t)-c[3]-(c[7]-c[3])*t};
+ const mix=(L,x,y,z,k)=>{let d=9;for(const c of L){const e=cone(x,y,z,c),h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k/4}return d};
+ const toes=(x,y,z)=>y<.13&&Math.abs(z)>.05?.01*Math.cos((Math.abs(z)-.175)*75)*Math.min(1,(.13-y)*14):0;
+ const sdf=(x,y,z)=>{
+  const a=mix(body,x,y,z,.09)+toes(x,y,z)+.006*Math.sin(19*x+3*Math.sin(11*y+4*z))*Math.sin(17*y+5*z)+.007*Math.sin(x*42+y*9)*Math.max(0,1-Math.abs(x+.15)*3),f=mix(face,x,y,z,.05);
+  let m=mix(mane,x,y,z*.98,.1);
+  // locks: ridges that sweep back and down from the face, broken up along their length
+  if(Math.abs(m)<.13){const fade=Math.min(1,Math.max(0,f*9+.15)),az=Math.abs(z),r=Math.hypot(x-.95,y-1.35),q=Math.atan2(1.35-y,.95-x);m+=fade*(.027*Math.sin(17*q+5*r+2.2*Math.sin(8*r+9*az))+.02*Math.sin(23*r-6*q+3*Math.sin(5*q+6*az))+.012*Math.sin(38*q+22*az-9*r))}
+  const h=Math.max(.07-Math.abs(a-m),0)/.07,d=Math.min(a,m)-h*h*.07/4;return Math.min(d,f)};
+ // naive surface nets: one vertex in every cell the surface crosses
+ const e=.027,o=[-1.32,-.05,-.54],N=[98,75,41],at=(i,j,k)=>(k*N[1]+j)*N[0]+i,F=new Float32Array(N[0]*N[1]*N[2]),V=new Map(),pos=[],ix=[];
+ // measure blocks of five first, and fill in only those the surface can reach
+ for(let k=0;k<N[2];k+=5)for(let j=0;j<N[1];j+=5)for(let i=0;i<N[0];i+=5){
+  const d=sdf(o[0]+(i+2)*e,o[1]+(j+2)*e,o[2]+(k+2)*e),near=Math.abs(d)<e*3.5+.09;
+  for(let c=k;c<Math.min(k+5,N[2]);c++)for(let b=j;b<Math.min(j+5,N[1]);b++)for(let a=i;a<Math.min(i+5,N[0]);a++)F[at(a,b,c)]=near?sdf(o[0]+a*e,o[1]+b*e,o[2]+c*e):d;
+ }
+ for(let k=0;k<N[2]-1;k++)for(let j=0;j<N[1]-1;j++)for(let i=0;i<N[0]-1;i++){
+  let n=0,x=0,y=0,z=0;
+  for(let q=0;q<8;q++)for(const ax of[1,2,4])if(!(q&ax)){
+   const g=c=>F[at(i+(c&1),j+(c>>1&1),k+(c>>2))],u=g(q),v=g(q|ax);
+   if(u<0!==v<0){const t=u/(u-v);n++;x+=(q&1)+(ax===1?t:0);y+=(q>>1&1)+(ax===2?t:0);z+=(q>>2)+(ax===4?t:0)}
+  }
+  if(n){V.set(at(i,j,k),pos.length/3);pos.push(o[0]+(i+x/n)*e,Math.max(0,o[1]+(j+y/n)*e),o[2]+(k+z/n)*e)}
+ }
+ const D=[1,N[0],N[0]*N[1]];
+ for(let k=1;k<N[2]-1;k++)for(let j=1;j<N[1]-1;j++)for(let i=1;i<N[0]-1;i++){
+  const c=at(i,j,k);
+  for(let ax=0;ax<3;ax++){
+   const u=F[c],v=F[c+D[ax]];if(u<0===v<0)continue;
+   const p=D[(ax+1)%3],q=D[(ax+2)%3],A=V.get(c),B=V.get(c-p),E=V.get(c-p-q),G=V.get(c-q);
+   if(u<0)ix.push(A,B,E,A,E,G);else ix.push(A,E,B,A,G,E);
+  }
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
+ add(g,verdigris,X,Y+H+.04,Z);
+ for(const s of S)add(new THREE.SphereGeometry(.018,8,6),shadow,X+.965,Y+H+.04+1.45,Z+s*.145);
+}

@@ -14,7 +14,7 @@ const wx=z=>SW[0]+(z-SW[1])*(NW[0]-SW[0])/(NW[1]-SW[1]),ex=z=>SE[0]+(z-SE[1])*(N
 const U1=[-160.3,-238.27],U2=[-163.4,-197.7],U3=[-163.4,-193.1],U4=[wx(-193.1),-193.1];
 
 // the part is light, so its small detail stays drawn from well away
-const FAR=340;
+const FAR=150,TH=.16;   // TH: the cafe terrace stands a low step above the lawn (its slab is built in barnard-lawn.js)
 export const drop=[/Diana Center/];
 // ---- ground. The plaza in front of the lobby is level with the lawn (UL). North of it the path along Altschul's wall (PX to LX)
 // ramps gently and takes five steps down at each seat wall; the lawns lie in the same planes.
@@ -30,12 +30,11 @@ export const slabs=[{x0:PX,x1:-168.6,z0:PZ,z1:-195,y0:UL},
 // the surveyed lawn outlines: south edge, east edge north and south
 const LAWN=[[-206.9,-172.9,-172.8],[-214.8,-174,-173.9],[-223.5,-174.4,-174.1],[-231.6,-175.2,-174.9]];
 export function paint(g,{R,poly,line,Gs,Br,Gn,Cn}){
- R(Cn,-187,-239.5,-166,-195);R(Br,-187,-244,-154.6,-238.7);
+ R(Cn,PX,-239.5,-166,-195);R(Br,PX,-244,-154.6,-238.7);
  g.fillStyle=Gn;for(const[z0,z1]of RUN){poly([[wx(z0)-1.3,z0],[-168,z0],[-168,z1],[wx(z1)-1.3,z1]]);g.fill()}   // gravel strip at the foot of the wall
  RUN.forEach(([z0],i)=>{const[zs,xn,xs]=LAWN[i];poly([[-182.8,z0+.45],[xn,z0+.45],[xs,zs],[-182.8,zs]]);g.fillStyle=Gs;g.fill()});
- R(Br,-187,-195,-181.6,-178);R(Gs,-181.6,-195,-168,-178);                     // brick walk and the lawn's north tip
+ R(Br,PX-.4,-195,-181.6,-178);R(Gs,-181.6,-195,-168,-178);                     // brick walk and the lawn's north tip
  poly([[-168.3,-178],[-170.9,-195],[-166,-195],[-166,-178]]);g.fillStyle=Cn;g.fill();   // the cafe terrace runs on along the wall to the lobby
- g.strokeStyle=Gn;g.lineWidth=.14;line([[-181.6,-178],[-181.6,-195]]);g.stroke();
 }
 export const places=[['The Diana Center',-164,-208,36,'Weiss/Manfredi, 2010. Its skin is 1,154 panels of clear and terracotta-coloured glass; a stair of double-height rooms climbs behind the Broadway front.']];
 export const stops=[['Diana Center',-181,-184,-1.2]];
@@ -150,11 +149,11 @@ export default function build(){
   {const T=[];for(let s=0;s<=E.L+.01;s+=E.L/24)T.push([s,Math.max(gy(E,s),gy(E,s,.1))+.18]);const[x,,z]=E.P(0,.03);prism([[E.L,-7],[0,-7],...T],.1,base,x,0,z,{ry:E.ry})}}
  // ---- south end on the lawn: the cafe's tall glazing wraps the corner, with four copper-coloured doors onto the terrace
  {const a=3*ms,b=S.L-.02,A=[[a,b,F0,F[2],clrM([F0,F[2],9,5],S.u0,S.sg*ms,{frit:1,red:1})]];wall(S,-7,PT,A,skS);caps(S,ms,a,b,F0,F[2]);bands(S,0,S.L,PT,[1,2,3,4,5],A);
-  far(FAR,()=>{for(let i=4;i<8;i++)door(S,(i+.5)*ms,F0,2.45,1.15);
+  far(FAR,()=>{for(let i=4;i<8;i++)door(S,(i+.5)*ms,F0+TH,2.45,1.15);
    const[x,y,z]=S.P(2.28*ms,.03,F0+1.45);decal((g,w,h)=>{g.fillStyle='#e9e8e4';g.fillRect(0,0,w,h);g.fillStyle='#2a2422';g.textAlign='center';g.font='600 46px Helvetica,Arial,sans-serif';g.fillText('THE DIANA CENTER',w/2,h*.45);g.font='30px Helvetica,Arial,sans-serif';g.fillText('BARNARD COLLEGE',w/2,h*.78)},512,256,.56,.28,x,y,z,0,{opaque:true})});
   const[cx,,cz]=[SE[0],0,SE[1]];box(.14,PT+7,.14,bronzeM,cx,-7,cz)}
  // ---- campus side and north end. The north end has its own door at the level of the Milbank court
- wall(W,-7,PT,[],skW,0,sU);wall(W,-7,UT,[],skW,sU,W.L);bands(W,0,sU,PT);bands(W,sU,W.L,UT);far(FAR,()=>door(W,12.3,F0,2.5,1));
+ wall(W,-7,PT,[],skW,0,sU);wall(W,-7,UT,[],skW,sU,W.L);bands(W,0,sU,PT);bands(W,sU,W.L,UT);far(FAR,()=>door(W,12.3,F0+TH,2.5,1));
  wall(N,-7,PT,[],skN,0,nU);wall(N,-7,UT,[],skN,nU,N.L);bands(N,0,nU,PT);bands(N,nU,N.L,UT);
  far(FAR,()=>{const y=gy(N,2.4,.6);for(const q of[-.52,.52])door(N,2.4+q,y,2.4,1,bronzeM);const[x,,z]=N.P(N.L/2,.03);box(N.L,.5,.08,base,x,FOOT-.25,z,{ry:N.ry})});
  // sixth floor: its east wall is the glazed pavilion that opens on the roof garden
@@ -232,7 +231,7 @@ export default function build(){
  // slim light columns: the row along the lawn's west edge goes on north (placed from their shadows)
  for(const[x,z]of[[-181.4,-181],[-181.4,-195.6]]){const y=groundAt(x,z).h;cyl(.055,.07,3.3,iron,x,y,z,10);cyl(.062,.062,.5,globe,x,y+3.3,z,10);cyl(.07,.07,.04,iron,x,y+3.8,z,10);solid(x-.1,x+.1,z-.1,z+.1,y-1,y+3.8)}
  // the cafe terrace along the west wall: bistro tables and folding chairs
- far(FAR,()=>{const chair=(x,z,ry)=>{const p=M4(x,z,ry),y=F0;for(const[a,b]of[[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]])box(.022,b<0?.84:.45,.022,chairM,...p(a,y,b),{ry});for(let i=0;i<4;i++)box(.4,.018,.075,chairM,...p(0,y+.44,-.15+i*.1),{ry});for(const h of[.62,.74])box(.4,.07,.016,chairM,...p(0,y+h,-.19),{ry})};
-  for(const[x,z,r]of[[-168,-180.9,.3],[-168.4,-183.9,1.2],[-168.9,-187.1,-.4]]){cyl(.36,.36,.025,steelM,x,F0+.71,z,20);cyl(.025,.025,.7,steelM,x,F0+.01,z,8);cyl(.22,.24,.02,steelM,x,F0,z,12);
+ far(FAR,()=>{const chair=(x,z,ry)=>{const p=M4(x,z,ry),y=F0+TH;for(const[a,b]of[[-.19,-.19],[.19,-.19],[-.19,.19],[.19,.19]])box(.022,b<0?.84:.45,.022,chairM,...p(a,y,b),{ry});for(let i=0;i<4;i++)box(.4,.018,.075,chairM,...p(0,y+.44,-.15+i*.1),{ry});for(const h of[.62,.74])box(.4,.07,.016,chairM,...p(0,y+h,-.19),{ry})};
+  for(const[x,z,r]of[[-168,-180.9,.3],[-168.4,-183.9,1.2],[-168.9,-187.1,-.4]]){cyl(.36,.36,.025,steelM,x,F0+TH+.71,z,20);cyl(.025,.025,.7,steelM,x,F0+TH+.01,z,8);cyl(.22,.24,.02,steelM,x,F0+TH,z,12);
    for(const a of[r,r+2.1,r+4.2])chair(x+Math.sin(a)*.62,z+Math.cos(a)*.62,a+Math.PI)}});
 }

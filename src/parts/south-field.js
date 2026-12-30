@@ -121,13 +121,6 @@ export default function build(){
   // the givers' inscription on the south face of the podium
   far(160,()=>lines(['PRESENTED·BY','THE·CLASS·OF·1885·COLVMBIA·COLLEGE','ON·THEIR·TWENTY·FIFTH·ANNIVERSARY','JVNE·1·1910'],3.3,.62,SX,CW-.5,24.712,0,78,{shade:'#fff3',font:"'Times New Roman',Times,serif"}).material.alphaTest=.04)}
 
- // Two things outside this part still assume the old South Field, so once everything has loaded:
- // 1. life.js seats its nine Sundial sitters in a ring round where the old, oversized base stood (9.5,18.5, r 3.15): move them to the rim of the real drum.
- // 2. if main.js no longer draws its survey hedge down the west lawn, hide the fillers above.
- // Both do nothing once life.js and main.js are brought into line (see this part's report).
- if(typeof requestAnimationFrame==='function'){let n=0;const sc=scene,late=()=>{const ag=globalThis.__ms?.crowd?.ag;if(!(ag&&ag.length)){if(n++<6000)requestAnimationFrame(late);return}
-   for(const a of ag){const dx=a.x-9.5,dz=a.z-18.5;if(a.y===-.8&&Math.abs(Math.hypot(dx,dz)-3.15)<.02){const t=Math.atan2(dz,dx);a.x=SX+Math.cos(t)*1.2;a.z=SZ+Math.sin(t)*1.2;a.y=CW+.64}}
-   let old=false;sc.traverse(o=>{if(old||!o.isInstancedMesh||o.geometry.type!=='BoxGeometry')return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const e=M.elements;if(Math.abs(e[12]+34.15)<.06&&Math.abs(e[14]-67)<.6){old=true;break}}});if(!old)for(const f of FILL)f.visible=false};requestAnimationFrame(late)}
  // ---- the broad flight down from College Walk: a landing and seven granite treads, with two steel handrails
  {const w=X1-X0,cx=(X0+X1)/2;box(w,.7,ZT-21,step,cx,CW-.7,(21+ZT)/2);for(let k=1;k<=7;k++)box(w,.7,TD,step,cx,CW-.15*k-.7,ZT+(k-.5)*TD);
   far(220,()=>{for(const x of[-10.2,28.9]){const z0=ZT-.25,z1=ZT+7*TD+.3,ry=t=>CW+.92-1.2*t;bar([x,ry(0),z0],[x,ry(1),z1],.024,alu,8);for(const[t,y]of[[0,CW],[.5,CW-.6],[1,SF]]){const z=z0+(z1-z0)*t;bar([x,y,z],[x,ry(t),z],.022,alu,8);cyl(.05,.05,.015,alu,x,y,z,10)}}})}
@@ -146,9 +139,6 @@ export default function build(){
   inst(blob,shrubA,S.filter((_,i)=>!kd[i]));inst(blob,shrubB,S.filter((_,i)=>kd[i]));
   for(const x of BN)sbench(x,21.95,Math.PI,CW)}
 
- // main.js still draws its older, straight survey hedges for these two lawns; at the north corners they stand out in the brick walk, a metre off the real line.
- // While they are there, thicken the hedge to swallow them. Once main.js stops drawing them these fillers hide themselves (checked once after loading, below).
- const FILL=[[-34.62,29.5,-32.8,35.6],[-34.62,37.2,-32.8,43.9],[50.5,29.6,52.52,35.5],[50.5,37.1,52.52,43.7]].map(([x0,z0,x1,z1])=>{const o=new THREE.Mesh(leafy(lump(hp((x1-x0)/2,1.1),z1-z0,0,.1,.4),hg,(x0+x1)/2,SF,(z0+z1)/2,10,.78),hg);o.position.set((x0+x1)/2,SF,(z0+z1)/2);o.castShadow=o.receiveShadow=true;o.name='south-field';return put(o)});
  // ---- hedges round the lawns, and the planted bands beside the centre walks with their bench bays and openings
  for(const h of HEDGE)hdg(...h);
  for(const B of BAND){for(const[u,v]of cut(B.z0+1,97,GAP))hdg(B.h[0],u,B.h[1],v);
