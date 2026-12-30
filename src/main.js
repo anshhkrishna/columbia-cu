@@ -214,7 +214,7 @@ let frozen=null,last=0,fr=0,frames=0;const size=()=>{R.setSize(innerWidth,innerH
 let slow=0,ema=16;
 function frame(ms){const raw=ms-last,dt=Math.min(.05,raw/1000||.016),t=ms/1000;last=ms;U.uTime.value=t;light(Math.min(1,dt*1.6));
  if(playing){if($('#panel').hidden)step(dt);camera(dt)}else{step(fly?dt*.0001:.0001);if(fly)flight(Math.min(.12,raw/1000));else intro(introT+=dt)}
- for(const f of tick)f(t,dt);if(frozen){cam.position.set(...frozen.p);cam.lookAt(...frozen.l)}cam.updateMatrixWorld();csm.update();csm.lights.forEach((l,i)=>{l.shadow.autoUpdate=false;l.shadow.needsUpdate=frames<6||(playing?i===0||(frames+i)%(i===1?2:4)===0:(frames+i*2)%[3,9,18][i]===0)});frames++;
+ if(frozen){cam.position.set(...frozen.p);cam.lookAt(...frozen.l)}for(const f of tick)f(t,dt);if(frozen){cam.position.set(...frozen.p);cam.lookAt(...frozen.l)}cam.updateMatrixWorld();csm.update();csm.lights.forEach((l,i)=>{l.shadow.autoUpdate=false;l.shadow.needsUpdate=frames<6||(playing?i===0||(frames+i)%(i===1?2:4)===0:(frames+i*2)%[3,9,18][i]===0)});frames++;
  if((playing||(fly&&fly.t>.8))&&fr++%6===0){mini();place();ambience(t);if(playing&&fr%90===1&&$('#panel').hidden)try{history.replaceState(null,'',hash())}catch{}}crowd?.update(cam,t,dt);composer.render(dt);if(shot){shot=0;photo()}
  ema=ema*.96+Math.min(raw,100)*.04;if(fr>240&&fr%120===0&&ema>30&&slow<3&&!frozen){slow++;const pr=R.getPixelRatio();if(slow===1)R.setPixelRatio(Math.max(1,pr*.75));else if(slow===2&&ao)ao.enabled=false;else R.setPixelRatio(.8);size()}}
 boot().catch(e=>{console.error(e);$('#go span').textContent='Could not load. Reload.'})
