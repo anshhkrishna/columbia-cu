@@ -1,0 +1,10 @@
+// The Broadway side of South Field: Lerner Hall, Pulitzer Hall and the Jefferson statue plinth
+import {THREE,scene,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,pedi,balus,entab,lines,sign,decal,portico,front,rail,fence,lamps,bench,hedge,put,far,fwall,fring,froof,fblock,lime,gran,smooth,step,tile,brick,glass,dkb,copper,bronze,iron,dark,water,wood,wood2,globe,alu,concrete,hedgeM,bluestone,stone,plain,pmat,addSolid,slabs,terrain,groundAt,PLANTERS} from '../kit.js';
+export default function build(){
+ // ---- Jefferson statue plinth
+ {const x=-77,z=49.5;lathe([[.001,0],[1.3,0],[1.3,.3],[.95,.4],[.85,1.6],[1.05,1.75],[1.05,1.9],[.001,1.9]],gran,x,-2.3,z,4).rotation.y=Math.PI/4;solid(x-1,x+1,z-1,z+1,-3,3)}
+ // Pulitzer: engaged order over a rusticated base
+ {const L=-2.3,cx=-76,z=40.4;box(17,5.4,1.2,lime,cx,L,z);cols(range(cx-6.6,cx+6.6,4).map(v=>[v,z+.5]),.55,9.4,lime,L+5.4);entab(cx-8.2,cx+8.2,z-.8,z+.9,L+14.8,.9,lime);for(let i=0;i<3;i++){const x=cx-4.4+i*4.4;box(2,3.6,.2,wood2,x,L,z+.62);const sh=new THREE.Shape();sh.moveTo(-1.1,0);sh.lineTo(-1.1,4.6);sh.absarc(0,4.6,1.1,Math.PI,0,true);sh.lineTo(1.1,0);add(new THREE.ShapeGeometry(sh,20),glass,x,L+6,z+.1);add(new THREE.TorusGeometry(1.25,.2,8,24,Math.PI),lime,x,L+10.6,z+.1);box(1.7,2,.15,glass,x,L+12.4,z+.1)}for(let i=0;i<3;i++)box(20-i,.16*(i+1),.5,step,cx,L,z+2.2-i*.5);solid(cx-8.5,cx+8.5,z-1,z+.8,L-1,L+14)}
+ // ---- Lerner glass hall
+ {const L=-2.3,z=98.1;box(38,10.6,.3,glass,-69,L+3.2,z);box(39,3.2,.8,lime,-69,L,z);box(39,2.2,.9,lime,-69,L+13.8,z);for(let i=0;i<=19;i++)box(.1,10.6,.25,plain('#c8ccd0',.3,.8,'alu'),-88+i*2,L+3.2,z-.2);for(let i=0;i<7;i++)box(38,.1,.25,plain('#c8ccd0',.3,.8,'alu'),-69,L+3.4+i*1.7,z-.2);for(let i=0;i<4;i++)add(new THREE.BoxGeometry(36,.35,.5),lime,-69,L+5+i*2.4,z+.5,{rz:(i%2?1:-1)*.06});cyl(2.6,2.6,10.6,glass,-54,L+3.2,z,30);for(let i=0;i<16;i++)cyl(.06,.06,10.6,plain('#c8ccd0',.3,.8,'alu'),-54+2.66*Math.cos(i/16*6.283),L+3.2,z+2.66*Math.sin(i/16*6.283),6);cyl(1.1,1.1,13.8,brick,-46.2,L,z-1.2,28);cyl(1.1,1.1,13.8,lime,-62,L,z-1.2,28);lines(['ALFRED LERNER HALL'],7,.6,-56,L+2.5,z-.46,Math.PI,100);solid(-57,-51,95.3,98,L-2,L+14)}
+}

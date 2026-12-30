@@ -1,0 +1,6 @@
+// St. Paul's Chapel
+import {THREE,scene,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,pedi,balus,entab,lines,sign,decal,portico,front,rail,fence,lamps,bench,hedge,put,far,fwall,fring,froof,fblock,lime,gran,smooth,step,tile,brick,glass,dkb,copper,bronze,iron,dark,water,wood,wood2,globe,alu,concrete,hedgeM,bluestone,stone,plain,pmat,addSolid,slabs,terrain,groundAt,PLANTERS} from '../kit.js';
+export default function build(){
+ // ---- St. Paul's portico
+ {const L=4.3,x=74.6;box(2.6,10.6,21,brick,x+1.6,L,-97.4);box(.4,8.2,11.6,dark,x+.2,L,-97.4);cols([-103.1,-99.2,-95.6,-91.7].map(v=>[x-.4,v]),.55,8.6,smooth,L,{side:1});box(2.6,1.9,21.4,lime,x+.2,L+8.7,-97.4);box(3,.4,21.8,lime,x+.2,L+10.5,-97.4);lines(['PRO · ECCLESIA · DEI'],9,.9,x-1.14,L+9.6,-97.4,-Math.PI/2,90);balus(x,-107.4,x,-87.4,L+10.9);add(new THREE.CylinderGeometry(2.5,2.5,.3,40),lime,x+3,L+14.4,-97.4,{rz:Math.PI/2});add(new THREE.TorusGeometry(2.6,.28,8,40),brick,x+2.8,L+14.4,-97.4,{ry:Math.PI/2});for(const s of[-1,1]){cyl(.4,.6,.5,copper,x-2.6,L,-97.4+s*7,12);cyl(.12,.3,2.6,copper,x-2.6,L+.5,-97.4+s*7,12);for(const a of[0,1.57,3.14,4.71])add(new THREE.SphereGeometry(.2,14,10),plain('#e9e4d6',.35,0,'gl2'),x-2.6+Math.cos(a)*.4,L+3.3,-97.4+s*7+Math.sin(a)*.4)}}
+}

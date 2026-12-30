@@ -1,0 +1,8 @@
+// Avery Hall and Schermerhorn Hall
+import {THREE,scene,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,pedi,balus,entab,lines,sign,decal,portico,front,rail,fence,lamps,bench,hedge,put,far,fwall,fring,froof,fblock,lime,gran,smooth,step,tile,brick,glass,dkb,copper,bronze,iron,dark,water,wood,wood2,globe,alu,concrete,hedgeM,bluestone,stone,plain,pmat,addSolid,slabs,terrain,groundAt,PLANTERS} from '../kit.js';
+export default function build(){
+ // ---- Avery entrance
+ portico(64.2,-138,-Math.PI/2,{L:4.3,w:15,h:10.4,arch:1,name:'AVERY'});
+ // Schermerhorn: projecting pedimented bay with clock
+ {const L=4.3,cx=96.5,z=-170.6;const bk=stone(0,'#5a3a2c',{scale:.42});box(13,20.4,1.6,bk,cx,L,z);for(const s of[-1,1])for(let i=0;i<14;i++)box(i%2?1.1:1.5,1.1,1.9,lime,cx+s*5.9,L+1+i*1.4,z);box(13.4,4.8,1.9,lime,cx,L,z);entab(cx-6.6,cx+6.6,z-.7,z+.9,L+17.6,.85,lime);pedi(14.6,4.2,2.4,lime,cx,L+20.3,z+.3);pedi(13,3.3,.3,bk,cx,L+20.6,z+1.5);pedi(15.6,4.6,2,copper,cx,L+20.4,z-.5);add(new THREE.CylinderGeometry(1.1,1.1,.2,40),plain('#efe6cc',.5,0,'clk'),cx,L+22,z+1.75,{rx:Math.PI/2});add(new THREE.TorusGeometry(1.15,.14,8,36),bronze,cx,L+22,z+1.8);for(const[q,h]of[[0,.75],[-1.9,.5]])add(new THREE.BoxGeometry(.09,h,.06),dark,cx+Math.sin(q)*-h/2,L+22+Math.cos(q)*h/2,z+1.88,{rz:q});for(const q of[-3.6,0,3.6])for(const y of[6.6,10.8,14.4]){box(1.5,2.6,.2,glass,cx+q,L+y,z+.82);box(2.1,3.2,.15,lime,cx+q,L+y-.3,z+.76)}box(2.4,3.8,.2,wood2,cx,L,z+1);box(3.6,4.6,.3,lime,cx,L,z+.85);lines(['SCHERMERHORN'],7,.6,cx,L+5.2,z+1,0,110);for(const s of[-1,1])box(1.4,2.8,.15,glass,cx+s*4,L+1,z+1);solid(cx-6.6,cx+6.6,z-1,z+.9,L-1,L+20)}
+}

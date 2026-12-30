@@ -2,8 +2,11 @@
 // top of each other, so you can walk both over and under the Revson bridge. groundAt(x,z) gives the height.
 import * as THREE from 'three';
 export let hf;
+// hooks filled by src/parts/index.js: PAINT = functions that draw on the surface mask, LEVEL = [x0,z0,x1,z1,y,mode] terrain edits
+export const PAINT=[],LEVEL=[];
 const inCampus=(x,z)=>x>-108&&x<128&&z>-296&&z<163;
-export function initTerrain(d){hf=d;for(let k=0;k<3;k++){const s=d.H.slice();for(let j=1;j<d.NZ-1;j++)for(let i=1;i<d.NX-1;i++){let t=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)t+=s[(j+b)*d.NX+i+a];d.H[j*d.NX+i]=t/9}}for(let j=0;j<d.NZ;j++)for(let i=0;i<d.NX;i++){const x=d.X0+i*d.ST,z=d.Z0+j*d.ST;if(inCampus(x,z)){const k=j*d.NX+i;d.H[k]=Math.min(d.H[j*d.NX+i],-3.4)}}}
+export function initTerrain(d){hf=d;for(let k=0;k<3;k++){const s=d.H.slice();for(let j=1;j<d.NZ-1;j++)for(let i=1;i<d.NX-1;i++){let t=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)t+=s[(j+b)*d.NX+i+a];d.H[j*d.NX+i]=t/9}}for(let j=0;j<d.NZ;j++)for(let i=0;i<d.NX;i++){const x=d.X0+i*d.ST,z=d.Z0+j*d.ST;if(inCampus(x,z)){const k=j*d.NX+i;d.H[k]=Math.min(d.H[j*d.NX+i],-3.4)}}
+ for(const[x0,z0,x1,z1,y,mode='set']of LEVEL)for(let j=Math.max(0,Math.ceil((z0-d.Z0)/d.ST));j<=Math.min(d.NZ-1,Math.floor((z1-d.Z0)/d.ST));j++)for(let i=Math.max(0,Math.ceil((x0-d.X0)/d.ST));i<=Math.min(d.NX-1,Math.floor((x1-d.X0)/d.ST));i++){const k=j*d.NX+i;d.H[k]=mode==='min'?Math.min(d.H[k],y):mode==='max'?Math.max(d.H[k],y):y}}
 export function terrain(x,z){const{X0,Z0,ST,NX,NZ,H}=hf;let u=(x-X0)/ST,v=(z-Z0)/ST;u=Math.max(0,Math.min(NX-1.001,u));v=Math.max(0,Math.min(NZ-1.001,v));const i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],d=H[k+NX+1];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
 // x0,x1,z0,z1, y at (x0|z0), y at (x1|z1), axis, steps, flags
 const S=(x0,x1,z0,z1,y0,y1=y0,ax='z',steps=0,o={})=>({x0,x1,z0,z1,y0,y1,ax,steps,...o});
@@ -76,13 +79,17 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  // Pupin Plaza: grey pavers and six raised lawns, with the gym court cut into its south edge
  R(Cn,-86,-277,-27.5,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
  R(Cn,-60,-6,-50,2);R(Cn,67,-6,77,2);R(Gn,-7,-67,27,-60);R(Gn,-97,21.2,128,24);
+ // parts paint last, over everything above
+ for(const f of PAINT){g.save();try{f(g,{R,poly,line,Gs,Br,Gn,As,Wt,Cn,w,ppm,rect:[x0,z0,x1,z1]})}catch(e){console.error('paint',e)}g.restore()}
  return c}
 export let sampleMask;
 export function buildGround(scene,w,matG,stone,maxTex){
- const CR=[-160,-320,200,190],OR=[hf.X0,hf.Z0,hf.X0+(hf.NX-1)*hf.ST,hf.Z0+(hf.NZ-1)*hf.ST];
+ const CR=[-240,-320,200,190],MR=[-160,-320,200,190],OR=[hf.X0,hf.Z0,hf.X0+(hf.NX-1)*hf.ST,hf.Z0+(hf.NZ-1)*hf.ST];
  const tx=(r,p)=>{const t=new THREE.CanvasTexture(paint(w,r,p));t.anisotropy=8;t.flipY=false;return t};
  const core=tx(CR,maxTex>=4096?8:4),outer=tx(OR,maxTex>=4096?2:1),mc=matG(core,'gc'),mo=matG(outer,'go');
- {const c=core.image,k=document.createElement('canvas');k.width=720;k.height=1020;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,720,1020);const d=g.getImageData(0,0,720,1020).data;sampleMask=(x,z)=>{const i=Math.floor((x-CR[0])*2),j=Math.floor((z-CR[1])*2);if(i<0||j<0||i>=720||j>=1020)return false;const q=(j*720+i)*4;return d[q]>200&&d[q+1]<60}}
+ const SW=(CR[2]-CR[0])*2,SH=(CR[3]-CR[1])*2;{const c=core.image,k=document.createElement('canvas');k.width=SW;k.height=SH;const g=k.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,SW,SH);const d=g.getImageData(0,0,SW,SH).data;sampleMask=(x,z)=>{const i=Math.floor((x-CR[0])*2),j=Math.floor((z-CR[1])*2);if(i<0||j<0||i>=SW||j>=SH)return false;const q=(j*SW+i)*4;return d[q]>200&&d[q+1]<60}}
+ // the big map still shows the original campus rectangle: hand it that crop of the mask
+ const mapImg=document.createElement('canvas');{const c=core.image,s=c.width/(CR[2]-CR[0]);mapImg.width=(MR[2]-MR[0])*s;mapImg.height=(MR[3]-MR[1])*s;mapImg.getContext('2d').drawImage(c,-(MR[0]-CR[0])*s,-(MR[1]-CR[1])*s)}
  const uv=(x,z,r)=>[(x-r[0])/(r[2]-r[0]),(z-r[1])/(r[3]-r[1])];
  const mk=(T,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(T.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(T.u,2));if(T.i){g.setIndex(T.i)}g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.receiveShadow=true;scene.add(o);return o};
  const{X0,Z0,ST,NX,NZ,H}=hf;for(const[r,m,f]of[[CR,mc,1],[OR,mo,0]]){const T={p:[],u:[],i:[]},id=new Map();const vx=(i,j)=>{const k=j*NX+i;if(id.has(k))return id.get(k);const n=id.size;id.set(k,n);T.p.push(X0+i*ST,H[k],Z0+j*ST);T.u.push(...uv(X0+i*ST,Z0+j*ST,r));return n};
@@ -93,4 +100,4 @@ export function buildGround(scene,w,matG,stone,maxTex){
   const n=s.steps;if(!n)box(x0,z0,x1,z1,null);else for(let i=0;i<n;i++){const t=(i+.5)/n,y=s.y0+(s.y1-s.y0)*t;s.ax==='z'?box(x0,z0+(z1-z0)*i/n,x1,z0+(z1-z0)*(i+1)/n,y):box(x0+(x1-x0)*i/n,z0,x0+(x1-x0)*(i+1)/n,z1,y)}
   if(s.bridge)quad(K,[x0,lo,z0],[x1,lo,z0],[x1,lo,z1],[x0,lo,z1],()=>[0,0])}
  mk(D,mc);const k=mk(K,stone);k.castShadow=true;
- return{core,outer,CR,OR}}
+ return{core:{image:mapImg},coreTex:core,outer,CR:MR,OR}}
