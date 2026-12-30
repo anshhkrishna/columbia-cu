@@ -2,7 +2,7 @@
 // The masonry mass is the survey's own shape with its generic windows turned off (photo, below); everything carved, glazed or roofed is added here.
 // The crossing, choir and chapels are in st-john-east.js, the Close in st-john-close.js.
 import {THREE,add,box,cyl,bar,tube,sphere,solid,inst,range,far,put,decal,lines,terrain,iron,dark,step,globe} from '../kit.js';
-import {ash,pale,carve,soot,band,fresh,recess,hollow,lead,leadN,seam,bronzeD,teak,rise,og,solidG,ring,circle,face,win,spire,saint,shrine,gallery,leaves,course,parapet,bud} from './st-john-kit.js';
+import {ash,pale,carve,soot,band,fresh,recess,hollow,lead,leadN,seam,bronzeD,teak,rise,og,solidG,ring,circle,face,win,spire,saint,figure,shrine,gallery,leaves,course,parapet,bud} from './st-john-kit.js';
 const PI=Math.PI,T=-4.6;                                   // T: the floor at the doors
 // bays 900 m wide: no windows from the shader. The Cathedral School is dark schist with limestone trim.
 export const photo=[[/^Cathedral of Saint John the Divine/,3,[.405,.36,.275],1,0,-1,900],[/^The Cathedral School/,4,[.15,.145,.13],4,0,-1,3.4]];
@@ -13,22 +13,24 @@ export const level=(()=>{const L=[],S=(x,z,y)=>L.push([x,z,x,z,+y.toFixed(2)]);
  const s=[[165,-9.9],[175,-9.3],[200,-8.6],[230,-7.8],[250,-7.2],[305,-7.2],[325,-8.2],[340,-9.6],[345,-10.5]],foot=[[165,-10.8],[200,-11.3],[230,-12.3],[260,-14.6],[290,-17.3],[345,-17.7]];
  for(let x=165;x<=345;x+=5)for(let z=x<175?345:x<255?325:315;z<=405;z+=5){const g=lerp(s,x),k=Math.max(0,Math.min(1,(z-392)/20));S(x,z,g+(lerp(foot,x)-g)*k)}
  for(let x=255;x<=345;x+=5)for(let z=285;z<=310;z+=5)S(x,z,lerp([[255,-6.2],[290,-7.4],[320,-9],[345,-12]],x));
+ for(let x=165;x<=185;x+=5)for(let z=400;z<=410;z+=5)S(x,z,-9.75);for(let z=400;z<=410;z+=5)S(160,z,-10.5); // the fountain's plaza stands five steps above the avenue
  return L})();
 // the broad flight up from the avenue, and the platform before the doors
-export const slabs=[{x0:159.8,x1:168.6,z0:303.4,z1:360.8,y0:-10.2,y1:T,ax:'x',steps:33},{x0:168.6,x1:176,z0:303.4,z1:360.8,y0:T}];
+export const slabs=[{x0:159.8,x1:168.6,z0:303.4,z1:360.8,y0:-10.2,y1:T,ax:'x',steps:33},{x0:168.6,x1:176,z0:303.4,z1:360.8,y0:T},{x0:159.8,x1:163.6,z0:403.1,z1:407.2,y0:-10.44,y1:-9.7,ax:'x',steps:5},{x0:163.6,x1:165.4,z0:403.1,z1:407.2,y0:-9.7}];
 export const places=[['The west front of St. John the Divine',168,332,26,'Five portals and a rose window forty feet across. The bronze doors in the middle were cast in Paris by the Barbedienne foundry.'],['The nave of St. John the Divine',225,332,34,'601 feet from the front doors to the last chapel. The roof ridge is 177 feet up.']];
 export const stops=[['Cathedral steps',156,326,-1.57]];
 export function paint(g,{R,Cn,Gn,As}){R(Cn,151.5,296,160.5,372);R(Gn,159.8,303.4,176,360.8);R(As,176,285.5,264,300.5);R(Cn,160,262,176,301)}
 
 // ---- one portal: a block of wall between two piers with a splayed arch cut through it, orders stepping in, doors at the back
 // c = middle, w = opening at the front, hs = straight part, k = arch, out = outline of the wall [[x,y]...] from bottom left over the top, zf front plane, zb wall behind, ei = how far the orders close in
-function portal(F,c,w,hs,k,out,zf,zb,ei,n){F.ex(ring(out,og(w,hs,k)),zf-zb,ash,c,T,zb);F.ex(ring(og(w,hs,k,.34),og(w,hs,k)),.22,band,c,T,zf);
+function portal(F,c,w,hs,k,out,zf,zb,ei,n,fig=0){F.ex(ring(out,og(w,hs,k)),zf-zb,ash,c,T,zb);F.ex(ring(og(w,hs,k,.34),og(w,hs,k)),.22,band,c,T,zf);
  leavesOn(F,c,og(w,hs,k,.17).slice(1,-1),zf+.24,.42);
  const s=ei/n,dz=(zf-zb-.7)/n;for(let i=0;i<n;i++){const z1=zf-.15-i*dz;F.ex(ring(og(w,hs,k,-i*s+.02),og(w,hs,k,-(i+1)*s)),z1-zb,i%2?carve:pale,c,T,zb);if(i%2)leavesOn(F,c,og(w,hs,k,-(i+.5)*s).slice(1,-1),z1+.02,.3,carve);
   // shaft with a capital in each step of the splay
-  for(const q of[-1,1]){const p=F.p(c+q*(w/2-(i+.4)*s),T,z1+.1);cyl(.13,.13,hs,pale,p[0],T,p[2],7);cyl(.24,.13,.35,carve,p[0],T+hs-.3,p[2],7)}}
+  for(const q of[-1,1]){const p=F.p(c+q*(w/2-(i+.4)*s),T,z1+.1),y0=i<fig?5.5:0;cyl(.13,.13,hs-y0,pale,p[0],T+y0,p[2],7);if(y0){cyl(.15,.17,1.75,pale,p[0],T,p[2],7);cyl(.19,.19,.12,carve,p[0],T+1.45,p[2],8)}cyl(.24,.13,.35,carve,p[0],T+hs-.3,p[2],7)}}
  // moulded plinth of the splay
  for(const q of[-1,1])for(let i=0;i<n;i++)F.b(s+.25,1.5,.5,pale,c+q*(w/2-(i+.5)*s),T,zf-.35-i*dz)}
+const reliefG=new THREE.LatheGeometry([[.12,0],[.15,.7],[.05,.83],[.08,.93],[.001,1.05]].map(p=>new THREE.Vector2(...p)),5);
 const leavesOn=(F,c,P,z,s,m=soot)=>far(180,()=>{const L=[];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[d,e]=P[i],l=Math.hypot(d-a,e-b),n=Math.max(1,Math.round(l/s));for(let j=0;j<n;j++)L.push([...F.p(c+a+(d-a)*j/n,T+b+(e-b)*j/n,z),F.ry,s*.3,s*.3,.12])}inst(bud,m,L)});
 // steep gable over a portal: crockets up the slopes, coping, medallion
 function gable(F,c,hw,y0,y1,z,d){for(const s of[-1,1]){const l=Math.hypot(hw,y1-y0),a=Math.atan2(y1-y0,hw);F.g(new THREE.BoxGeometry(l+.3,.42,d+.3).rotateZ(-s*a),band,c+s*hw/2,(y0+y1)/2+.12,z+d/2);
@@ -55,7 +57,7 @@ function westFront(){const F=face(175.4,332.3,-PI/2),U=p=>(p-523)/13.8,Y=p=>T+(8
   if(ce){shrine(F,u,Y(385),2.05,1.15,2.7,3.6,band)}
   const a=F.p(u-w/2,0,0),b=F.p(u+w/2,0,3.3+k);solid(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[2],b[2]),T-3,hi)}
  // --- middle portal
- {const w=12.6,k=.85,hs=8.0,top=hs+rise(w,k),hw=6.8,yb=Y(668)-T,ya=Y(518)-T;portal(F,0,w,hs,k,[[-hw,0],[-hw,yb],[-6.6,yb],[0,ya],[6.6,yb],[hw,yb],[hw,0]],3.05,.2,2.1,6);gable(F,0,6.9,T+yb,T+ya,2.7,.5);
+ {const w=12.6,k=.85,hs=8.0,top=hs+rise(w,k),hw=6.8,yb=Y(668)-T,ya=Y(518)-T;portal(F,0,w,hs,k,[[-hw,0],[-hw,yb],[-6.6,yb],[0,ya],[6.6,yb],[hw,yb],[hw,0]],3.05,.2,2.1,6,5);gable(F,0,6.9,T+yb,T+ya,2.7,.5);
   const iw=w-4.2,ih=og(w,hs,k,-2.1);F.ex(ih,.3,pale,0,T,.1);
   // gable medallion with the arms of the See of New York between two shields; the crucifix on top
   {const y=Y(571);F.g(new THREE.TorusGeometry(1.05,.16,6,24),band,0,y,3.2);F.g(new THREE.CylinderGeometry(1,1,.12,24).rotateX(PI/2),recess,0,y,3.08);for(let i=0;i<8;i++){const a=i*PI/4;F.g(new THREE.TorusGeometry(.26,.06,4,8),pale,Math.cos(a)*.66,y+Math.sin(a)*.66,3.16)}F.b(.6,.8,.14,carve,0,y-.4,3.16);for(const s of[-1,1])F.ex([[-.4,.95],[.4,.95],[.4,.3],[0,-.2],[-.4,.3]],.16,carve,s*2.05,y-2.2,3.05);
@@ -66,10 +68,12 @@ function westFront(){const F=face(175.4,332.3,-PI/2),U=p=>(p-523)/13.8,Y=p=>T+(8
   for(const s of[-1,1]){const x=s*2.05,dh=5.6,dw=3.5,ah=rise(dw,.8);F.ex(ring(og(dw,dh+.75,.8,.3),og(dw,dh+.75,.8)),.75,carve,x,T,.4);F.fl(og(dw,dh+.75,.8),recess,x,T,.43);F.b(dw,.75,.3,pale,x,T+dh,.55);far(120,()=>{for(let i=0;i<9;i++)saint(...F.p(x-1.5+i*.375,T+dh+.03,.75),.66,pale,F.ry)});
    far(160,()=>{saint(...F.p(x,T+dh+.8,.55),1.7,pale,F.ry);for(const q of[-.8,.8])saint(...F.p(x+q,T+dh+.8,.52),1.15,pale,F.ry);for(let i=0;i<7;i++){const a=PI*(i+.5)/7;F.g(new THREE.TorusGeometry(.2,.07,4,8),carve,x+Math.cos(a)*1.55,T+dh+.8+Math.sin(a)*1.75,1.05)}});
    // bronze doors, 6 by 18 feet each: foliated frame and relief panels
-   for(const q of[-1,1]){const u=x+q*.84;F.b(1.64,dh-.1,.16,bronzeD,u,T+.05,.52);far(140,()=>{for(const e of[-.76,0,.76])F.b(.12,dh-.2,.1,bronzeD,u+e,T+.1,.63);const L=[];for(let r=0;r<=7;r++)F.b(1.6,.11,.1,bronzeD,u,T+.12+r*.74,.63);for(let r=0;r<7;r++)for(const e of[-.38,.38]){L.push([...F.p(u+e,T+.52+r*.74,.62),F.ry,.2,.24,.07]);L.push([...F.p(u+e+.1,T+.42+r*.74,.62),F.ry,.1,.16,.08])}inst(new THREE.OctahedronGeometry(1,0),bronzeD,L)})}}
-  F.b(.62,6.3,.7,pale,0,T,.75);F.b(.95,1.5,1,pale,0,T,.8);F.b(.8,.35,.9,carve,0,T+2.9,.85);saint(...F.p(0,T+3.25,1.25),2.3,pale,F.ry);F.b(.8,.5,.8,carve,0,T+5.7,.95);
+   for(const q of[-1,1]){const u=x+q*.84;F.b(1.64,dh-.1,.16,bronzeD,u,T+.05,.52);far(140,()=>{for(const e of[-.76,0,.76])F.b(.12,dh-.2,.1,bronzeD,u+e,T+.1,.63);const L=[];for(let r=0;r<=7;r++)F.b(1.6,.11,.1,bronzeD,u,T+.12+r*.74,.63);for(let r=0;r<7;r++)for(const e of[-.38,.38]){for(const d of[-.15,.02,.16])L.push([...F.p(u+e+d,T+.24+r*.74,.61),F.ry+d*2,.42+((r*3+d*20|0)%3)*.05,.42+((r*5+e*8+d*30|0)%3)*.06,.3])}inst(reliefG,bronzeD,L)})}}
+  F.b(.62,6.3,.7,pale,0,T,.75);F.b(.95,1.5,1,pale,0,T,.8);F.b(.8,.35,.9,carve,0,T+2.9,.85);figure(...F.p(0,T+3.25,1.2),2.3,pale,F.ry,1);F.b(.8,.5,.8,carve,0,T+5.7,.95);
   // the Portal of Paradise: tall figures down each jamb
-  for(const s of[-1,1])for(let i=0;i<5;i++){const x=s*(6.05-i*.36),z=2.75-i*.42,p=F.p(x,T+2.35,z);cyl(.24,.13,.55,carve,p[0],T+1.8,p[2],7);cyl(.12,.12,.4,pale,p[0],T+1.45,p[2],7);saint(...p,2.75,pale,F.ry+s*-.6);far(120,()=>cyl(.1,.27,.45,carve,p[0],T+5.2,p[2],6))}}
+  for(const s of[-1,1])for(let i=0;i<5;i++){const x=s*(6.05-i*.36),z=2.75-i*.42,p=F.p(x,T+2.35,z);cyl(.27,.15,.6,carve,p[0],T+1.75,p[2],8);figure(...p,2.72,pale,F.ry+s*-.55,i+(s>0?5:0));far(120,()=>{cyl(.1,.27,.4,carve,p[0],T+5.2,p[2],6)});
+   // smaller figures climb the arch above the capitals
+   far(120,()=>{for(const[dx,h]of[[.02,8.45],[.42,10]])saint(...F.p(s*(6.05-i*.36-dx),T+h,z+.12),1.25,pale,F.ry)})}}
  // --- the narrow bays either side of it: a low portal under a pierced parapet, flag on a corbel
  for(const s of[-1,1]){const c=s*11.55,w=4.4,k=.72,hs=7.1;portal(F,c,w,hs,k,[[-2.45,0],[-2.45,Y(655)-T],[2.45,Y(655)-T],[2.45,0]],2.6,.2,.95,3);F.ex(og(w,hs,k,-.95),.25,pale,c,T,.1);F.b(2.3,5,.14,teak,c,T+.05,.45);F.b(2.9,.45,.35,pale,c,T+5.05,.55);far(140,()=>{F.b(.06,5,.06,dark,c,T,.55);for(const y of[.9,2.4,3.9])for(const q of[-1,1]){F.b(.95,.09,.05,iron,c+q*.58,T+y,.54);F.b(.3,.3,.05,iron,c+q*.8,T+y-.1,.535)}for(const q of[-.7,0,.7])saint(...F.p(c+q,T+5.55,.5),1.3,pale,F.ry)});
   F.b(5,.5,2.9,band,c,Y(655)-.1,1.45);leaves(F,c-2.4,c+2.4,Y(655)-.2,2.9);parapet(F,c-2.4,c+2.4,Y(652),2.6,1.25);
@@ -92,8 +96,8 @@ function westFront(){const F=face(175.4,332.3,-PI/2),U=p=>(p-523)/13.8,Y=p=>T+(8
   const ry=Y(706);F.g(new THREE.CircleGeometry(1.35,20),hollow,c,ry,zb+.28);F.g(new THREE.TorusGeometry(1.4,.17,5,22),carve,c,ry,zb+.36);for(let i=0;i<6;i++){const a=i*PI/3;F.g(new THREE.TorusGeometry(.4,.07,4,10),pale,c+Math.cos(a)*.85,ry+Math.sin(a)*.85,zb+.36)}
   for(const q of[-1,1]){const x=c+q*1.35;F.ex(ring(og(2.2,5.3,.8,.22),og(2.2,5.3,.8)),.5,carve,x,T,zb+.2);F.fl(og(2.2,5.3,.8),recess,x,T,zb+.27);F.b(2,4.7,.14,teak,x,T+.05,zb+.36);F.b(2.2,.5,.25,pale,x,T+4.75,zb+.4);far(140,()=>{F.b(.06,4.7,.05,dark,x,T,zb+.46);for(const y of[.8,2.2,3.6])for(const e of[-.5,.5])F.b(.8,.09,.05,iron,x+e,T+y,zb+.45);saint(...F.p(x,T+5.3,zb+.4),1.3,pale,F.ry)});
    // figures carved on the north; the south portal still has its uncut blocks
-   for(let i=0;i<3;i++){const p=F.p(c+q*(4.05-i*.4),T+2.2,2.55+dz-i*.45);if(s<0)saint(...p,2.4,pale,F.ry-q*.6);else F.b(.5,2,.45,pale,c+q*(4.05-i*.4),T+2.5,2.5+dz-i*.45);F.b(.42,.6,.42,carve,c+q*(4.05-i*.4),T+1.6,2.5+dz-i*.45)}}
-  F.b(.5,5.6,.5,pale,c,T,zb+.5);F.b(.75,1.4,.75,pale,c,T,zb+.55);saint(...F.p(c,T+2.6,zb+.95),1.9,pale,F.ry);
+   for(let i=0;i<3;i++){const p=F.p(c+q*(4.05-i*.4),T+2.2,2.55+dz-i*.45);if(s<0)figure(...p,2.4,pale,F.ry-q*.6,i);else F.b(.5,2,.45,pale,c+q*(4.05-i*.4),T+2.5,2.5+dz-i*.45);F.b(.42,.6,.42,carve,c+q*(4.05-i*.4),T+1.6,2.5+dz-i*.45)}}
+  F.b(.5,5.6,.5,pale,c,T,zb+.5);F.b(.75,1.4,.75,pale,c,T,zb+.55);figure(...F.p(c,T+2.6,zb+.95),1.9,pale,F.ry,2);
   F.b(9.4,.5,2.7+dz-zb,band,c,Y(609),(2.7+dz+zb)/2);gallery(F,c-4.6,c+4.6,Y(605),4.6,zb,5);course(F,c-4.6,c+4.6,Y(540),zb,.5);towerStage(F,zb,c,s>0)}
  // --- cornice along the top, and the stepped gable of the nave behind it
  for(const[a,b,z]of[[-24.9,-16.4,.1],[-13.8,13.8,1],[16.4,24.9,.9]]){F.b(b-a,1.2,.7,ash,(a+b)/2,Y(282),z);course(F,a,b,Y(274),z,.55,soot)}

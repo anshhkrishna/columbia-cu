@@ -5,7 +5,7 @@ import {THREE,add,stone,terrain} from '../kit.js';
 // kerbs. The survey puts them at 133.6 and 151.8; they are drawn a little closer in so that the lamps and parked cars main.js makes stand on the right side of them.
 export const KW=134.5,KE=151.3,WW=128,EE=158;
 // lanes, west to east: parking, southbound bikes, southbound, turn lane or striped median, northbound, bikes, parking
-export const B0=137.25,B1=138.45,YA=140.6,YB=143.4,N0=147,N1=148.2;
+export const B0=137.25,B1=138.3,YA=141.2,YB=144.2,N0=147.1,N1=148.2;
 // side streets: [name, z of north kerb, z of south kerb, opens west, opens east, traffic W>E 1 or E>W -1 or both 0]
 export const ST=[['W 121 ST',-402.7,-393.2,1,1,-1],['W 120 ST',-323,-303.7,1,1,0],['W 119 ST',-243.3,-234.6,0,1,-1],['W 118 ST',-163.8,-156.2,0,1,1],['W 116 ST',-1,14.2,0,1,0],['W 115 ST',87.1,96,0,1,1],['W 114 ST',167.5,177.1,1,1,1],['W 113 ST',247.1,257.1,1,1,-1],['W 112 ST',327,336.3,1,0,1]];
 // crosswalks over the avenue: [z0, z1 at the west kerb, z0, z1 at the east kerb]
@@ -26,7 +26,7 @@ export const lay=(m,lift=.03)=>{const C=new Map(),get=z=>{const k=Math.floor(z/6
   l:(P,w)=>{for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L*w/2,nz=(b[0]-a[0])/L*w/2;q([a[0]+nx,a[1]+nz],[a[0]-nx,a[1]-nz],[b[0]-nx,b[1]-nz],[b[0]+nx,b[1]+nz])}},
   // a dashed line along the avenue at x
   d:(x,z0,z1,w,on,off)=>{for(let z=z0;z<z1-.2;z+=on+off)q([x-w/2,z],[x+w/2,z],[x+w/2,Math.min(z1,z+on)],[x-w/2,Math.min(z1,z+on)])},
-  disc:(x,z,r)=>{for(let i=0;i<5;i++){const y0=-r+i*r*.4,y1=y0+r*.4,h=y=>Math.sqrt(Math.max(.0004,r*r-y*y));q([x-h(y0),z+y0],[x+h(y0),z+y0],[x+h(y1),z+y1],[x-h(y1),z+y1])}},
+  disc:(x,z,r)=>{for(let i=0;i<8;i++){const y0=-r*Math.cos(i*Math.PI/8),y1=-r*Math.cos((i+1)*Math.PI/8),h=y=>Math.sqrt(Math.max(.0004,r*r-y*y));q([x-h(y0),z+y0],[x+h(y0),z+y0],[x+h(y1),z+y1],[x-h(y1),z+y1])}},
   done:()=>{for(const c of C.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setIndex(c.I);add(g,m,143,0,c.o,{noShadow:true})}}}};
 export const over=(m,k=2)=>{m.polygonOffset=true;m.polygonOffsetFactor=-k;m.polygonOffsetUnits=-k;return m};
 // ---- a sheet of small pictures sharing one texture. cell(w,h,draw) returns its uv box; panel(cell,...) hangs it on a wall facing +z turned by ry

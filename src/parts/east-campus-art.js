@@ -2,7 +2,7 @@
 // and the skin is pulled off the resulting solid. Positions from the 2024 ortho, forms from photographs.
 import {THREE,add,box,cyl,lathe,solid,gran,step,dkb,stone,plain} from '../kit.js';
 const B=4.33,W=-Math.PI/2;
-const verd=stone(3,'#646b62',{k:.7,bump:.7,rough:.58,metal:.15,flood:.06}),moss=stone(3,'#7f8871',{k:.45,bump:.35,rough:.5,metal:.15,flood:.04}),
+const verd=stone(3,'#7d8379',{k:.9,bump:.9,rough:.62,metal:.05,flood:.06}),moss=stone(3,'#7f8871',{k:.45,bump:.35,rough:.5,metal:.15,flood:.04}),
  black=stone(3,'#4c5450',{k:.5,bump:.7,rough:.55,metal:.2,flood:.05}),polished=plain('#3a2c1f',.24,.72);
 // L: [ax,ay,az,ra, bx,by,bz,rb, k?] capsules. A negative ra carves. h grid step, K blend width, ro surface lump height.
 function blob(L,h,K,ro=0){
@@ -27,6 +27,11 @@ function blob(L,h,K,ro=0){
 // a limb through points [x,y,z,r]
 const limb=(...P)=>P.slice(1).map((p,i)=>[...P[i],...p]);
 
+// Lipchitz's modelling: every heavy form is a cluster of blunt swellings with hard creases between them
+const knots=L=>{const R=[];L.forEach((q,i)=>{R.push(q);const l=Math.hypot(q[4]-q[0],q[5]-q[1],q[6]-q[2]);if(q[3]<.25||l<.3)return;const n=q[3]>.55?5:3;
+ for(let k=0;k<n;k++){const t=(k+.5)/n,r=q[3]+(q[7]-q[3])*t,a=k*2.4+i*1.7,u=[Math.sin(a*1.3)*.5,Math.cos(a),Math.sin(a)*(i%2?1:-1)],m=Math.hypot(...u),c=[0,1,2].map(e=>q[e]+(q[4+e]-q[e])*t+u[e]/m*r*.8),d=[0,1,2].map(e=>(q[4+e]-q[e])/l*r*.42);
+  R.push([c[0]-d[0],c[1]-d[1],c[2]-d[2],r*.5,c[0]+d[0],c[1]+d[1],c[2]+d[2],r*.32,.012])}});return R};
+
 // Lipchitz, Bellerophon Taming Pegasus, 1964-77. The horse is thrown on its back over the man who has the rope round it. +x is south, +z faces the plaza.
 function pegasus(){
  lathe([[0,0],[.66,0],[.62,.5],[.74,3.2],[1.34,3.42],[1.38,3.56],[1.3,3.66],[0,3.66]],verd,164.8,10.8,-34.05,28);
@@ -50,13 +55,17 @@ function pegasus(){
  ...limb([.35,4.6,0,.55],[.62,5.3,0,.44],[.82,5.9,.05,.42],[.8,6.45,.05,.3],[.68,6.95,.05,.14]),...limb([.85,5.95,.1,.38],[1.2,5.62,.15,.28],[1.3,5.35,.18,.22]),
  // mane, thrown back in clumps
  ...limb([.25,5.2,0,.34],[-.15,5.6,0,.26],[-.62,5.72,0,.2],[-.75,6.02,0,.07]),...limb([.4,5.6,.1,.3],[-.1,6,.1,.23],[-.45,6.3,.1,.07]),...limb([.6,5.9,-.1,.3],[.15,6.4,-.1,.21],[.05,6.85,-.1,.07]),...limb([.7,6.2,.1,.28],[.38,6.75,.1,.17],[.35,7.15,.1,.06]),
+ // hooves, flared and cut off flat; the eagle-like locks at the crown; toes gripping the base
+ [-4.2,2.92,.66,.36,-4.62,2.7,.62,.3],[-3.85,3.7,-.6,.34,-4.25,3.6,-.6,.27],[4.3,2.12,.55,.17,4.62,2,.5,.24],[4.25,1.02,.5,.18,4.55,.86,.48,.25],
+ ...limb([.5,6.3,-.12,.22],[.2,6.95,-.15,.17],[.42,7.5,-.15,.05]),...limb([.75,6.7,.15,.2],[.62,7.2,.15,.15],[.8,7.62,.12,.04]),...limb([.1,5.35,.25,.24],[-.45,5.45,.32,.17],[-.7,5.75,.3,.05]),
+ ...limb([1.35,3.95,.35,.3],[1.95,4.1,.42,.18],[2.25,4.42,.4,.05]),...limb([1.5,3.45,.45,.28],[2.1,3.6,.5,.18],[2.45,3.86,.5,.05]),...limb([1.7,3.05,.5,.26],[2.15,3.05,.62,.18],[2.5,3.25,.62,.05]),
  ];
  // the rope, coiled round the chest
  for(let i=0;i<5;i++){const y=4.15-i*.42,x=.75+i*.17;L.push(...limb([x-.52,y+.12,.62,.13],[x,y-.02,.88,.15],[x+.55,y-.12,.6,.13]).map(q=>[...q,.05]))}
  // wings: long feathers in fans
  for(let i=0;i<6;i++){const u=i*.2;L.push(...limb([-.95+u*.1,3.1,.75-.02*i,.24],[-1.5+u*.45,2.35,.98-.05*i,.2],[-2.12+u*1.05,1.42-.1*Math.sin(i),.95-.08*i,.12]).map(q=>[...q,.05]))}
  for(let i=0;i<4;i++)L.push([1.05,1.45,.75,.24,1.35-.04*i,.32+i*.3,.85,.19,.05]);
- add(blob(L,.09,.085,.02),verd,164.8,14.44,-34.05,{ry:W})}
+ add(blob(knots(L),.09,.04,.02),verd,164.8,14.44,-34.05,{ry:W})}
 
 // Moore, Three Way Piece: Points, 1967. Three blunt points above, three standing on their tips below.
 function moore(){
@@ -64,7 +73,7 @@ function moore(){
  [-.3,1.05,0,.52,.45,1,-.05,.56],[-.4,1.1,.12,.5,-1.05,1.2,.34,.26],[-1.05,1.2,.34,.26,-1.16,.98,.3,.13],[-.35,1.25,-.05,.46,-.56,1.86,-.12,.07],[.35,1.15,0,.5,.74,1.62,.12,.3],[.6,.9,-.1,.52,1.06,.9,-.2,.32],
  [-.3,.85,.05,.58,-.5,.02,.14,.07],[.5,.8,.02,.6,.68,.02,.14,.08],[.1,.85,-.4,.55,.12,.02,-.7,.08],[.12,1.05,-.45,.46,.2,1.45,-1.02,.16],[.1,.0,.62,-.3,.1,.12,-.1,-.2],[.05,1.62,.62,-.36,.12,1.7,.1,-.14]];
  lathe([[0,0],[1.12,0],[1.16,.03],[1.16,.93],[1.1,1],[0,1]],step,x,B,z,48);solid(x-1.05,x+1.05,z-1.05,z+1.05,B,B+2.8);
- add(blob(L,.045,.2),moss,x,B+.98,z,{ry:.75})}
+ add(blob(L,.06,.2),moss,x,B+.98,z,{ry:.75})}
 
 // Bakalar, Life Force, 1988: a polished ring with a deep dished eye on one stalk. It stands on the lawn itself.
 function lifeForce(){
@@ -81,5 +90,5 @@ function tightrope(){
  const L=[...man([0,0,0],[[[-.12,0,.3],[-.1,.48,.22]],[[.14,0,-.34],[.12,.48,-.06]]],[[[-.42,1.22,.02],[-.72,1.02,.08]],[[.44,1.26,.04],[.74,1.04,.1]]],.02),
   ...man([.03,1.52,0],[[[-.13,0,-.02],[-.13,.47,.06]],[[.15,0,0],[.12,.47,.05]]],[[[-.47,1.5,0],[-.78,1.36,.02]],[[.42,1.62,0],[.6,1.9,.02]]],-.02)];
  cyl(.4,.72,1.15,step,x,B,z,4,{ry:Math.PI/4});box(.62,.06,.62,dkb,x,B+1.15,z);solid(x-.5,x+.5,z-.5,z+.5,B,B+1.3);
- add(blob(L,.036,.05,.008),black,x,B+1.2,z,{ry:.9,s:[1.12,1.12,1.12]})}
+ add(blob(L,.042,.05,.008),black,x,B+1.2,z,{ry:.9,s:[1.12,1.12,1.12]})}
 export default function build(){pegasus();moore();lifeForce();tightrope()}

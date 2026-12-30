@@ -1,7 +1,7 @@
 // St. John the Divine, east part: the rough unfinished crossing under its tile dome, the choir and apse, the ring of chapels, the glass-ended north transept.
-import {THREE,add,box,cyl,bar,sphere,inst,far,glass,brick as brickR} from '../kit.js';
-import {ash,pale,carve,soot,band,recess,hollow,lead,leadC,seam,rough,rough2,stucco,domeM,domeR,verd,zinc,rise,og,flat,solidG,ring,face,facet,win,spire,saint,shrine,leaves,course,parapet} from './st-john-kit.js';
-const PI=Math.PI;
+import {THREE,add,box,cyl,bar,sphere,inst,far,glass,stone} from '../kit.js';
+import {ash,pale,carve,soot,band,recess,hollow,lead,leadC,seam,rough,rough2,crag,foot,gutter,stucco,domeM,domeR,verd,zinc,rise,og,flat,solidG,ring,face,facet,win,spire,saint,shrine,leaves,course,parapet} from './st-john-kit.js';
+const PI=Math.PI,oldBrick=stone(0,'#5b4036',{scale:.42});
 // flat sheet through 3D points (a roof plane), facing up
 const sheet=(P,m)=>{const p=[],n=[],A=new THREE.Vector3(...P[0]),B=new THREE.Vector3(...P[1]),C=new THREE.Vector3(...P[2]);const N=B.clone().sub(A).cross(C.clone().sub(A)).normalize(),up=N.y>0;if(!up)N.negate();for(let i=1;i<P.length-1;i++)for(const q of up?[P[0],P[i],P[i+1]]:[P[0],P[i+1],P[i]]){p.push(...q);n.push(N.x,N.y,N.z)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));return add(g,m,0,0,0)};
@@ -50,14 +50,14 @@ function choir(){const A=[322.2,45.2,332.4],W=[296.3,45.2,332.4],e=31.35;
  bar(W,A,.16,verd,6);box(.5,.5,.5,verd,296.3,44.6,332.4);
  // Gabriel with his trumpet, facing east
  cyl(.35,.6,.9,verd,322.2,44.7,332.4,8);saint(322.2,45.5,332.4,2.9,verd,PI/2);bar([322.4,47.9,332.4],[323.9,48.5,332.4],.07,verd);for(const s of[-1,1])add(solidG([[0,0],[1,.3],[.9,1.7],[.2,1.2]],.08),verd,321.9,46.6,332.4,{ry:PI/2+s*1.9,rz:.1});
- const wall=(F,w,lit,y0)=>{F.g(solidG(ring([[-w/2,0],[-w/2,30.6-y0],[w/2,30.6-y0],[w/2,0]],og(w*.7,30-y0-rise(w*.7,.8)-1,.8,.2)),.5),ash,0,y0,.02);win(F,0,y0+.3,w*.66,29.2-y0,{k:.8,type:lit||3,d:.42,z:.02,e:.2});course(F,-w/2,w/2,30.4,.02,.7,soot);far(300,()=>{for(let x=-w/2+.4;x<w/2;x+=.75)F.b(.28,.6,.5,band,x,29.85,.35)});for(const s of[-1,1]){const y=y0+(30-y0)*.86;F.ex([[-.35,.8],[.35,.8],[.35,.2],[0,-.2],[-.35,.2]],.14,carve,s*w*.4,y,.52)}};
+ const wall=(F,w,lit,y0)=>{F.g(solidG(ring([[-w/2,0],[-w/2,30.6-y0],[w/2,30.6-y0],[w/2,0]],og(w*.7,30-y0-rise(w*.7,.8)-1,.8,.2)),.5),crag,0,y0,.02);F.ex(ring(og(w*.7,30-y0-rise(w*.7,.8)-1,.8,.62),og(w*.7,30-y0-rise(w*.7,.8)-1,.8,.2)).filter(p=>p[1]>1),.6,ash,0,y0,.02);win(F,0,y0+.3,w*.66,29.2-y0,{k:.8,type:lit||3,plate:1,d:.42,z:.02,e:.2});course(F,-w/2,w/2,30.4,.02,.7,soot);far(300,()=>{for(let x=-w/2+.4;x<w/2;x+=.75)F.b(.28,.6,.5,band,x,29.85,.35)});for(const s of[-1,1]){const y=y0+(30-y0)*.86;F.ex([[-.35,.8],[.35,.8],[.35,.2],[0,-.2],[-.35,.2]],.14,carve,s*w*.4,y,.52)}};
  for(const[z,ry]of[[348.1,0],[316.4,PI]])for(const[a,b]of[[298.7,304.9],[307.9,314.4],[318.1,324.6]]){wall(face((a+b)/2,z,ry),b-a,a>300?4:3,15.4)}
- for(let i=0;i<5;i++){const F=facet(AP[i],AP[i+1],AC);wall({...F,...face(F.p(0,0,.42)[0],F.p(0,0,.42)[2],F.ry)},F.w-2.6,2,12.8)}
+ for(let i=0;i<5;i++){const F=facet(AP[i],AP[i+1],AC);wall({...F,...face(F.p(0,0,.42)[0],F.p(0,0,.42)[2],F.ry)},F.w-2.6,3,12.8)}
  // buttresses at the turns of the apse: figures of saints, gabled turrets with verdigris finials
- for(const p of AP){const d=Math.hypot(p[0]-AC[0],p[1]-AC[1]),nx=(p[0]-AC[0])/d,nz=(p[1]-AC[1])/d,ry=Math.atan2(nx,nz),F=face(p[0]+nx*.55,p[1]+nz*.55,ry);F.b(1.7,18,1.9,ash,0,12,0);F.b(1.9,.4,2.2,band,0,23.6,.1);shrine(F,0,24,1.35,1.2,3,1.6,band,1);F.b(1.5,3.4,1.5,ash,0,30,0);for(const q of[0,1,2,3])F.g(solidG([[-.85,0],[.85,0],[0,1.6]],.15),band,Math.sin(q*PI/2)*.72,33.2,Math.cos(q*PI/2)*.72,{ry:ry+q*PI/2});spire(p[0]+nx*.55,33.6,p[1]+nz*.55,1.35,3.8,band,ry);sphere(.26,verd,p[0]+nx*.55,37.6,p[1]+nz*.55);cyl(.05,.05,1,verd,p[0]+nx*.55,37.4,p[1]+nz*.55,6)}
+ for(const p of AP){const d=Math.hypot(p[0]-AC[0],p[1]-AC[1]),nx=(p[0]-AC[0])/d,nz=(p[1]-AC[1])/d,ry=Math.atan2(nx,nz),F=face(p[0]+nx*.55,p[1]+nz*.55,ry);F.b(1.7,18,1.9,crag,0,12,0);F.b(1.9,.4,2.2,band,0,23.6,.1);shrine(F,0,24,1.35,1.2,3,1.6,band,1);F.b(1.5,3.4,1.5,crag,0,30,0);for(const q of[0,1,2,3])F.g(solidG([[-.85,0],[.85,0],[0,1.6]],.15),band,Math.sin(q*PI/2)*.72,33.2,Math.cos(q*PI/2)*.72,{ry:ry+q*PI/2});spire(p[0]+nx*.55,33.6,p[1]+nz*.55,1.35,3.8,band,ry);sphere(.26,verd,p[0]+nx*.55,37.6,p[1]+nz*.55);cyl(.05,.05,1,verd,p[0]+nx*.55,37.4,p[1]+nz*.55,6)}
  // the two crenellated stair turrets with figures round their feet, and the brick chimneys
- for(const z of[347.9,316.6]){const x=316.4;cyl(1.65,1.65,22,ash,x,14.2,z,8);cyl(1.95,1.65,.7,carve,x,29.4,z,8);cyl(2,2,.5,soot,x,30,z,8);cyl(1.95,1.95,.6,band,x,35.4,z,8);for(let i=0;i<8;i++){const a=(i+.5)*PI/4;box(.75,1,.4,ash,x+Math.sin(a)*1.65,36,z+Math.cos(a)*1.65,{ry:a});const F=face(x,z,a);F.fl(og(.6,2.2),hollow,0,31.4,1.56);if(i%2===0)saint(x+Math.sin(a)*1.9,26,z+Math.cos(a)*1.9,2.4,carve,a)}
-  const c=z>332?348.6:315.9;box(2.1,18.5,2.1,brickR,306.4,14.4,c);box(2.4,.4,2.4,band,306.4,32.9,c);box(1.5,.5,1.5,soot,306.4,33.3,c)}}
+ for(const z of[347.9,316.6]){const x=316.4;cyl(1.65,1.65,22,crag,x,14.2,z,8);cyl(1.95,1.65,.7,carve,x,29.4,z,8);cyl(2,2,.5,soot,x,30,z,8);cyl(1.95,1.95,.6,band,x,35.4,z,8);for(let i=0;i<8;i++){const a=(i+.5)*PI/4;box(.75,1,.4,ash,x+Math.sin(a)*1.65,36,z+Math.cos(a)*1.65,{ry:a});const F=face(x,z,a);F.fl(og(.6,2.2),hollow,0,31.4,1.56);if(i%2===0)saint(x+Math.sin(a)*1.9,26,z+Math.cos(a)*1.9,2.4,carve,a)}
+  const c=z>332?348.6:315.9;box(1.9,18.5,1.9,oldBrick,306.4,14.4,c);far(400,()=>{for(let y=14.6;y<32.6;y+=.62)box(2.06,.3,2.06,oldBrick,306.4,y,c)});box(2.4,.4,2.4,band,306.4,32.9,c);box(1.5,.5,1.5,soot,306.4,33.3,c)}}
 
 // ---- the seven chapels of the tongues, and the walls between them
 const CH=[ // outline runs with outward walls of each chapel: [centre, points, window sill]
@@ -67,15 +67,19 @@ const CH=[ // outline runs with outward walls of each chapel: [centre, points, w
  [[342.4,344.6],[[347.5,341.6],[349.9,345.6],[347.1,350.3],[342.1,350.4]]],
  [[334,353],[[340.1,352.4],[340.1,357],[335.2,360.15],[331.6,358.65],[329.4,356.2],[327.9,352.8]]]];
 function chapels(){CH.forEach(([c,P],n)=>{const mid=n===2,top=mid?12.3:11;for(let i=0;i<P.length-1;i++){const F=facet(P[i],P[i+1],c),w=F.w,big=mid&&i===1;
-   win(F,0,big?-1:-.5,big?5.4:Math.min(2.6,w*.52),big?10.6:8.6,{k:.9,type:big?5:mid?3:2,d:.45,e:.28});course(F,-w/2,w/2,top-.6,0,.4);far(400,()=>{for(let x=-w/2+.35;x<w/2;x+=1.1)F.b(.6,.6,.35,ash,x,top+.1,.1)});course(F,-w/2,w/2,-2.2,0,.35);F.b(w+.1,.5,.6,band,0,-6.2,.2)}
+   win(F,0,big?-1:-.5,big?5.4:Math.min(2.6,w*.52),big?10.6:8.6,{k:n===4?.5:.9,type:big?5:mid||n===4?3:2,d:.45,e:.28,plate:big});course(F,-w/2,w/2,top-.6,0,.4);if(!mid){F.b(w+.5,.16,.95,gutter,0,top+.42,.3);far(300,()=>{for(let x=-w/2+.3;x<w/2;x+=.52)F.b(.2,.34,.55,carve,x,top+.08,.28)})}
+   // small lights of the crypt
+   if(w>2.8&&!big)far(300,()=>{F.fl(og(.8,1.3),lead,0,-5.4,.05);F.ex(ring(og(.8,1.3,1,.2),og(.8,1.3)),.2,ash,0,-5.4,0)});course(F,-w/2,w/2,-2.2,0,.35);F.b(w+.1,.5,.6,band,0,-6.2,.2)}
   for(const p of P){const d=Math.hypot(p[0]-c[0],p[1]-c[1]),nx=(p[0]-c[0])/d,nz=(p[1]-c[1])/d,ry=Math.atan2(nx,nz),x=p[0]+nx*.3,z=p[1]+nz*.3;box(1,21,1.3,ash,x,-12,z,{ry});box(1.15,.35,1.6,band,x,1.6,z,{ry});box(1.15,.35,1.6,band,x,9,z,{ry});add(solidG([[-.6,0],[.6,0],[0,1.2]],1.2),band,x-nx*.6,9.3,z-nz*.6,{ry});spire(x,10.2,z,.75,3,band,ry)}});
  // St. Saviour's gable, the Christ Child in it, a cross on top
  {const F=face(352.9,332.5,PI/2);F.g(solidG([[-6,0],[6,0],[0,4.6]],.7),ash,0,12.2,-.35);for(const s of[-1,1])F.g(new THREE.BoxGeometry(7.6,.35,1).rotateZ(-s*.654),band,s*3,14.7,0);shrine(F,0,12.4,.7,.8,1.6,1,carve,1);F.b(.22,2,.22,carve,0,16.8,0);F.b(1.1,.22,.22,carve,0,17.9,0);for(const x of[-3.5,3.5])saint(...F.p(x,3,.5),2.2,pale,F.ry);for(const x of[-1.6,0,1.6])saint(...F.p(x,-3.4,.4),1.9,pale,F.ry)}
  // foundations: the ground falls away to Morningside Drive below the chapels
- for(const[c,P]of CH)for(let i=0;i<P.length-1;i++){const F=facet(P[i],P[i+1],c);F.b(F.w+.8,16,.5,rough,0,-22.3,.1);F.b(F.w+1,.35,.8,band,0,-6.5,.2)}
+ for(const[c,P]of CH)for(let i=0;i<P.length-1;i++){const F=facet(P[i],P[i+1],c);F.b(F.w+.8,16,.5,foot,0,-22.3,.1);F.b(F.w+1,.35,.8,band,0,-6.5,.2)}
  // St. James's (south) and St. Ansgar's (north) chapels: broad windows under a battlemented parapet
- for(const[F,x0,x1,y]of[[face(316.1,365.5,.0145),-9.6,9.6,12.3],[face(314.4,299.87,PI+.0155),-8.3,8.3,12.9]]){const q=(x1-x0)/3;for(let i=0;i<3;i++){const x=x0+(i+.5)*q;win(F,x,-3.4,q*.6,12.4,{k:.95,type:4,d:.5,e:.34})}
+ for(const[F,x0,x1,y]of[[face(316.1,365.5,.0145),-9.6,9.6,12.3],[face(314.4,299.87,PI+.0155),-8.3,8.3,12.9]]){const q=(x1-x0)/3;for(let i=0;i<3;i++){const x=x0+(i+.5)*q;win(F,x,-3.4,q*.6,12.4,{k:.95,type:4,d:.5,e:.34,plate:1})}
   for(let i=0;i<=3;i++){const x=x0+i*q;F.b(1.1,23,1.3,ash,x,-15.5,.5);F.b(1.3,.4,1.6,band,x,2,.6);F.b(1.1,2.8,.8,ash,x,7.5,.3);F.g(solidG([[-.65,0],[.65,0],[0,1.3]],1.1),band,x,10.2,-.2);shrine(F,x,3,.95,.8,2.6,1.4,band,1)}
-  course(F,x0,x1,y-1.4,0,.45);course(F,x0,x1,-4.4,0,.4);far(500,()=>{for(let x=x0+.5;x<x1;x+=1.3)F.b(.75,.85,.4,ash,x,y,0)});F.b(x1-x0,.2,.5,band,(x0+x1)/2,y-.1,0)}
+  course(F,x0,x1,y-1.4,0,.45);course(F,x0,x1,-4.4,0,.4);if(y>12.5)parapet(F,x0,x1,y,0,1.15,ash);else far(500,()=>{for(let x=x0+.5;x<x1;x+=1.3)F.b(.75,.85,.4,ash,x,y,0)});F.b(x1-x0,.2,.5,band,(x0+x1)/2,y-.1,0)}
+ // the low vestry at the east end of St. Ansgar's
+ {const F=face(325.25,302.75,PI/2);win(F,0,-2.6,1.5,6.2,{k:.95,type:1,d:.35});course(F,-2.2,2.2,-4.4,0,.4)}
  {const F=face(306.25,361,-PI/2);win(F,0,-3.4,4,12.4,{k:.95,type:4});course(F,-4,4,10.9,0,.4)}}
 export default function build(){crossing();transept();choir();chapels()}

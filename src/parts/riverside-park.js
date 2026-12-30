@@ -1,7 +1,7 @@
 // Sakura Park (Olmsted Brothers, 1934): two linden walks joined by a loop at the north, a lawn of cherry trees with a bandstand at its head, the buttressed
 // retaining wall above Claremont Avenue, General Butterfield by Gutzon Borglum (1918) and the stone lantern given by Tokyo in 1960.
 import {THREE,add,box,cyl,inst,far,fence,bench,hedge,solid,addSolid,slabs,terrain,groundAt,step,iron,gran,hedgeM,lines,stone,range} from '../kit.js';
-import {F,grey,greyT,greyD,slate,terne,seam,verd,bz,blackI,octG,cylG,pyrG,ext,parkLamps,bushes,blob} from './riverside-kit.js';
+import {seat,F,grey,greyT,greyD,slate,terne,seam,verd,bz,blackI,octG,cylG,pyrG,ext,parkLamps,bushes,blob} from './riverside-kit.js';
 const PI=Math.PI,E=PI/2,BX=-267,BZ=-583.8;
 export const drop=[[BX,BZ]];
 const lerp=(L,z)=>{if(z<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(z<=L[i][0]){const[a,p]=L[i-1],[b,q]=L[i];return p+(q-p)*(z-a)/(b-a)}return L[L.length-1][1]};
@@ -39,7 +39,7 @@ const south=()=>{ // 122nd Street front: two low walls with a hedge between, bro
  for(const[a,b]of[[-299,-287.4],[-282.4,-253]])hedge(a,-494.1,b,-491.7,.95);
  for(const x of[-284.8,-250.6]){for(let i=0;i<3;i++)box(3.3,.16,.42,step,x,terrain(x,-492.9)-.04+.01*i,-492.2-i*.7);for(const s of[-1,1]){const y=terrain(x+s*1.9,-491.2);box(.75,1.35,.75,wallM,x+s*2,y-.2,-491.2);box(.95,.18,.95,greyT,x+s*2,y+1.15,-491.2)}}
  // iron fence on the Drive, open at the three path mouths
- far(240,()=>{for(const[a,b]of[[-622,-619],[-615.6,-586.8],[-582.4,-507.4],[-503,-491.4]])fence([[-300.3,a],[-300.3,(a+b)/2],[-300.3,b]],{h:1.05,gap:.3,base:.22})})};
+ far(240,()=>{for(const[a,b]of[[-622,-619],[-615.6,-586.8],[-582.4,-507.4],[-503,-491.4]])fence([[-300.3,a],[-300.3,(a+b)/2],[-300.3,b]],{h:1.05,gap:.3,base:.22,finial:false})})};
 const bandstand=()=>{const f=F(BX,BZ,0),y=-4.95,fl=-4.3,ev=-.35,r=3.25;
  f.g(octG,grey,0,y-.1,0,[4.5,.55,4.5]);f.g(octG,greyT,0,y+.3,0,[4.05,.4,4.05]);f.g(octG,step,0,fl-.12,0,[3.7,.24,3.7]);
  for(let i=0;i<8;i++){const a=(i+.5)*PI/4,x=r*Math.sin(a),z=r*Math.cos(a),q=f.p(x,0,z);f.g(cylG,blackI,x,fl+2,z,[.075,4,.075]);f.g(octG,blackI,x,fl+.18,z,[.16,.36,.16]);f.g(octG,blackI,x,ev-.15,z,[.15,.2,.15]);solid(q[0]-.12,q[0]+.12,q[2]-.12,q[2]+.12,fl-1,ev);
@@ -60,5 +60,5 @@ const toro=()=>{const x=-280.8,z=-511.5,y=groundAt(x,z).h,f=F(x,z,.2),m=greyD; /
  const hx=(r,h,yy,r2=r)=>add(new THREE.CylinderGeometry(r2,r,h,6),m,x,yy+h/2,z,{ry:.2});hx(.75,.25,y-.05);hx(.55,.3,y+.2,.4);hx(.24,1.35,y+.5,.21);hx(.28,.1,y+1.1);hx(.25,.28,y+1.82,.6);hx(.6,.14,y+2.1);hx(.36,.55,y+2.24);hx(.95,.42,y+2.79,.2);add(sph,m,x,y+3.32,z,{s:[.15,.2,.15]});
  far(80,()=>{for(let i=0;i<6;i++){const h=F(x,z,.2+PI/6+i*PI/3);h.b(.22,.32,.03,blackI,0,y+2.35,.315)}});solid(x-.6,x+.6,z-.6,z+.6,y-1,y+3)};
 export default function build(){wall();bushes(LV,'#35502a',.34);south();bandstand();butterfield();toro();
- far(220,()=>{for(let z=-572;z<=-512;z+=10){for(const[x,r]of[[-286.8,E],[-281.6,-E],[-252.8,E],[-247.9,-E]])bench(x,z,r)}});
+ far(220,()=>{for(let z=-572;z<=-512;z+=10){for(const[x,r]of[[-286.8,E],[-281.6,-E],[-252.8,E],[-247.9,-E]])seat(x,z,r)}});
  parkLamps([...[-575,-552,-529,-508].flatMap(z=>[[-282.4,z],[-252.4,z]]),[-279,-606],[-255.5,-605.6],[-272,-589.3],[-298.5,-503],[-298.5,-587]])}

@@ -2,7 +2,7 @@
 // arcade at the foot and a loggia at the top, under a green standing-seam hip roof that hides the plant; lower wings with brick panels
 // either side, and a steel bridge from each wing to its neighbour.
 import {THREE,add,box,cyl,bar,solid,range,rail,far,copper,iron,dark,globe,alu,addSolid,lines} from '../kit.js';
-import {L,P,S,F,sig,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,flat,dimG,litG,seam,fan} from './mudd-kit.js';
+import {L,A,P,S,F,sig,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,flat,dimG,litG,seam,fan} from './mudd-kit.js';
 export const CX=10.15;const HW=20.45,Z0=-292.2,Z1=-257.8,G=3.718,E=37.9,FL=[9.05,13.05,17.05,21.05,25.05],WT=36;
 const pale=lime;
 function front(f,north){const H=[],bay=i=>(i-5)*G;
@@ -16,11 +16,13 @@ function front(f,north){const H=[],bay=i=>(i-5)*G;
  if(!north){pw(f,-HW,HW,8.2,E,H,pale);
   // arcade: ten piers, wide end walls, a thin projecting lintel; lobby glass 3.2 m back
   for(let i=1;i<=10;i++){const u=(i-5.5)*G;f.b(1.05,3.95,1.1,pale,u,L,-.55);const q=f.p(u,0,-.55);solid(q[0]-.55,q[0]+.55,q[2]-.55,q[2]+.55,L-1,8.2)}
-  for(const s of S){f.b(G-.55,3.95,1.1,pale,s*(HW-(G-.55)/2),L,-.55);flat(f,s*(HW-1.9),L+1.2,1.2,1.9);const q=f.p(s*(HW-(G-.55)/2),0,-.55);solid(q[0]-1.6,q[0]+1.6,q[2]-.6,q[2]+.6,L-1,8.2)}
-  f.b(G*9+1.3,.42,1.7,pale,0,8.1,.0);f.b(G*9+1.3,.16,3.3,white,0,8.12,-1.6);
-  f.b(HW*2-1,3.9,.12,litG,0,L,-3.2);for(const u of range(-G*4.5,G*4.5,28))f.b(.08,3.9,.18,tin,u,L,-3.14);for(const y of[L+.1,L+2.4])f.b(G*9,.1,.18,tin,0,y,-3.14);for(let i=1;i<=10;i++)f.b(.9,3.9,.3,pale,(i-5.5)*G,L,-3.1);
-  f.b(2.9,2.5,.2,tin,0,L,-3.08);for(const s of S)f.b(1.25,2.3,.24,dimG,s*.68,L+.08,-3.06);f.b(2.2,.5,.1,white,0,L+2.75,-3);sig(['SCHAPIRO CENTER'],2.1,.3,...f.p(0,L+3,-2.93),f.ry,180);
-  for(let i=1;i<10;i+=2)f.b(.9,.05,.25,globe,bay(i),8.04,-1.5);far(60,()=>{for(const s of S)f.b(.03,.6,.06,alu,s*.12,L+.9,-2.9)});
+  // the corner bays are open too: a slot in the front and another round the side
+  for(const s of S){for(const[u,w]of[[HW-.62,1.24],[HW-2.83,.68]]){f.b(w,3.95,1.1,pale,s*u,L,-.55);const q=f.p(s*u,0,-.55);solid(q[0]-w/2,q[0]+w/2,q[2]-.55,q[2]+.55,L-1,8.2)}
+   f.b(1.3,.62,1.1,pale,s*(HW-1.85),7.63,-.55);f.b(.5,3.95,.75,pale,s*(HW-.25),L,-2.84);f.b(.5,.62,1.4,pale,s*(HW-.25),7.63,-1.8);const q=f.p(s*(HW-.25),0,-2.84);solid(q[0]-.25,q[0]+.25,q[2]-.38,q[2]+.38,L-1,8.2)}
+  f.b(G*9+1.3,.42,1.7,pale,0,8.1,.0);f.b(HW*2-.1,.16,3.2,white,0,8.12,-1.65);
+  f.b(G*9,3.9,.12,litG,0,L,-3.2);for(const s of S)f.b(3.7,3.9,.2,pale,s*(HW-1.86),L,-3.2);for(const u of range(-G*4.5,G*4.5,28))f.b(.08,3.9,.18,tin,u,L,-3.14);for(const y of[A+.02,A+2.4])f.b(G*9,.1,.18,tin,0,y,-3.14);for(let i=1;i<=10;i++)f.b(.9,3.9,.3,pale,(i-5.5)*G,L,-3.1);
+  f.b(2.9,2.5,.2,tin,0,A,-3.08);for(const s of S)f.b(1.25,2.3,.24,dimG,s*.68,A+.08,-3.06);f.b(2.2,.42,.1,white,0,A+2.6,-3);sig(['SCHAPIRO CENTER'],2.1,.3,...f.p(0,A+2.81,-2.93),f.ry,180);
+  for(let i=1;i<10;i+=2)f.b(.9,.05,.25,globe,bay(i),8.04,-1.5);far(60,()=>{for(const s of S)f.b(.03,.6,.06,alu,s*.12,A+.9,-2.9)});
  }else{
   // the street side: the same bays, a plain storey over the stairs, and the 120th Street door
   for(let i=0;i<11;i++){const u=bay(i);H.push([u-.62,L+.9,1.24,2.2]);win(f,u,L+.9,1.24,2.2,{d:.2,rev:pale,fr:white,mull:1,sill:pale})}
@@ -32,12 +34,12 @@ function front(f,north){const H=[],bay=i=>(i-5)*G;
 function side(s){const f=F(CX+s*HW,(Z0+Z1)/2,s*P/2),w=Z1-Z0,H=[],c=(z)=>s>0?-(z-(Z0+Z1)/2):z-(Z0+Z1)/2;
  for(const z of[-259.9,-290])for(const y of FL){const u=c(z);H.push([u-.65,y+.75,1.3,1.35]);win(f,u,y+.75,1.3,1.35,{d:.22,rev:pale,fr:dark,bl:false})}
  for(const z of[-259.9,-290]){H.push([c(z)-.75,30.9,1.5,3.1]);win(f,c(z),30.9,1.5,3.1,{d:1.2,rev:pale,fr:white,bl:false})}
- pw(f,-w/2,w/2,-9,E,H,pale);f.b(w+.2,.35,.35,pale,0,35.3,.05);wing(s)}
+ H.push([c(-259.67)-.62,A-.02,1.24,7.63-A+.02]);pw(f,-w/2,w/2,-9,E,H,pale);f.b(w+.2,.35,.35,pale,0,35.3,.05);wing(s)}
 // a wing. Distances are measured from the middle of the building, so both sides share the plan
 function wing(s){const X=d=>CX+s*d,bl=(a,b,c,d,y,h,m)=>block(Math.min(X(a),X(b)),Math.max(X(a),X(b)),c,d,y,h,m);
  // tower next to the south front: limestone frame, brick panels, a column of dark windows against the main block
  bl(HW,26.1,-268.7,-262,-6,WT+6,pale);bl(HW-.1,26.3,-268.9,-261.8,WT-.35,.5,white);
- {const f=F(X(23.3),-262,0),m=s;f.b(2.55,18,.12,brk,m*1.15,11.4,0);f.b(2.55,4.4,.12,brk,m*1.15,30.3,0);f.b(1.25,23.4,.06,dark,-m*1.35,11.4,.02);for(const y of FL)f.b(1.15,1.75,.05,dimG,-m*1.35,y+2.6,.06);for(const y of FL)f.b(1.15,.9,.05,grey,-m*1.35,y+4.75-.35,.06);
+ {const f=F(X(23.3),-262,0),m=s;f.b(2.55,18,.12,brk,m*1.15,11.4,0);f.b(2.55,4.4,.12,brk,m*1.15,30.3,0);f.b(1.25,23.4,.06,dark,-m*1.35,11.4,.02);FL.forEach((y,i)=>f.b(1.15,1.75,.05,(i*2+(s>0))%3?dimG:litG,-m*1.35,y+2.6,.06));for(const y of FL)f.b(1.15,.9,.05,grey,-m*1.35,y+4.75-.35,.06);
   flat(f,m*.9,L+.9,1.9,2.2);f.b(1.5,1.1,.08,white,m*.9,L+4.4,.02);far(250,()=>{for(let k=0;k<6;k++)f.b(1.4,.05,.12,tin,m*.9,L+4.5+k*.17,.05)})}
  {const f=F(X(26.1),-265.35,s*P/2);f.b(5.2,18,.12,brk,0,11.4,0);f.b(5.2,4.4,.12,brk,0,30.3,0);flat(f,0,L+.9,1.9,2.2);f.b(1.9,1.1,.08,white,0,L+4.4,.02)}
  // the bay in the middle: limestone, four small windows a floor, with a dark corner light at each end
@@ -49,7 +51,7 @@ function wing(s){const X=d=>CX+s*d,bl=(a,b,c,d,y,h,m)=>block(Math.min(X(a),X(b))
  bl(HW+.4,25.7,-287.3,-281.3,WT+.1,.05,paleRoof);bl(22.2,24.4,-267.6,-262.8,WT,1.7,grey);bl(22.6,24,-266.8,-263.4,WT+1.7,.12,white);
  for(const[a,b,c,d]of[[HW,26.1,-268.7,-262],[HW,27.25,-281,-268.7],[HW,26.05,-287.7,-281]])solid(Math.min(X(a),X(b)),Math.max(X(a),X(b)),c,d,-10,WT);
  // the bridge: glazed box in a white steel frame on a bowed lower chord
- const x0=X(26),x1=s<0?-25.25:46.15,a=Math.min(x0,x1),b=Math.max(x0,x1),n=7,X2=range(a,b,n),y=25.9,h=3.9;block(a,b,-286.35,-283.65,y,.28,grey);block(a,b,-286.4,-283.6,y+h,.18,grey);
+ const x0=X(26),x1=s<0?-25.25:46.15,a=Math.min(x0,x1),b=Math.max(x0,x1),n=7,X2=range(a,b,n),y=25.9,h=3.9;block(a,b,-286.35,-283.65,y,.28,grey);block(a,b,-286.3,-283.7,y+h,.1,dimG);for(const z of[-286.35,-285,-283.65])block(a,b,z-.06,z+.06,y+h,.2,white);
  for(const z of[-286.4,-283.6]){block(a,b,z-.04,z+.04,y+.3,h-.3,dimG);for(const x of X2)box(.14,h,.16,white,x,y,z);for(const k of[0,1.15,2.5,h-.1])block(a,b,z-.08,z+.08,y+k,.13,white);for(let i=0;i<n;i++){const t=i/(n-1),q=y-.25-1.25*4*t*(1-t);if(i<n-1){const u=(i+1)/(n-1),r=y-.25-1.25*4*u*(1-u);bar([X2[i],q,z],[X2[i+1],r,z],.08,grey);bar([X2[i],i%2?q:y,z],[X2[i+1],i%2?y:r,z],.045,grey)}bar([X2[i],q,z],[X2[i],y,z],.05,grey)}}
  for(const x of X2){box(.1,.1,2.8,white,x,y+h+.1,-285);bar([x,y-.2,-286.4],[x,y-.2,-283.6],.05,grey)}for(const x of[a+2,b-2])box(.9,.05,.2,globe,x,y+h-.1,-285)}
 // standing-seam hips round an open well full of machinery

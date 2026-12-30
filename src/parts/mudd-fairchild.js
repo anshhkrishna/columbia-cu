@@ -66,9 +66,11 @@ const pane=new THREE.MeshStandardMaterial({color:'#8fa6b0',transparent:true,opac
 // five storeys of older laboratories underneath, seen from the court on the east
 function podium(){const f=F(XE-1,(ZN+ZM)/2+4,P/2);fwall([XE-1,-244.3],[XE-1,ZM+4.7],-9,L+.1,{L:-5.6,kind:2,color:[.33,.31,.28],fh:3.3,bay:3.66,seed:4});pw(F(72,-216.7,0),10.8,14.9,-9,L,[],conc);block(XE-1.05,XE,ZM+4.6,-244.2,L-.2,.3,conc)}
 // roof: nine fans down the middle, rows of little exhaust stacks, white pipework at the south end
-function roof(){const y=TT-.4;block(XW+.1,XE-.1,ZN+.1,ZM-.1,y-.2,.2,paleRoof);for(const[a,b,c,d]of[[XW,XW+.3,ZN,ZM],[XE-.3,XE,ZN,ZM],[XW,XE,ZN,ZN+.3]])block(a,b,c,d,y,.42,white);
+function roof(){const y=TT-.4;block(XW+.1,XE-.1,ZN+.1,ZM-.1,y-.2,.2,paleRoof);for(const[a,b,c,d]of[[XW+.03,XW+.3,ZN+.03,ZM],[XE-.3,XE-.03,ZN+.03,ZM],[XW+.03,XE-.03,ZN+.03,ZN+.3]])block(a,b,c,d,y,.42,white);
  block(68.6,75.8,-266,-222.8,y+1.1,2.5,grey);for(const z of range(-265.6,-223.2,11))for(const x of[68.8,75.6])box(.2,1.2,.2,iron,x,y,z);block(64.6,79.8,-271.2,ZN,41.3,.3,paleRoof);
- far(400,()=>{for(const z of range(-265.4,-223.4,30))for(const x of[68.55,75.85])box(.06,2.3,.08,tin,x,y+1.2,z)});
+ // black louvres crossed by pale braces on both long sides
+ for(const x of[68.58,75.82])block(x-.03,x+.03,-265.8,-223,y+1.25,2.2,dark);
+ far(700,()=>{const Z=range(-265.8,-223,19);for(const x of[68.3,76.1])Z.forEach((z,i)=>{box(.18,2.5,.18,white,x,y+1.1,z);if(i)for(const k of[0,1])bar([x,y+1.2+k*2.3,Z[i-1]],[x,y+3.5-k*2.3,z],.07,white,4)})});
  for(const z of[-264.2,-259.8,-254.2,-249.7,-243.9,-239.7,-233.9,-229.7,-225.3])fan(71.6,y+3.6,z,1.75,grey,white);
  for(const z of[-263.8,-262.4,-259.2,-257.6,-252.6,-251,-243.4,-239.6,-233.2,-231.8,-227.2])for(const x of[59.7,83.2,...(z<-250?[79.4]:[])])for(let k=0;k<3;k++)many(tin,400,x+k*.36,y+.55,z+k*.2,0,.16,1.1,.16);
  for(const k of[0,.62,1.24])bar([76,y+.7,-226.4+k],[82.4,y+.7,-226.4+k],.24,white,10);for(const k of[0,.6])bar([82.4-k,y+.7,-226],[82.4-k,y+.7,-222.6],.22,white,10);bar([77,y+.5,-262],[77,y+.5,-228],.2,white,10);box(2.2,1.6,1.8,grey,79.6,y,-243);cyl(.5,.5,1.8,alu,79.4,y,-246.6,14)}
