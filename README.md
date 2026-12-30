@@ -60,7 +60,9 @@ Most changes only touch `src/`.
 | `src/main.js` | starting point: sets up the 3D view, sky, light, player, controls and the main loop |
 | `src/ground.js` | hills, terraces, stairs and paths |
 | `src/city.js` | ordinary buildings, made from survey data, and what the player bumps into |
-| `src/landmarks.js` | hand-built fronts of Low, Butler, Hamilton and other big buildings |
+| `src/parts/` | the hand-built places, one file each: Low, Butler, Barnard Hall, the Diana Center and so on. See [src/parts/README.md](src/parts/README.md) |
+| `src/kit.js` | the toolkit those files build with: shapes, classical orders, fences, lamps, walls with windows |
+| `src/landmarks.js` | loads and builds every file in `src/parts/` |
 | `src/mats.js` | materials (brick, stone, windows) |
 | `src/crowd.js` | drawing the crowd of people |
 | `src/life.js` | where people are and what they do |

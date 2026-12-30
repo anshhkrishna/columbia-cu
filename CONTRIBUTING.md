@@ -13,7 +13,7 @@ Thanks for helping. Small fixes are very welcome.
 ## Good first things to work on
 
 - A wrong or missing fact in a place note (`src/content.js`) or a tradition (`src/moments.js`)
-- A building that looks wrong compared to the real one (`src/landmarks.js` or `src/city.js`)
+- A building that looks wrong compared to the real one (its file in `src/parts/`, see [src/parts/README.md](src/parts/README.md), or `src/city.js` for the ordinary ones)
 - A path, stair or terrace that is in the wrong place (`src/ground.js`)
 - A wrong floor count, year, shopfront or street tree (`data/fixes.json`, see [DATA.md](DATA.md))
 - Bugs on phones or in a particular browser

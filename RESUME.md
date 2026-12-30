@@ -14,23 +14,18 @@ Written 2026-12-29 23:55, when the run was paused. Everything needed to continue
   - `reports/`: each finished builder's report (what it built, what it admits is unfinished).
 - The main checkout `/Users/anshkrishna/.paradev/projects/columbia-cu` (branch main) has uncommitted work from a separate Codex session plus an older copy of the parts system. Do not overwrite it; merge into it at the end.
 
-## Status at pause
-- First build done, critic pass owed: barnard-hall, barnard-milbank, barnard-diana, barnard-altschul, barnard-milstein, barnard-lawn, barnard-brooks-hewitt, barnard-sulzberger, barnard-gates, barnard-streets, low, butler, south-field, teachers-college (Codex).
-- Builder interrupted partway (file holds partial work): college-walk, hamilton, lerner-pulitzer, kent-philosophy, st-pauls, avery-schermerhorn, dodge-earl, havemeyer-math.
-- Not started: uris, pupin-plaza, mudd, east-campus, broadway, amsterdam, st-john, riverside (Codex's share), then barnard-life (people at Barnard, owns src/life.js) and city-facades (owns src/city.js and only the facade function in src/mats.js).
-
-## To continue
-1. Keep the laptop awake: `caffeinate -ims` (plugged in, lid open).
-2. In Claude Code, opened in `/Users/anshkrishna/.paradev/projects/columbia-cu`, say: "Continue the hyperreal rebuild: read .claude/hyperreal-tools/RESUME.md, then run the workflow in .claude/hyperreal-tools/workflow-resume.js and Codex's share with .claude/hyperreal-tools/codex/run-all.sh". Claude runs the first with the Workflow tool (`scriptPath`) and the second as a background shell command.
-   - Without Codex: set `CODEX = []` in workflow-resume.js and add 'teachers-college' to `BUILT`.
-   - After a partial run, move finished keys into `BUILT` in workflow-resume.js (save their reports to reports/<key>.build.json) so they are not rebuilt.
-3. Expect roughly 4 to 5 hours with Codex taking its share, 6 to 7 without.
+## Status (updated 2026-12-30 02:50)
+- DONE, build and independent critic pass (Claude, Opus): all ten barnard-* parts, low, butler, south-field, college-walk, hamilton, lerner-pulitzer, kent-philosophy, st-pauls, avery-schermerhorn, dodge-earl, havemeyer-math; plus city-facades (ordinary buildings) and barnard-life (people at Barnard). Reports: reports/<key>.fix.json and .build.json. Every cross-file request they left: reports/requests.txt.
+- RUNNING when this was written: Codex's share via codex/run-all.sh (uris, pupin-plaza, mudd, east-campus, broadway, amsterdam, st-john, riverside builds + critics, teachers-college critic). Codex hit its usage limit at 00:05 and was restarted at 02:31; check codex/driver.log. Anything it did not finish has no reports/<key>.fix.txt: re-run run-all.sh, or give those places to Claude agents (workflow-resume.js with CODEX=[] and BUILT extended to every finished key).
+- RUNNING when this was written: four integration agents acting on reports/requests.txt, briefed by integration-brief.md: int-ground (ground.js, city.js), int-main (main.js, landmarks.js, ground shader, big map incl. Barnard, night lamp pools), int-life (life.js, crowd.js, moments.js, content.js), int-parts (seams between Barnard parts). If the session died, look at `git status` in the worktree: uncommitted edits to those files are their partial work; check `node --check` and a few screenshots, then commit or re-run the agent from its brief.
+- Codex's main (d7d9db6) is merged into hyperreal (commit 8c5f6c0): main.js, mats.js, crowd.js, vegetation, snow, explore panel, Lite mode are all in. `npm run build` passes.
+- Kit performance work done (commit affa62c): one table-driven material for all stone()/plain() surfaces, indexed merging, small instanced sets folded into merged meshes, draw distance tied to piece size (URL knobs ?af= ?fk= ?sh= in kit.js). Parts still cost about 5 ms a frame over the no-parts baseline (18 ms -> 23 ms uncapped at 1280x800); measure with shot/pv.sh and shot/px.sh on a quiet machine. Remaining cost is geometry: about 8.5M triangles in parts, 4.9M of them instanced (vegetation, railings).
 
 ## After the agents finish
 - Read every report's unfinished / remaining / requests lists; take a screenshot tour (eye level, aerial, plan, Night) and fix or re-dispatch weak places.
 - Performance: shader programs rose from 274 to about 770 and the Barnard aerial view went from about 16.5 to 19 ms/frame. Share materials across parts and re-measure on a quiet machine.
-- Known defect: a dark blob floats above the Teachers College entrance on West 120th Street.
-- Run `npm run build` in the worktree (not yet run with the parts system). Consider `import.meta.glob(..., {eager:true})` in src/parts/index.js for production.
+- The dark shape seen in upward eye-level screenshots was the player's own avatar (fixed in shot.mjs), not a model defect.
+- `npm run build` passes (50 part chunks). Check the built site with `npx vite preview`. Consider `import.meta.glob(..., {eager:true})` in src/parts/index.js for production.
 - Merge into the main checkout without reverting the other session's edits: bring src/kit.js, src/parts/, and the worktree's changes to city.js, ground.js, landmarks.js, life.js; in mats.js only the facade function; in main.js only three edits (import loadParts, `await loadParts()` before initTerrain, `tick.push(buildLandmarks(scene,cam))`).
 - Still to do: add Barnard to the big map (720x1020 canvas in main.js); update README/CONTRIBUTING for the parts system; delete RESUME.md from the branch root before merging.
 - The other session's src/vegetation.js names a GLSL parameter `patch` (reserved word); the ground shader in the main checkout fails to compile until it is renamed.

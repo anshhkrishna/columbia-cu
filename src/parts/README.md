@@ -47,9 +47,11 @@ Parts paint in file-name order, after the built-in ground. Paint only inside you
 ## Rules that keep it fast
 
 - Use `box`, `cyl`, `lathe`, `prism`, `tube`, `bar`, `sphere`, `add`. They are merged, so thousands of them cost little.
-- For many copies of one shape (balusters, pickets, window frames, bricks of a pattern) use `inst(geometry, material, list)`.
+- For many copies of one shape (balusters, pickets, window frames, bricks of a pattern) use `inst(geometry, material, list)`. Small sets (under 3,000 triangles in all) are folded into the merged meshes for you; set `o.userData.keep = true` on the returned mesh if you need it to stay a separate object.
 - Wrap small detail in `far(distance, () => { ... })` so it is hidden from far away: about 60 for things smaller than a hand, 120 for window bars and mouldings, 250 for anything smaller than a door. Leave the big shapes outside `far`.
 - Reuse the materials the kit exports. Make a new one (`stone`, `plain`, `pmat`) once at the top of the file, never inside a loop.
+- `stone(...)` and `plain(...)` materials are free: however many colours and settings you use, they are all drawn as one material. A `pmat(...)` with its own shader code is not, and each one costs the renderer a material switch every frame, so write one only for something the stone shader cannot do (glass, water, a lit sign).
+- A piece smaller than 2 m is also hidden by its size (about 300 times its radius), whatever `far` says, and detail drawn only within 140 m casts no shadow.
 - `lines`, `sign` and `decal` each make a texture. Use them for real inscriptions and signs, not for texture.
 - Things the player should bump into need `solid(...)` or `addSolid(outline, y0, y1)`. `fring` and `fblock` do it for you. Leave doorways you want people to walk through open.
 
