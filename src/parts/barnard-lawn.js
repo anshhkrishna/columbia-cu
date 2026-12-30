@@ -1,7 +1,7 @@
 // Lehman Lawn and the central walks of Barnard: the red brick walk beside the Milstein Center, the lawn itself,
 // the Diana Center's terrace, the planting beds on both sides, the lamp columns, lawn chairs and café tables.
 // Positions are measured from the 2024 orthophoto; the look follows photographs taken in 2018 and 2020.
-import {THREE,add,prism,box,cyl,tube,bar,solid,inst,M4,far,concrete,dkb,iron,dark,globe,stone,plain,pmat,terrain} from '../kit.js';
+import {THREE,add,prism,box,cyl,tube,bar,solid,inst,M4,far,concrete,dkb,iron,dark,globe,stone,plain,pmat,terrain,LAMPS} from '../kit.js';
 const Y=-1.1;                 // walk, lawn and terrace share one level: the lawn is flush with the brick
 const WX=-181.6,BX=-187,MX=-189.3;   // east and west edges of the brick walk, and the foot of Milstein's wall
 const SZ=-128.7;              // south edge of the lawn
@@ -57,7 +57,6 @@ const walkM=pmat('lawnbrick',{params:{color:'#ffffff',transparent:true,depthWrit
  vec3 c=mix(vec3(.205,.083,.060),vec3(.275,.122,.088),mix(.45,h,near))*(.86+.24*big);c=mix(c,vec3(.33,.165,.125),mid*.4);
  c=mix(c,vec3(.36,.24,.19),clamp(wear,0.,1.)*(.3+.3*vn(p*vec2(3.,.8))));c=mix(c,vec3(.19,.13,.10),jt*.75);c*=mix(1.,.86,edge);
  gAlb=c;gR=.86;diffuseColor.a=.94*(p.x>-172.5?smoothstep(-124.,-126.5,p.y):1.);`});
-const pool=pmat('lawnpool',{params:{color:'#000000',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,roughness:1},vDecl:'varying vec2 vU;',vMain:'vU=uv;',decl:'varying vec2 vU;',body:`float pd=length(vU-.5)*2.;diffuseColor.a=uNight*pow(max(0.,1.-pd),1.5)*.2;gE=vWP.x<${(WX+.03).toFixed(2)}?vec3(.95,.5,.34):vec3(.5,.56,.24);`});
 
 // a loose leafy shrub, 1 wide and 1 high: six rough lobes (core) under n pointed leaves. Returns [core, leaves]. d: 1 finer core, 0 coarse.
 function shrub(seed,n,leaf,d=1){let s=seed*7919+1;const r=()=>(s=s*16807%2147483647)/2147483647,B=[[0,.42,0,.36,.4]];for(let i=0;i<5;i++){const a=i*1.26+r()*.6,q=.2+r()*.1;B.push([Math.cos(a)*.26,.25+r()*.45,Math.sin(a)*.26,q,q*1.1])}
@@ -109,8 +108,7 @@ export default function build(){
  for(let i=0;i<4;i++)box(.65,.06,.76,concrete,-174.08,Y-.035,-131.35+i*.8,{noShadow:true});
 
  // ---- lamp columns: slim black posts with a lit lens at the top, standing in the grass at the edge of the brick
- {  const o=inst(new THREE.CircleGeometry(8,32).rotateX(-Math.PI/2),pool,LZ.map(z=>[WX+.28,Y+.035,z]));o.castShadow=o.receiveShadow=false;o.renderOrder=2}   // the pool of light each one throws at night
- for(const z of LZ){const x=WX+.28;cyl(.062,.07,3.75,pole,x,Y,z,14);cyl(.09,.09,.05,pole,x,Y,z,14);cyl(.068,.068,.52,globe,x,Y+3.75,z,14);cyl(.074,.074,.1,pole,x,Y+4.27,z,14);cyl(.074,.074,.03,pole,x,Y+3.74,z,14);solid(x-.15,x+.15,z-.15,z+.15,Y-1,Y+4)}
+ for(const z of LZ){const x=WX+.28;cyl(.062,.07,3.75,pole,x,Y,z,14);cyl(.09,.09,.05,pole,x,Y,z,14);cyl(.068,.068,.52,globe,x,Y+3.75,z,14);cyl(.074,.074,.1,pole,x,Y+4.27,z,14);cyl(.074,.074,.03,pole,x,Y+3.74,z,14);solid(x-.15,x+.15,z-.15,z+.15,Y-1,Y+4);LAMPS.push([x,z,Y,4])}
 
  // ---- Broadway-side bed: mulch laid on the ground, big clipped evergreens, a low pale kerb where the lawn meets it
  {const rows=[];for(let z=TZ;z<-127.2;z+=1.2)rows.push([z,edge(z),EX]);for(const z of[-127.1,-126.9,-126,-125.2,-124.6])rows.push([z,edge(z),EX]);rows.push([-124,edge(-124),EX]);sheet(rows,mulch);

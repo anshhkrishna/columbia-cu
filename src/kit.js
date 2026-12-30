@@ -19,7 +19,8 @@ export const lime=stone(1,'#b5a78e',{flood:.12,k:.5,bump:.4}),gran=stone(5,'#b3a
 // ---- batching
 export let scene=null;let cur=null,curFar=Infinity;const lod=[];export const stats={};
 const CELL=64,BIG=256,FOLD=3000;
-export function begin(s,name){scene=s;cur={name,items:[],insts:[],fw:null,n:0,inst:0,loose:0}}
+// the scene root never moves: without this three.js re-multiplies every object's world matrix on every render of every pass
+export function begin(s,name){scene=s;if(s.matrixAutoUpdate){s.updateMatrixWorld(true);s.matrixAutoUpdate=false}cur={name,items:[],insts:[],fw:null,n:0,inst:0,loose:0}}
 // far(d,fn): everything made inside fn is hidden when the camera is more than d metres away. Use it for small detail.
 export function far(d,fn){const p=curFar;curFar=Math.min(p,d);try{return fn()}finally{curFar=p}}
 const track=(o,f=curFar)=>{if(f<1e8&&o.geometry){if(o.isInstancedMesh)o.computeBoundingSphere();else if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const b=(o.isInstancedMesh?o.boundingSphere:o.geometry.boundingSphere).clone();o.updateMatrixWorld();b.applyMatrix4(o.matrixWorld);lod.push({o,c:b.center,r:b.radius,f});if(f<=SH)o.castShadow=false}return o};
@@ -65,9 +66,11 @@ export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S
   scene.remove(o);const k=lod.findIndex(l=>l.o===o);if(k>=0)lod.splice(k,1);o.dispose();c.inst--;folded++}
  for(const e of E)e.f=FB(sized(e.f,rad(e.g,e.mx)));
  for(const o of c.insts)if(o.parent===scene&&o.count){o.getMatrixAt(0,m4);const f0=o.userData.far??Infinity,f=FB(sized(f0,rad(o.geometry,m4)));if(f<f0){o.userData.far=f;const l=lod.find(l=>l.o===o);if(l){l.f=f;if(f<=SH)o.castShadow=false}else track(o,f)}}
- const F=new Map(),fm=m=>{let f=F.get(m);if(f===undefined)F.set(m,f=fam(m));return f};
+ const F=new Map(),B=new Map(),fm=m=>{let f=F.get(m);if(f===undefined)F.set(m,f=fam(m));return f};
  for(const e of E){const f=fm(e.m);e.row=-1;if(f){col.copy(e.m.color);if(e.ic)col.multiply(e.ic);e.row=krow(col,f.S,f.R)}
-  const fb=FB(e.f),cs=fb<1e8?CELL:BIG,k=(e.row>=0?'U'+f.v:sg(e.m))+'|'+fb+'|'+(e.sh?1:0)+'|'+Math.floor(e.x/cs)+'|'+Math.floor(e.z/cs);(G.get(k)||G.set(k,[]).get(k)).push(e)}
+  e.fb=FB(e.f);e.k0=(e.row>=0?'U'+f.v:sg(e.m))+'|'+e.fb+'|'+(e.sh?1:0);let b=B.get(e.k0);if(!b)B.set(e.k0,b=[1e9,1e9]);if(e.x<b[0])b[0]=e.x;if(e.z<b[1])b[1]=e.z}
+ // one mesh per material, draw distance and shadow flag, cut into cells only where the place is bigger than a cell: cells start at the place's own corner and grow with the draw distance
+ for(const e of E){const b=B.get(e.k0),cs=e.fb<=80?CELL:e.fb<=140?96:e.fb<=220?192:BIG,k=e.k0+'|'+Math.floor((e.x-b[0])/cs)+'|'+Math.floor((e.z-b[1])/cs);(G.get(k)||G.set(k,[]).get(k)).push(e)}
  for(const L of G.values()){let n=0,nv=0,vc=false;const m0=L[0].m,uni=L[0].row>=0;for(const e of L){n+=cnt(e.g);nv+=e.g.attributes.position.count;if(e.m!==m0||e.ic||(e.m.vertexColors&&e.g.attributes.color))vc=true}if(uni||(vc&&!m0.color))vc=false;
   // vertices are shared the way the source shapes share them (indexed), which is a third to a half of the vertex work
   const uvs=!!m0.map,P=new Float32Array(nv*3),N=new Float32Array(nv*3),UV=uvs?new Float32Array(nv*2):null,C=vc?new Float32Array(nv*3):null,I=uni?new Float32Array(nv):null,X=nv>65535?new Uint32Array(n):new Uint16Array(n);let o=0,xi=0;

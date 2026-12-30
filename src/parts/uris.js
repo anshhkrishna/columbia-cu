@@ -1,6 +1,6 @@
 // Uris Hall. The survey includes the round building to the north in this same solid.
 // Keep it and the setback roofs, and fit the curtain walls to the outside of the shell.
-import {leafMat} from '../mats.js';
+import {leafMat} from '../mats.js';import {northOfLow} from '../ground.js';
 import {THREE,add,box,cyl,lathe,bar,rail,solid,slabs as deck,inst,range,M4,lines,LAMPS,globe,far,step,gran,copper,iron,alu,concrete,hedgeM,bluestone,stone,plain,pmat,groundAt} from '../kit.js';
 
 const C=10.1,L=4.3,T=5.74,P=Math.PI,S=[-1,1];
@@ -251,10 +251,8 @@ export function paint(g,{R,poly,Gs,Br,Gn,Cn}){
  R(Br,-44,-224,53,-130);
  R(Gs,-44,-156.1,-34.7,-141.4);R(Gs,-44,-137.6,-34.7,-130);
  R(Gs,-28.9,-158,-17.5,-141.1);R(Gs,36.65,-158,47.8,-141.1);
- R(Gs,-29,-136.8,-8.54,-130);R(Gs,27.5,-136.8,47.4,-130);
- // the lawn against the back of Low, with a paved strip along its wall
- R(Gs,-8.5,-135.7,27.5,-131.2);R(Gn,-8.5,-131.2,27.5,-130);
- R(Gs,-21.5,-138.5,-8.5,-136.8);R(Gs,27.5,-138.5,40.5,-136.8);
+ // the lawns and walks at the back of Low, over the brick just laid
+ g.save();g.beginPath();g.rect(-44,-140,97,10);g.clip();northOfLow({R,poly,g,Gs,Br,Gn});g.restore();
  R(Gn,-17.5,-158,36.65,-141.1);R(Gs,-3.75,-158,23.75,-141.1);
  for(const x of beds){poly(bed(x));g.fillStyle=Gs;g.fill()}
  R(Gn,-16,-168,36.2,-162.36);

@@ -6,7 +6,7 @@
 // Positions are measured from the 2024 orthophoto (the stone piers show in it as pale caps about 8 m apart); the gate follows photographs from 2015 and the 1980s,
 // the subway stairs photographs of their twins across Broadway.
 import {THREE,add,box,cyl,sphere,bar,tube,solid,inst,decal,put,far,iron,dark,globe,concrete,hedgeM,stone,plain,pmat,addSolid,groundAt,prism,lathe} from '../kit.js';
-import {overthrow,pierPanel,pierFinial,cresting,frieze} from './barnard-gates-iron.js';
+import {lampPole} from './broadway-kit.js';import {overthrow,pierPanel,pierFinial,cresting,frieze} from './barnard-gates-iron.js';
 
 // ---- the numbers everything hangs on
 const FX=-154.7,KX=-146.6;                 // fence line (campus edge of the pavement); outer face of the kerb (the street lamps stand on it)
@@ -18,7 +18,7 @@ const PIERS=[-69.4,-77.3,-85.2,-111.4,-119.3,-127.2,-135.4,-143.8,-152.2,-160.7,
 const KB=.28,FH=2.45;                      // granite kerb and the ironwork above it
 const PITS=[-293.2,-284,-274.6,-263.4,-253.5,-236.3,-224.3,-210.2,-199.9,-192.7,-184.5,-175.8,-145.2,-126.7,-117.2,-106.1,-70.8,-60.2];   // street trees (survey)
 const SUB=[[-34.9,-28.9,1],[-20.9,-14.9,-1]],SX0=-150.1,SX1=-148;   // subway stairs: z north, z south, +1 = entered from the north end
-const LAMPZ=[-291,-261,-231,-201,-171,-141,-111,-81,-51,-21];        // the street lamps on this side (main.js), which carry the banners
+const LAMPZ=[-291,-261,-205,-141,-111,-81,-51,-21];        // the street lamps between the crossings on this side, which carry the banners
 const gy=(x,z)=>groundAt(x,z).h;
 
 export function paint(g,{R,poly,line,Gs,Br,Gn,As,Wt,Cn}){
@@ -175,11 +175,11 @@ export default function build(){
   // mulch at the foot of the hedge on the pavement side is hidden by the kerb; a strip of soil shows in each tree pit
   far(120,()=>{for(const z of PITS)box(1.6,.05,1.6,soil,-147.96,gy(-147.96,z)-.015,z,{noShadow:true,rx:-Math.atan2(gy(-147.96,z+.8)-gy(-147.96,z-.8),1.6)})})}
 
- // ================= Barnard banners on the Broadway street lamps (the posts themselves are drawn in main.js) =================
+ // ================= Barnard banners on the Broadway street lamps =================
  {const c=document.createElement('canvas');c.width=160;c.height=448;const g=c.getContext('2d');g.fillStyle='#0f4fa8';g.fillRect(0,0,160,448);g.fillStyle='#f4f3ee';g.fillRect(34,26,92,92);g.fillStyle='#0f4fa8';g.font='700 84px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B',80,76);
   g.save();g.translate(80,286);g.rotate(-Math.PI/2);g.fillStyle='#f4f3ee';g.font='600 58px Georgia,serif';g.fillText('BARNARD',0,4,290);g.restore();
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const bm=new THREE.MeshStandardMaterial({map:t,roughness:.9}),pg=new THREE.PlaneGeometry(.5,1.4);
-  far(260,()=>{for(const z of LAMPZ){const x=-146.8,y=gy(x,z);for(const ry of[0,Math.PI])add(pg,bm,x-.36,y+2.62,z+(ry?-.004:.004),{ry});for(const yy of[1.9,3.34])bar([x,y+yy,z],[x-.62,y+yy,z],.011,iron,5)}})}
+  for(const z of LAMPZ)lampPole(-147.2,z,1);far(260,()=>{for(const z of LAMPZ){const x=-147.2,y=gy(x,z)+1.7;for(const ry of[0,Math.PI])add(pg,bm,x-.36,y+2.62,z+(ry?-.004:.004),{ry});for(const yy of[1.9,3.34])bar([x,y+yy,z],[x-.62,y+yy,z],.011,iron,5)}})}
 
  // ================= 116th Street subway stairs: dark green railings with spiked rails on a kerb, half-green globes, the station sign at the closed end =================
  {const W=SX1-SX0,xc=(SX0+SX1)/2,SL=SUB[0][1]-SUB[0][0];

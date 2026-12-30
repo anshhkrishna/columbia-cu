@@ -28,7 +28,7 @@ export const slabs=[
  S(-80,-56,-235.5,-222,.3),S(-64,-56,-235.5,-232,.3,4.3,'x',25),
  S(-108,-41,-56,-8.6,4.3),S(59.7,128,-56,-8.6,4.3),
  S(-41,-32.6,-30,-25.2,4.3,.4,'x',24),S(51.3,59.7,-30,-25.2,.4,4.3,'x',24),
- S(128,162,-84,-38,4.3,4.3,'z',0,{bridge:1}),S(162,172,-84,-76,4.3,-.3,'x',24),
+ S(129.4,162,-85.4,-38,6.43,6.43,'z',0,{bridge:1}),
 ];
 export const top=(s,x,z)=>{if(s.y0===s.y1)return s.y0;const t=s.ax==='x'?(x-s.x0)/(s.x1-s.x0):(z-s.z0)/(s.z1-s.z0);return s.y0+(s.y1-s.y0)*t};
 export const STEP=.62;
@@ -37,6 +37,13 @@ export const PLANTERS=[[-74,-274,-63,-270],[-45,-274,-33.5,-270],[-74,-265,-59,-
 export function groundAt(x,z,y=1e9){let h=terrain(x,z),blocked=h>y+STEP;for(const s of slabs){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const t=top(s,x,z);if(t>y+STEP){if(!s.bridge&&!s.look)blocked=true}else if(t>h)h=t}return{h,blocked}}
 
 
+// the back of Low, from the aerial photo: one lawn against the library, a brick walk down each side of it that turns outward, and a tree lawn beyond.
+// (uris.js paints the strip north of z=-130 again over its own brick, so it calls this too)
+export function northOfLow({R,poly,g,Gs,Br,Gn}){
+ R(Br,-28.6,-136.9,47,-121);for(const s of[-1,1]){const X=x=>10+s*(x-10);poly([[X(35.3),-136.9],[X(s<0?48.6:47),-136.9],[X(s<0?48.6:47),-125.4],[X(39.3),-125.4],[X(37.7),-125.7],[X(35.3),-128.7]]);g.fillStyle=Gs;g.fill();
+  poly([[X(32.5),-126.4],[X(36),-122.5],[X(46),-122.5],[X(46),-104],[X(40),-104],[X(40),-114.6],[X(31.4),-114.6],[X(27.5),-118.8],[X(27.5),-127]]);g.fill();
+  poly([[X(28.6),-117.6],[X(30.2),-115.8],[X(36.5),-121.7],[X(34.9),-123.4]]);g.fillStyle=Gn;g.fill()}   // the paved way to the door in the cut corner
+ R(Gs,-12.5,-136.6,32.5,-126.4);R(Gn,-7.4,-130.7,27.6,-127.4)}
 // ---- surface mask: red=grass green=red paver blue=granite yellow=asphalt white=paint black=concrete walk
 export function paint(w,[x0,z0,x1,z1],ppm){
  const c=document.createElement('canvas');c.width=(x1-x0)*ppm;c.height=(z1-z0)*ppm;const g=c.getContext('2d');
@@ -53,7 +60,7 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  for(const r of w.roads)if(r.s==='crossing'){g.strokeStyle=Wt;g.lineCap='butt';g.lineWidth=3;g.setLineDash([.55,.65]);line(r.l);g.stroke();g.setLineDash([]);g.lineCap='round'}
  // ---- campus, traced from the 2024 orthophoto
  R(Br,-108,-296,128,163);
- for(const r of w.roads)if(/footway|path|pedestrian/.test(r.k)&&inCampus(...r.l[r.l.length>>1])&&r.l[r.l.length>>1][1]<-56){g.strokeStyle=Br;g.lineWidth=r.w+1;line(r.l);g.stroke()}
+ for(const r of w.roads)if(/footway|path|pedestrian/.test(r.k)&&inCampus(...r.l[r.l.length>>1])&&r.l[r.l.length>>1][1]<-56){g.save();g.beginPath();g.rect(-108,-296,236,459);g.clip();g.strokeStyle=Br;g.lineWidth=r.w+1;line(r.l);g.stroke();g.restore()}   // not past the building line: the ends are round
  for(const a of w.areas)if(!a.park&&a.k!=='v'&&a.r.some(p=>inCampus(p[0],p[1]))){poly(a.r);g.fillStyle=Gs;g.fill()}
  for(const q of[[-76,-82,-46,-56],[-76,-160,-46,-116],[-34,-160,-12,-112],[32,-160,50,-112],[-34,-104,-22,-60],[42,-104,52,-60],[-60,-110,-47,-86],[62,-84,74,-60]]){R(Gs,...q)}
  R(Br,-40,-160,-34,-56);R(Br,-57,-118,-44,-112);R(Br,-57,-84,-34,-80);
@@ -71,15 +78,14 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  // ---- corrections measured from the 2024 aerial photo
  // north of Low: the two brick walks sit closer to the library than first traced, with lawn right up to them
  R(Gs,-46,-160,-35.5,-116);R(Br,-35.5,-162,-30.5,-112);R(Gn,-60,-139.8,-35.5,-138.4);
- R(Br,-30.5,-142,-11,-112);R(Gs,-21,-138,-9,-122);R(Br,-19,-159,-6,-142);R(Gn,-17.5,-157.5,-7.5,-143.5);R(Gs,-15,-155,-10,-146);
- R(Br,20,-142,47,-112);R(Gs,28,-138,40,-122);R(Br,25,-159,38,-142);R(Gn,26.5,-157.5,36.5,-143.5);R(Gs,29,-155,34,-146);R(Gs,39,-160,47,-143);
+ R(Br,-30.5,-142,-11,-112);R(Br,-19,-159,-6,-142);R(Gn,-17.5,-157.5,-7.5,-143.5);R(Gs,-15,-155,-10,-146);
+ R(Br,20,-142,47,-112);R(Br,25,-159,38,-142);R(Gn,26.5,-157.5,36.5,-143.5);R(Gs,29,-155,34,-146);R(Gs,39,-160,47,-143);
+ northOfLow({R,poly,g,Gs,Br,Gn});
  R(Br,47,-165,53,-58);R(Gs,53.5,-132,63.5,-118);R(Gs,53.5,-108,63.5,-99);R(Gs,53.5,-95,63.5,-85);
  // Avery plaza is paved (the library extension is underneath): brick with a granite grid and a few tree pits
  R(Br,83,-176,110,-112);for(let z=-172;z<-114;z+=8)R(Gn,83,z,110,z+.6);for(const x of[83,92,101,109.4])R(Gn,x,-176,x+.6,-113);for(const[x,z]of[[87,-158],[94,-150],[87,-142],[94,-134],[87,-126]])R(Gs,x,z,x+4.4,z+4.4);
- // the paved strip beside Uris: brick squares in a granite grid, with a roundel
- R(Br,-27.5,-278,-17.5,-236);for(let z=-278;z<-236;z+=5.2)R(Gn,-27.5,z,-17.5,z+.5);for(const x of[-27.5,-22.7,-18])R(Gn,x,-278,x+.5,-236);g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,3.4,0,7);g.fill();g.fillStyle=Br;g.beginPath();g.arc(-24.4,-252,2.5,0,7);g.fill();g.fillStyle=Gn;g.beginPath();g.arc(-24.4,-252,1,0,7);g.fill();
  // Pupin Plaza: grey pavers and six raised lawns, with the gym court cut into its south edge
- R(Cn,-86,-277,-27.5,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
+ R(Cn,-86,-277,-26.9,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
  R(Gn,-97,21.2,128,24);
  // parts paint last, over everything above
  for(const f of PAINT){g.save();try{f(g,{R,poly,line,Gs,Br,Gn,As,Wt,Cn,w,ppm,rect:[x0,z0,x1,z1]})}catch(e){console.error('paint',e)}g.restore()}

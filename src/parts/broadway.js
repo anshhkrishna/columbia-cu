@@ -74,7 +74,7 @@ export default function build(){
  for(const d of[0,.28]){const Q=[],x0=-127.6+d,x1=-125-d,xc=(x0+x1)/2,r=(x1-x0)/2,z0=-206.6+d,z1=-191.1-d;for(let i=0;i<=8;i++)Q.push([xc-Math.cos(i*P/8)*r,z0+r-Math.sin(i*P/8)*r]);for(let i=0;i<=8;i++)Q.push([xc+Math.cos(i*P/8)*r,z1-r+Math.sin(i*P/8)*r]);Q.push(Q[0]);strip(Q,.1,yl)}
  {const Z=(x0,x1,z0,z1,n=Math.round((x1-x0)/1.07))=>{for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+.5)/n;strip([[x,z0],[x,z1]],n===11&&x1<-116?.54:.46,wt)}},S=(x0,x1,z0,z1)=>{const n=Math.round((z1-z0)/1.05);for(let i=0;i<n;i++){const z=z0+(z1-z0)*(i+.5)/n;strip([[x0,z],[x1,z]],.46,wt)}};
   // the paint itself, crisp up close (the ground picture carries it on the map and from far off)
-  far(450,()=>{for(const[a,b]of X.flatMap(c=>[c.n,c.s]).concat([GATE])){Z(KW+.3,MW-.35,a,Math.min(b,340));if(a>-10&&a<15)Z(-127.45,-116.45,a,b,11);/* in step with the two stripes college-walk.js paints by the kerb */else Z(ME+.35,KE-.3,a,Math.min(b,340))}
+  far(450,()=>{for(const[a,b]of X.flatMap(c=>[c.n,c.s]).concat([GATE])){Z(KW+.3,MW-.35,a,Math.min(b,340));if(a>-10&&a<15)Z(-127.45,-116.45,a,b,11);else Z(ME+.35,KE-.3,a,Math.min(b,340))}
    for(const c of X){strip([[KW+2.2,c.n[0]-2.7],[MW-.2,c.n[0]-2.7]],.5,wt);if(c.s[1]<330)strip([[ME+.2,c.s[1]+2.7],[KE-2.2,c.s[1]+2.7]],.5,wt);
     if(c.m){if(c.w&&c.st!=='116')S(-151.9,-147.3,c.m[0]+.3,c.m[1]-.3);if(c.e)S(-115.4,-109.4,c.m[0]+.3,c.m[1]-.3)}}
    S(-151.9,-147.3,-2.8,4.3);S(-151.9,-147.3,8.5,15.3);strip([[KW+2.2,-107.1],[MW-.2,-107.1]],.5,wt);strip([[ME+.2,-90.2],[KE-2.2,-90.2]],.5,wt);

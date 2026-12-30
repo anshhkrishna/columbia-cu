@@ -12,7 +12,6 @@ const KW=-116.55,KE=134.98,AP=114.3;                       // kerbs of Broadway 
 const LX=[[-103.4,-39.1],[-32.5,4.6],[14.7,51.2],[57.4,121]],LZ=[[-3.5,3.1],[9.8,16.5]];   // the lawns: four along, two across
 const RZ=[3.3,9.6];                                       // the carriage way
 const WN=-6,WS=21;                                        // north wall (the granite base of Dodge and Kent) and the South Field edge
-const STAIRS=[[-60,-50],[67,77]];                         // the ground file's two flights down from the upper campus, across the north walk
 const gy=(x,z)=>groundAt(x,z).h;
 const KB=.2,KH=.15;                                       // lawn kerb: width, height above the paving
 
@@ -30,11 +29,7 @@ export const level=[[129,-6,136,21,-1.14],[129,-11,136,-9,-.7,'min'],[139,-6,141
  [-121,4,-119,11,-2.5,'max'],[-121,14,-119,16,-2.52,'max'],[-121,19,-119,21,-2.55,'max'],[-116,-6,-114,21,-2.23,'max'],[-111,-6,-109,21,-1.92,'max'],
  [-106,19,-104,21,-1.8,'max'],[124,19,126,21,-1.16,'max']]   // the corner by the fence, so the pavement does not fall away at z=21;
 
-export function paint(g,{R,poly,Gs,Br,Gn,As,Wt,Cn}){
- // the avenues' roadways run straight past the gates (the survey's footpath for the Walk is drawn out into them)
- R(As,-127.5,.5,KW,12.4);R(As,KE,.5,147,12.4);R(As,-118.6,-10,KW,22);R(As,KE,-10,136,22);
- // the ends of the four crossings, up to the kerbs
- for(const[a,b]of[[-7.2,-4.1],[16.4,19.4]])for(const x of[-118.2,-117.2])R(Wt,x,a,x+.5,b);R(Wt,135.35,-6.8,135.85,-3.7);R(Wt,135.35,15.6,135.85,18.3);
+export function paint(g,{R,poly,Gs,Br,Gn,Cn}){
  // brick pavements of the avenues in front of the gates, and brick from wall to wall inside
  R(Br,KW,-10,GW,22);R(Br,GE,-10,KE,22);R(Br,GW,WN,GE,WS);R(Br,-107.2,WS,-44.6,23.6);R(Br,65.2,WS,127.8,22.95);
  // the carriage way, and the three crossings between the lawns
@@ -43,17 +38,14 @@ export function paint(g,{R,poly,Gs,Br,Gn,As,Wt,Cn}){
  g.fillStyle=Cn;poly([[KW,2.1],[KW+1,3.1],[GW,3.1],[GW,9.8],[KW+1,9.8],[KW,10.8]]);g.fill();poly([[KE,1.8],[KE-1,2.8],[126,2.8],[126,RZ[0]],[AP,RZ[0]],[AP,RZ[1]],[126,RZ[1]],[126,9.7],[KE-1,9.7],[KE,10.7]]);g.fill();
  // lawns
  for(const[a,b]of LX)for(const[e,f]of LZ)R(Gs,a,e,b,f);
- // the two flights of the ground file keep their stone
- for(const[a,b]of STAIRS)if(gy((a+b)/2,-2)>-.9)R(Cn,a,WN,b,2);
 }
 
 export default function build(){
  const BOX=new THREE.BoxGeometry(1,1,1);
  const decalMap=(draw,here,x,y,z,ry)=>decal((g,W,H)=>{g.here=here;draw(g,W,H)},1024,768,1.22,.92,x,y,z,ry,{opaque:true,rough:.5});
- const onStair=(x,z)=>STAIRS.some(([a,b])=>x>a-.3&&x<b+.3&&z<2.2)&&gy(x,Math.min(z,1.5))>-.95;
- // a kerb or band along x at z, following the ramp at the Broadway end and leaving out the stairs
- const alongX=(x0,x1,z,w,h,m)=>{const cuts=[x0];if(x0<-97&&x1>-97)cuts.push(-97);for(const[a,b]of STAIRS)if(z<2.2&&gy((a+b)/2,-2)>-.9){if(a>x0&&a<x1)cuts.push(a);if(b>x0&&b<x1)cuts.push(b)}cuts.push(x1);cuts.sort((a,b)=>a-b);
-  for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],xm=(a+b)/2;if(b-a<.05||onStair(xm,z))continue;const ya=gy(a+.01,5),yb=gy(b-.01,5),len=Math.hypot(b-a,yb-ya);add(BOX,m,xm,(ya+yb)/2+h-.15,z,{s:[len,.3,w],rz:Math.atan2(yb-ya,b-a)})}};
+ // a kerb or band along x at z, following the ramp at the Broadway end
+ const alongX=(x0,x1,z,w,h,m)=>{const cuts=[x0];if(x0<-97&&x1>-97)cuts.push(-97);cuts.push(x1);
+  for(let i=0;i<cuts.length-1;i++){const a=cuts[i],b=cuts[i+1],xm=(a+b)/2;if(b-a<.05)continue;const ya=gy(a+.01,5),yb=gy(b-.01,5),len=Math.hypot(b-a,yb-ya);add(BOX,m,xm,(ya+yb)/2+h-.15,z,{s:[len,.3,w],rz:Math.atan2(yb-ya,b-a)})}};
  const alongZ=(x,z0,z1,w,h,m)=>box(w,.3,z1-z0,m,x,gy(x,5)+h-.3,(z0+z1)/2);
 
  // ---- granite kerbs round the eight lawns; flush granite bands where the brick meets the carriage way and the crossings
@@ -67,15 +59,14 @@ export default function build(){
  // ---- post and chain inside the kerbs
  {const PO=[],sp=2.5,H=.74;
   const span=(a,b)=>{const n=5;for(let q=0;q<n;q++){const t0=q/n,t1=(q+1)/n,sg=t=>H-.2*4*t*(1-t);bar([a[0]+(b[0]-a[0])*t0,a[1]+(b[1]-a[1])*t0+sg(t0),a[2]+(b[2]-a[2])*t0],[a[0]+(b[0]-a[0])*t1,a[1]+(b[1]-a[1])*t1+sg(t1),a[2]+(b[2]-a[2])*t1],.011,chn,3)}};
-  const side=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(len/sp));let prev=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(onStair(x,z)){prev=null;continue}const p=[x,gy(x,5),z];if(i<n)PO.push(p);if(prev)far(130,()=>span(prev,p));prev=p}};
+  const side=(x0,z0,x1,z1)=>{const len=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(len/sp));let prev=null;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;const p=[x,gy(x,5),z];if(i<n)PO.push(p);if(prev)far(130,()=>span(prev,p));prev=p}};
   for(const[a,b]of LX)for(const[e,f]of LZ){const o=.32;side(a+o,e+o,b-o,e+o);side(b-o,e+o,b-o,f-o);side(b-o,f-o,a+o,f-o);side(a+o,f-o,a+o,e+o)}
   far(220,()=>{inst(new THREE.LatheGeometry([[.045,0],[.045,.04],[.028,.07],[.026,.74],[.04,.76],[.046,.83],[.036,.87],[.001,.885]].map(p=>new THREE.Vector2(...p)),7),iron,PO)})}
 
  // ---- the north wall. Where the ground file's upper terrace ends along the walk, its face stands for the granite base of Dodge and Kent:
  // a plinth, drafted courses, a roll moulding under the first floor, and the grilled windows of the ground storey
- const ST=STAIRS.filter(([a,b])=>gy((a+b)/2,-2)>-.9),
-  face=x=>{for(let z=WN;z>-9.6;z-=.1)if(gy(x,z-.06)>3)return z;return -8.6},FW=face(-80),FE=Math.max(face(98),-8.75),wz=x=>x<0?FW:FE;   // the wall stands wherever the terrace ends
- {const JV=[],GB=[];let segs=[[-108,-44],Math.abs(face(63)-FE)<.05?[61,128]:[65.2,127.8]];for(const[a,b]of ST)segs=segs.flatMap(([p,q])=>a>p&&b<q?[[p,a-.02],[b+.02,q]]:[[p,q]]);
+ const face=x=>{for(let z=WN;z>-9.6;z-=.1)if(gy(x,z-.06)>3)return z;return -8.6},FW=face(-80),FE=Math.max(face(98),-8.75),wz=x=>x<0?FW:FE;   // the wall stands wherever the terrace ends
+ {const JV=[],GB=[];const segs=[[-108,-44],Math.abs(face(63)-FE)<.05?[61,128]:[65.2,127.8]];
   for(const[a,b]of segs){const z=wz(a),len=b-a,xm=(a+b)/2;box(len,2.45,.1,step,xm,-2.6,z+.05);box(len,.07,.14,step,xm,-.15,z+.07);
    add(new THREE.CylinderGeometry(.17,.17,len,12),smooth,xm,3.72,z+.05,{rz:Math.PI/2});box(len,.1,.1,smooth,xm,3.46,z+.05);box(len,.36,.16,smooth,xm,3.94,z+.08);
    far(160,()=>{for(let y=.45;y<3.4;y+=.6)box(len,.012,.02,jm,xm,y,z-.004)});
@@ -114,11 +105,11 @@ export default function build(){
  {const S=512,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');g.fillStyle='#18210f';g.fillRect(0,0,S,S);let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let i=0;i<900;i++){const x=rn()*S,y=rn()*S,a=rn()*6.283,r=11+rn()*9,l=.5+.5*(i/900),c=[[62,88,46],[72,98,52],[54,78,42],[80,104,58]][i%4].map(v=>v*l*(.85+rn()*.3)|0);for(const dx of[-S,0,S])for(const dy of[-S,0,S]){const X=x+dx,Y=y+dy;if(X<-24||X>S+24||Y<-24||Y>S+24)continue;g.save();g.translate(X,Y);g.rotate(a);g.fillStyle=`rgb(${c})`;g.beginPath();g.moveTo(-r*.55,0);g.quadraticCurveTo(-r*.5,-r*.85,r*.2,-r*.6);g.quadraticCurveTo(r*.7,-r*.3,r,0);g.quadraticCurveTo(r*.7,r*.3,r*.2,r*.6);g.quadraticCurveTo(-r*.5,r*.85,-r*.55,0);g.fill();g.strokeStyle='#ffffff20';g.lineWidth=1.2;g.beginPath();g.moveTo(-r*.5,0);g.lineTo(r*.85,0);g.stroke();g.restore()}}
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;const m=pmat('cwivy',{params:{map:t,roughness:.85},body:'gAlb*=.55+.4*vn(vWP.xz*.6);'}),P=[],U=[],z0=LZ[0][0]+.02,z1=LZ[0][1]-.02;
-  for(const[a,b]of[LX[0],LX[3]]){const cut=[a,...(a<-97?[-97]:[]),...ST.flatMap(([p,q])=>p>a&&q<b?[p,q]:[]),b];for(let i=0;i<cut.length-1;i++){const x0=cut[i],x1=cut[i+1];if(onStair((x0+x1)/2,0))continue;const y0=gy(x0+.01,5)+.065,y1=gy(x1-.01,5)+.065;for(const[x,y,z]of[[x0,y0,z0],[x0,y0,z1],[x1,y1,z0],[x1,y1,z0],[x0,y0,z1],[x1,y1,z1]]){P.push(x,y,z);U.push(x/1.7,z/1.7)}}}
+  for(const[a,b]of[LX[0],LX[3]]){const cut=[a,...(a<-97?[-97]:[]),b];for(let i=0;i<cut.length-1;i++){const x0=cut[i],x1=cut[i+1];const y0=gy(x0+.01,5)+.065,y1=gy(x1-.01,5)+.065;for(const[x,y,z]of[[x0,y0,z0],[x0,y0,z1],[x1,y1,z0],[x1,y1,z0],[x0,y0,z1],[x1,y1,z1]]){P.push(x,y,z);U.push(x/1.7,z/1.7)}}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.computeVertexNormals();add(G,m,0,0,0,{noShadow:true})}
  {const v=[],L=(a,r,h,w)=>{const c=Math.cos(a),q=Math.sin(a),p=(d,s,y)=>[c*d-q*s,y,q*d+c*s],A=p(r*.2,0,h*.6),B=p(r*.62,w,h),C=p(r,0,h*.72),D=p(r*.62,-w,h);v.push(...A,...B,...C,...A,...C,...D)};for(let i=0;i<7;i++)L(i*2.4+.3*(i%2),.11+.04*(i%4),.07+.03*(i%3),.035);
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();let sd=11;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(const[a,b]of[LX[0],LX[3]])for(let x0=a+.3;x0<b-.3;x0+=16){const x1=Math.min(b-.3,x0+16),A=[],B=[];for(let i=0;i<(x1-x0)*5.6*8.5;i++){const x=x0+rn()*(x1-x0),z=LZ[0][0]+.25+rn()*6.1;if(onStair(x,z))continue;const s=.8+rn()*.7;(rn()<.6?A:B).push([x,gy(x,5)-.01,z,rn()*6.28,s,s*(.7+rn()*.6),s])}far(48,()=>{if(A.length)inst(g,leafA,A);if(B.length)inst(g,leafB,B)})}}
+  for(const[a,b]of[LX[0],LX[3]])for(let x0=a+.3;x0<b-.3;x0+=16){const x1=Math.min(b-.3,x0+16),A=[],B=[];for(let i=0;i<(x1-x0)*5.6*8.5;i++){const x=x0+rn()*(x1-x0),z=LZ[0][0]+.25+rn()*6.1;const s=.8+rn()*.7;(rn()<.6?A:B).push([x,gy(x,5)-.01,z,rn()*6.28,s,s*(.7+rn()*.6),s])}far(48,()=>{if(A.length)inst(g,leafA,A);if(B.length)inst(g,leafB,B)})}}
 
  // ---- bicycle racks inside the Broadway railing with bicycles in them; litter bins by the lawn kerbs
  far(170,()=>{const x=-105.55;for(let k=0;k<6;k++){const z=.05+k*.52,y=gy(x,5);bar([x-.32,y-.02,z],[x-.32,y+.82,z],.022,alu,6);bar([x+.32,y+.02,z],[x+.32,y+.82,z],.022,alu,6);bar([x-.34,y+.82,z],[x+.34,y+.82,z],.022,alu,6)}
@@ -128,7 +119,7 @@ export default function build(){
     B([-.08,.28],[-.2,.82]);B([-.17,.72],[.36,.78]);B([-.08,.28],[.38,.68],.018);for(const q of[-.045,.045]){B([-.08,.28,q*.6],[-.52,W+.02,q],.009);B([-.17,.72,q*.5],[-.52,W+.02,q],.008);B([.4,.62,q],[.52,W+.02,q],.011)}B([.4,.62],[.34,.94]);
     B([-.2,.82],[-.225,.93],.013,alu);box(.27,.05,.13,bk,...P(-.23,.93));bar(P(.4,.96,-.26),P(.4,.96,.26),.012,bk,6);B([.34,.94],[.4,.96],.012,bk);for(const q of[-1,1])bar(P(.4,.96,q*.26),P(.28,.95,q*.27),.015,bk,6);
     cyl(.09,.09,.008,alu,...P(-.08,.28,.05),14,{rx:Math.PI/2});for(const q of[-1,1]){bar(P(-.08,.28,q*.07),P(-.08+q*.12,.28-q*.12,q*.08),.008,alu,5);box(.09,.02,.08,bk,...P(-.08+q*.12,.27-q*.12,q*.12))}})});solid(x-.75,x+.75,-.1,2.75,-3,-.6)});
- {const BN=[[-78,-4.2],[-22,-4.2],[24,-4.2],[46,-4.2],[92,-4.2],[-64,17.2],[-12,17.2],[34,17.2],[82,17.2],[108,17.2],[123.9,13.1]].filter(p=>!onStair(p[0],p[1]));
+ {const BN=[[-78,-4.2],[-22,-4.2],[24,-4.2],[46,-4.2],[92,-4.2],[-64,17.2],[-12,17.2],[34,17.2],[82,17.2],[108,17.2],[123.9,13.1]];
   inst(new THREE.LatheGeometry([[.001,0],[.24,0],[.27,.05],[.27,.8],[.305,.84],[.27,.9],[.13,.98],[.001,.99]].map(p=>new THREE.Vector2(...p)),14),bin,BN.map(p=>[p[0],gy(p[0],p[1]),p[1]]));
   far(90,()=>inst(new THREE.CylinderGeometry(.275,.275,.02,14),iron,BN.flatMap(p=>[.25,.45,.65].map(h=>[p[0],gy(p[0],p[1])+h,p[1]]))));for(const p of BN)solid(p[0]-.27,p[0]+.27,p[1]-.27,p[1]+.27,-3,0)}
 

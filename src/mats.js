@@ -182,7 +182,11 @@ export const leafMat=(map,key)=>pmat('leaf'+key,{
  vDecl:'varying vec3 vIC; varying float vCrown;',
  deform:canopyMotion(key==='hedge'),
  vMain:`
+   #ifdef USE_INSTANCING_COLOR
    vIC=instanceColor;
+   #else
+   vIC=vec3(1.);
+   #endif
    vCrown=${key==='hedge'?'0.55':'smoothstep(.22,1.,position.y)'};
  `,
  decl:'varying vec3 vIC; varying float vCrown;',

@@ -5,7 +5,7 @@
 // Morningside Heights Historic District report (LP-2584, 2017). Positions are from the survey outlines and the 2024 aerial photo.
 import {toCreasedNormals,mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {U} from '../mats.js';
-import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,lines,decal,far,fwall,froof,lime,gran,smooth,step,glass,dkb,copper,iron,dark,wood,wood2,globe,alu,concrete,bluestone,stone,plain,pmat,addSolid,inside,terrain,groundAt} from '../kit.js';
+import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,lines,decal,far,fwall,froof,lime,gran,smooth,step,glass,dkb,copper,iron,dark,wood,wood2,globe,alu,concrete,bluestone,stone,plain,pmat,addSolid,inside,terrain,groundAt,LAMPS} from '../kit.js';
 
 // ---- street levels. 116th falls ten metres from Broadway to Riverside Drive; Claremont is nearly level.
 const tab=(T,x0,st)=>x=>{const u=Math.max(0,Math.min(T.length-1.001,(x-x0)/st)),i=u|0;return T[i]+(T[i+1]-T[i])*(u-i)};
@@ -341,12 +341,9 @@ export default function build(){
  {const kerbM=flat1('#a3a29c',.8,0,'bskerb');kerbM.polygonOffset=true;kerbM.polygonOffsetFactor=-3;kerbM.polygonOffsetUnits=-3;
   for(const P of[[[-270,15.98],[-152,15.98]],[[-233.38,-296],[-233.38,-243.6]],[[-233.38,-232.2],[-233.38,-33]],[[-220.92,-297],[-220.92,-9]],[[-166,4.7],[-152,4.7]],[[-166,8.1],[-152,8.1]],[[-166,4.7],[-166,8.1]],[[-270,-303.42],[-240,-303.42]]])ribbon(P,.16,kerbM,.035)}
  // New York street lamps: a tapered steel pole, a davit arm over the roadway, a flat lamp head
- const poolM=new THREE.MeshBasicMaterial({map:tex(128,128,(g,W)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,232,196,.5)');r.addColorStop(.45,'rgba(255,228,188,.2)');r.addColorStop(1,'rgba(255,228,188,0)');g.fillStyle=r;g.fillRect(0,0,W,W)}),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
- poolM.onBeforeRender=()=>{poolM.opacity=U.uNight.value*.26};
- const pool=(x,z,r)=>{const g=new THREE.PlaneGeometry(2*r,2*r,6,6).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,gyT(x+p.getX(i),z+p.getZ(i))+.07);add(g,poolM,x,0,z,{noShadow:true})};
- const lamp=(x,z,ry,R=11)=>{const y=gy(x,z),dx=Math.sin(ry),dz=Math.cos(ry);cyl(.15,.18,.7,zinc,x,y,z,8);cyl(.07,.1,8.2,zinc,x,y+.7,z,8);
-  tube([[x,y+8.8,z],[x+dx*.2,y+9.35,z+dz*.2],[x+dx*1.1,y+9.7,z+dz*1.1],[x+dx*2.5,y+9.62,z+dz*2.5]],.045,zinc,6);box(.32,.13,.8,zinc,x+dx*2.8,y+9.55,z+dz*2.8,{ry});box(.24,.05,.5,lant,x+dx*2.85,y+9.51,z+dz*2.85,{ry});pool(x+dx*2.6,z+dz*2.6,R);solid(x-.2,x+.2,z-.2,z+.2,y-1,y+4)};
- for(const z of[-66,-104,-141,-186.4,-226])lamp(-233.9,z,Math.PI/2);for(const z of[-33,-84,-130,-176,-221,-268.4,-296])lamp(-220.4,z,-Math.PI/2);for(const x of[-254.4,-231.6,-196,-164])lamp(x,16.5,Math.PI,16);
+ const lamp=(x,z,ry)=>{const y=gy(x,z),dx=Math.sin(ry),dz=Math.cos(ry);cyl(.15,.18,.7,zinc,x,y,z,8);cyl(.07,.1,8.2,zinc,x,y+.7,z,8);
+  tube([[x,y+8.8,z],[x+dx*.2,y+9.35,z+dz*.2],[x+dx*1.1,y+9.7,z+dz*1.1],[x+dx*2.5,y+9.62,z+dz*2.5]],.045,zinc,6);box(.32,.13,.8,zinc,x+dx*2.8,y+9.55,z+dz*2.8,{ry});box(.24,.05,.5,lant,x+dx*2.85,y+9.51,z+dz*2.85,{ry});LAMPS.push([x+dx*2.6,z+dz*2.6,y,9.5,.7]);solid(x-.2,x+.2,z-.2,z+.2,y-1,y+4)};
+ for(const z of[-66,-104,-141,-186.4,-226])lamp(-233.9,z,Math.PI/2);for(const z of[-33,-84,-130,-176,-221,-268.4,-296])lamp(-220.4,z,-Math.PI/2);for(const x of[-254.4,-231.6,-196,-164])lamp(x,16.5,Math.PI);
  // stop signs and street-name blades
  const stopM=new THREE.MeshStandardMaterial({map:tex(128,128,(g,W)=>{g.fillStyle='#b01c16';g.fillRect(0,0,W,W);g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4;g[i?'lineTo':'moveTo'](64+Math.cos(a)*61,64+Math.sin(a)*61)}g.closePath();g.stroke();g.fillStyle='#fff';g.font='bold 44px Arial,Helvetica,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('STOP',64,67)}),roughness:.5});
  const oct=new THREE.CircleGeometry(.4,8,Math.PI/8),post=(x,z,h=3)=>{const y=gy(x,z);cyl(.03,.03,h,green,x,y,z,6);return y};
@@ -372,7 +369,7 @@ export default function build(){
  {const T=[[-234.3,-9.3],[-234.3,-30],[-235.7,-32],[-239.9,-24.3],[-244.6,-16.6],[-249.4,-9.9]];
   far(170,()=>{for(let i=0;i<T.length;i++){const a=T[i],b=T[(i+1)%T.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4));for(let k=0;k<n;k++){const P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],q=P(k/n),e=P((k+1)/n),y=gy((q[0]+e[0])/2,(q[1]+e[1])/2)-.03;strip(q[0],q[1],e[0],e[1],y,.85,fenceM);cyl(.035,.035,1,blk,q[0],y,q[1],6)}}});
   for(let i=0;i<T.length;i++){const a=T[i],b=T[(i+1)%T.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(b[1]-a[1])/l*.06,nz=-(b[0]-a[0])/l*.06,y=gy((a[0]+b[0])/2,(a[1]+b[1])/2);addSolid([[a[0]-nx,a[1]-nz],[b[0]-nx,b[1]-nz],[b[0]+nx,b[1]+nz],[a[0]+nx,a[1]+nz]],y-1.5,y+1)}
-  lamp(-243.7,-4.2,0,16);
+  lamp(-243.7,-4.2,0);
   const flag=(x,z,s)=>far(300,()=>{const y=gy(x,z)+4.6;for(const q of[0,2.3])box(.9,.03,.03,blk,x+s*.5,y+q,z);for(const k of[0,Math.PI])add(new THREE.PlaneGeometry(.7,2.2),banM,x+s*.52,y+1.15,z+Math.cos(k)*.012,{ry:k})});flag(-243.7,-4.2,1);flag(-231.6,16.5,1);
   const warn=new THREE.MeshStandardMaterial({map:tex(128,128,g=>{g.fillStyle='#e9b200';g.fillRect(0,0,128,128);g.strokeStyle='#1c1a16';g.lineWidth=4;g.strokeRect(6,6,116,116);g.translate(64,64);g.rotate(-Math.PI/4);g.fillStyle='#1c1a16';g.beginPath();g.arc(4,-30,8,0,7);g.fill();g.lineWidth=9;g.lineCap='round';for(const L of[[[2,-18],[0,6],[14,32]],[[0,6],[-6,20],[-16,32]],[[2,-16],[16,-4],[22,6]],[[2,-16],[-12,-6],[-16,6]]]){g.beginPath();L.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.stroke()}}),roughness:.5});
   const ped=(x,z,ry)=>{const y=post(x,z,3.2),g=new THREE.PlaneGeometry(.76,.76).rotateZ(Math.PI/4);add(g,warn,x+Math.sin(ry)*.04,y+2.7,z+Math.cos(ry)*.04,{ry});add(g,alu,x+Math.sin(ry)*.03,y+2.7,z+Math.cos(ry)*.03,{ry:ry+Math.PI})};

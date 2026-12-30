@@ -23,7 +23,7 @@ export function paint(g,{R,Br,As,Cn}){
 
 // ---- materials
 const W=over(stone(3,'#c9c8c1',{k:.95,scale:.55,bump:.2,rough:.8})),Ye=over(stone(3,'#c78d1c',{k:.95,scale:.55,bump:.2,rough:.75})),
- asph1=stone(6,'#48494b',{scale:.45,k:.8,bump:.8}),asph=stone(6,'#48494b',{scale:.45,k:.8,bump:.8}),walk=stone(3,'#96938c',{scale:.2,k:.5,bump:.4}),patch=over(stone(6,'#38393b',{scale:.6,k:.7,bump:.6}),1),kerb=stone(5,'#9b9a96',{scale:.5,k:.6,bump:.4}),joint=over(plain('#5e5b56',.95)),
+ asph=stone(6,'#48494b',{scale:.45,k:.8,bump:.8}),walk=stone(3,'#96938c',{scale:.2,k:.5,bump:.4}),patch=over(stone(6,'#38393b',{scale:.6,k:.7,bump:.6}),1),kerb=stone(5,'#9b9a96',{scale:.5,k:.6,bump:.4}),joint=over(plain('#5e5b56',.95)),
  cover=over(stone(3,'#332f2b',{scale:2.2,k:.9,bump:.9,rough:.55,metal:.4}),3),ring=over(stone(3,'#77716a',{scale:2,k:.8,bump:.6}),4),soil=over(stone(3,'#3b2d20',{scale:1.4,k:1,bump:1})),pipe=plain('#6f7272',.6,.3),joint0=plain('#6b665e',.95),tact=over(stone(3,'#7c4236',{scale:2,k:.8,bump:.6}));
 
 // ---- asphalt and walks under the bridge, where the painted ground carries the plaza above instead
@@ -95,8 +95,6 @@ function ground(){const s=lay(soil,.02),c=lay(cover,.026),p=lay(patch,.012),t=la
  for(const[,a,b,w,e]of ST)for(const x of[KW+.08,KE-.68])for(const z of[a>-9&&a<9?-12:a-8.6])for(let i=0;i<7;i++)c.r(x,z-i*.17,x+.6,z-i*.17+.09);
  for(const q of[[139,-291,141.6,-286],[143.8,-207,145.2,-180],[136,-131,140,-126.5],[135.2,30,137,41],[141,63,146.2,65],[143.5,110,146.5,122.5],[137.6,188,138.6,236],[144,268,146,286],[138.8,-380,140.4,-362],[135,-346,140.2,-343.6]])p.r(...q,undefined,2.5);
  for(const q of XW)for(const[x,z]of[[KW-1.05,(q[0]+q[1])/2],[KE+.3,((q[2]??q[0])+(q[3]??q[1]))/2]])if(!(x<140&&z>-9&&z<21))t.r(x,z-.9,x+.7,z+.9);
- // sound asphalt under the first bars of the 116th Street crossings, over a blurred bar in the ground paint
- {const n=lay(over(asph1,1),.014);for(const[a,b]of[[-7.4,-3.1],[15,18.9]])n.r(135.19,a,136.3,b);n.done()}
  for(const q of[s,c,p,t,rim])q.done()}
 
 // ---- Columbia's side: the fenced light wells before Hamilton, Hartley and Wallach, and the kerb of the terrace

@@ -8,7 +8,7 @@
 import {THREE,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,balus,decal,rail,lamps,hedge,far,lime,gran,smooth,step,glass,copper,bronze,iron,dark,globe,stone,plain,pmat,addSolid,groundAt} from '../kit.js';
 const THINKER=[95.7,-58.8];   // same spot as the bronze in life.js, on the lawn (2024 aerial photo)
 export const drop=[/^Kent Hall$/,/^Philosophy Hall$/];
-const L=4.3,LK=4.9,PI=Math.PI,F1=240,F2=320,F3=440;   // how far off small, middling and large detail is still drawn
+const L=4.3,LK=4.9,PZ=6.43,PI=Math.PI,F1=240,F2=320,F3=440;   // how far off small, middling and large detail is still drawn
 // ---- materials (stone options match the kit's own, so only the tint differs and no new shader program is compiled)
 const bk=stone(0,'#7c5a4e',{scale:.42,k:.75,bump:.7,flood:.13}),ls=stone(1,'#b9ab90',{flood:.12,k:.5,bump:.4}),lsS=stone(3,'#c0b399',{k:.5,bump:.2,flood:.14}),
  pink=stone(5,'#b09788',{scale:.16,k:.4,bump:.3,flood:.14}),grey=stone(5,'#9a9893',{scale:.16,k:.4,bump:.3,flood:.14}),
@@ -149,7 +149,9 @@ export const slabs=[
  // the portico floor four risers above the brick, the steps along its west two thirds, the platform at the east end and the ramp up to it
  {x0:88.7,x1:104.3,z0:-29.4,z1:-25.2,y0:LK+.6},{x0:88.7,x1:99.6,z0:-30.45,z1:-29.4,y0:LK+.075,y1:LK+.525,ax:'z',steps:3},{x0:99.6,x1:104.3,z0:-30.45,z1:-29.4,y0:LK+.6},{x0:104.3,x1:110.2,z0:-30.45,z1:-28.95,y0:LK+.6,y1:LK,ax:'x'},
  // the flight between the halls that climbs toward the Revson bridge, and its landing
- {x0:122.9,x1:126.3,z0:-33.1,z1:-30.2,y0:LK+.075,y1:LK+1.275,ax:'x',steps:8},{x0:126.3,x1:127.9,z0:-33.1,z1:-30.2,y0:LK+1.35},
+ {x0:122.9,x1:126.3,z0:-33.1,z1:-30.2,y0:LK+.085,y1:LK+1.445,ax:'x',steps:8},{x0:126.3,x1:127.9,z0:-33.1,z1:-30.2,y0:PZ},
+ // the ramp along the north side of Philosophy up to the plaza, drawn below
+ {x0:107.5,x1:127,z0:-85.4,z1:-82.7,y0:L,y1:PZ,ax:'x',look:1},
  // Philosophy: the stoop at the west door
  {x0:108.7,x1:110.3,z0:-61,z1:-54.2,y0:4.9},{x0:107.65,x1:108.7,z0:-61,z1:-54.2,y0:4.375,y1:4.825,ax:'x',steps:3}];
 
@@ -302,9 +304,14 @@ export default function build(){
  // the court ends at a drop to Amsterdam Avenue: an iron rail closes it
  rail(127.75,-34.7,127.75,-33.5,LK,{h:1.1});rail(127.75,-29.8,127.75,-25.6,LK,{h:1.1});
  // the flight up between the halls: sloped limestone cheeks with an iron rail on each, one more rail up the middle
- for(const z of[-33.32,-29.98]){prism([[122.5,-.6],[127.9,-.6],[127.9,1.75],[126.3,1.75],[122.9,.55],[122.5,.55]],.4,lsS,0,LK,z);prism([[122.4,.55],[122.95,.55],[126.32,1.75],[127.95,1.75],[127.95,1.87],[126.28,1.87],[122.9,.67],[122.4,.67]],.5,ls,0,LK,z);addSolid([[122.5,z-.2],[127.9,z-.2],[127.9,z+.2],[122.5,z+.2]],LK-1,LK+2.6)}
- for(const z of[-33.32,-31.65,-29.98]){const m=z===-31.65,a=m?.075:.67,c=m?1.35:1.87,h=m?.95:.6;bar([122.9,LK+a+h,z],[126.3,LK+c+h,z],.025,iron,6);bar([126.3,LK+c+h,z],[127.85,LK+c+h,z],.025,iron,6);if(!m)bar([122.9,LK+a+h*.5,z],[126.3,LK+c+h*.5,z],.016,iron,5);for(let k=0;k<=3;k++){const x=122.9+k*3.4/3,y=LK+a+(c-a)*k/3;bar([x,y,z],[x,y+h,z],.02,iron,5)}}
- rail(127.82,-33.1,127.82,-30.2,LK+1.35,{h:1.1});
+ for(const z of[-33.32,-29.98]){prism([[122.5,-.6],[127.9,-.6],[127.9,1.93],[126.3,1.93],[122.9,.55],[122.5,.55]],.4,lsS,0,LK,z);prism([[122.4,.55],[122.95,.55],[126.32,1.93],[127.95,1.93],[127.95,2.05],[126.28,2.05],[122.9,.67],[122.4,.67]],.5,ls,0,LK,z);addSolid([[122.5,z-.2],[127.9,z-.2],[127.9,z+.2],[122.5,z+.2]],LK-1,LK+2.6)}
+ for(const z of[-33.32,-31.65,-29.98]){const m=z===-31.65,a=m?.075:.67,c=m?1.53:2.05,h=m?.95:.6;bar([122.9,LK+a+h,z],[126.3,LK+c+h,z],.025,iron,6);bar([126.3,LK+c+h,z],[127.85,LK+c+h,z],.025,iron,6);if(!m)bar([122.9,LK+a+h*.5,z],[126.3,LK+c+h*.5,z],.016,iron,5);for(let k=0;k<=3;k++){const x=122.9+k*3.4/3,y=LK+a+(c-a)*k/3;bar([x,y,z],[x,y+h,z],.02,iron,5)}}
+ // the concrete ramp round the north end of Philosophy, with a kerb and an iron rail on each side, and the rails that close the ground beside it
+ prism([[107.5,-.4],[127.9,-.4],[127.9,PZ-L],[127,PZ-L],[107.5,.01]],2.7,smooth,0,L,-84.05);
+ for(const z of[-85.27,-82.83]){prism([[107.9,0],[127.9,1.8],[127.9,PZ-L+.16],[127,PZ-L+.16],[107.9,.2]],.26,lsS,0,L,z);
+  const y=x=>L+Math.min(1,(x-107.5)/19.5)*(PZ-L)+.12;for(const h of[.5,.95]){bar([108,y(108)+h,z],[127,y(127)+h,z],.025,iron,6);bar([127,y(127)+h,z],[127.95,y(127)+h,z],.025,iron,6)}for(let k=0;k<=12;k++){const x=108+k*19/12;bar([x,y(x),z],[x,y(x)+.95,z],.022,iron,5)}
+  addSolid([[108,z-.14],[128,z-.14],[128,z+.14],[108,z+.14]],L-1,PZ+1)}
+ rail(127.75,-82.7,127.75,-80.5,L,{h:1.1});rail(127.75,-86,127.75,-85.45,L,{h:1.1});
  // slatted litter bins on the brick
  far(F2,()=>{const D=[];for(const[x,z]of[[87.9,-35.6],[107.0,-35.6],[121.6,-29.2]]){cyl(.27,.24,.78,dark,x,LK+.04,z,16);for(const[r,y]of[[.33,.86],[.31,.06],[.32,.46]])add(new THREE.TorusGeometry(r,.025,6,24).rotateX(PI/2),iron,x,LK+y,z);for(let k=0;k<20;k++){const a=k/20*6.283;D.push([x+Math.cos(a)*.31,LK+.46,z+Math.sin(a)*.31,-a,.02,.84,.05])}solid(x-.33,x+.33,z-.33,z+.33,LK-1,LK+.9)}inst(U1,iron,D)});
 }
