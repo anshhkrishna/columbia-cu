@@ -1,9 +1,9 @@
 // Pupin Physics Laboratories, the plaza above Dodge and the Northwest Corner Building.
-import {THREE,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,lines,decal,rail,far,addSolid,lime,gran,smooth,step,brick,dkb,copper,iron,dark,wood,globe,alu,concrete,bluestone,hedgeM,LAMPS,stone,plain,pmat,slabs as deck,groundAt,PLANTERS} from '../kit.js';
+import {THREE,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,lines,decal,rail,far,addSolid,lime,gran,smooth,step,brick,dkb,copper,iron,dark,wood,globe,alu,glass,fence,concrete,bluestone,hedgeM,LAMPS,stone,plain,pmat,slabs as deck,groundAt,PLANTERS} from '../kit.js';
 export const drop=[[-54,-285],/^Northwest Corner/,[-51,-232]];
 export default function build(){
  pupin();vestibule();northwest();link();
- plaza();gym();kiosk();coffee();broadway();
+ plaza();gym();yard();kiosk();coffee();broadway();
 }
 const P=Math.PI,L=4.3,red=stone(0,'#66493f',{scale:.45,k:.67,bump:.46}),ash=stone(1,'#c7bca9',{k:.48,bump:.32,flood:.08}),patina=stone(3,'#6a9389',{rough:.55,k:.45,bump:.25,metal:.16}),reveal=plain('#302723'),sash=plain('#434345',.5,.4),umber=plain('#4b4038',.55,.3),white=plain('#c9c8ba'),blind=plain('#c1c1b9'),sill=plain('#bfb6a7',.5,.4),rib=plain('#a59c90',.5,.4);
 // copper roofs in standing seam (the shader Havemeyer's roofs compile), its darker seams, and the bright verdigris of the gutters
@@ -580,7 +580,7 @@ function plaza(){
  {const x=-86.9,z=-270.6,g=L+.02;cyl(.025,.025,2.5,sash,x,g,z,8);cyl(.28,.3,.08,sash,x,g,z,14);cyl(.42,.42,.035,silver,x,g+.72,z,18);
   add(new THREE.ConeGeometry(1.35,.5,8),leafy,x,g+2.42,z);cyl(1.24,1.25,.16,leafy,x,g+2.03,z,8);solid(x-.3,x+.3,z-.3,z+.3,L-.4,L+.8);
   for(const a of [.5,2.6,4.7]){const u=x+.8*Math.sin(a),v=z+.8*Math.cos(a);box(.4,.04,.4,silver,u,g+.44,v,{ry:a});box(.4,.4,.03,silver,u+.2*Math.sin(a),g+.48,v+.2*Math.cos(a),{ry:a});for(const c of [-1,1])for(const d of [-1,1])cyl(.012,.012,.44,silver,u+c*.15,g,v+d*.15,5)}}
- // South-west corner: the low plant room over the edge of the gym court, behind a black fence on a pale kerb. A gap by the
+ // South-west corner: the low plant room at the edge of the plant yard, behind a black fence on a pale kerb. A gap by the
  // Northwest Corner Building's service door leads round to Chandler.
  block(-86.8,-75.2,-238.4,-235.85,L,2.5,concrete);block(-86.95,-75.05,-238.55,-235.7,L+2.5,.14,ash);solid(-86.8,-75.2,-238.4,-235.7,L-.4,L+2.6);
  cyl(.3,.3,.7,tin,-84.3,L+2.64,-237.1,14);cyl(.4,.4,.08,tin,-84.3,L+3.34,-237.1,14);
@@ -598,59 +598,60 @@ function bin(x,z){
  solid(x-.25,x+.25,z-.25,z+.25,y-.4,y+.9)
 }
 const maroon=plain('#2b1517',.6);
-// Dodge court. Keep the existing six bays, shade the doors behind the projecting canopy.
+// The Dodge gym entrance at the north end of the sunken lane beside Havemeyer (uris.js cuts the lane and its stair): a pale
+// concrete portal standing above the plaza, a dark maroon band, and glazed doors set back in the shade. From a photograph.
+const murals=plain('#66768a',.85);
 function gym(){
- const x=-80,z=-228.5,y=.3,r=P/2;
- box(.24,3.44,11.06,shadow,x+.12,y,z);
- for(let i=0;i<=6;i++)box(.16,3.45,.106,silver,x+.34,y,z-5.4+i*1.8);
- for(const h of [0,2.72,3.34])box(.19,.1,10.92,mull,x+.34,y+h,z);
- for(let i=0;i<6;i++){
-  const q=z-4.5+i*1.8;
-  box(.06,3.29,1.69,pane,x+.29,y+.06,q);
-  if(i===2||i===3)doors(x+.42,q,r,y,1.71,tin);
-  else for(const h of [.15,1.05])box(.115,.085,1.7,silver,x+.375,y+h,q);
- }
- solid(x,x+.47,z-5.6,z+5.6,y-1,L);
- // Metal-framed vestibule under the fascia. The center is open up to the inner doors.
- for(const v of [-1,1]){
-  const q=z+v*1.87;
-  block(x+.41,x+2.13,q-.045,q+.045,y,3.15,clear);
-  for(const h of [0,1.02,2.72,3.12])box(1.85,.078,.106,sash,x+1.29,y+h,q);
-  box(.102,3.45,.12,sash,x+2.17,y,q);
-  solid(x+.4,x+2.18,q-.06,q+.06,.2,3.64);
-  box(.92,2.67,.08,clear,x+2.15,y,q-v*.49,{ry:r});
-  for(const h of [.08,1.04,2.71])box(.127,.093,1,sash,x+2.16,y+h,q-v*.5);
- }
- doors(x+2.17,z,r,y,1.84,sash,true);
- box(.13,.58,3.73,maroon,x+2.16,y+2.83,z);
- box(2.63,.22,11.66,concrete,x+1.316,y+3.45,z);
- box(.38,1.04,11.66,ash,x+2.45,y+3.65,z);
- box(.46,.09,11.78,step,x+2.45,y+4.69,z);
- lines(['MARCELLUS HARTLEY DODGE','PHYSICAL FITNESS CENTER'],6.85,.82,x+2.675,y+4.19,z,r,85,{weight:600});
- for(const q of range(z-4.6,z+4.6,6))cyl(.13,.13,.04,globe,x+1.82,3.716,q,12);
- // Fluted concrete retaining walls, parapet caps and wall lights
+ const a=-43.35,b=-40.25,k=-217.8,f=-216.6,e=-197.3,y=1.74,c=(a+b)/2,T=L+1.5;
+ block(a-.55,b+.55,k-.15,f,L+.02,T-L-.02,concrete);block(a-.6,b+.6,k-.2,f+.05,T,.07,step);solid(a-.55,b+.55,k-.15,f,4.2,T+.1);
+ for(const [q,r] of [[a,a+.26],[b-.26,b]]){block(q,r,k,f+.01,y,L-y+.1,concrete);solid(q,r,k,f,y-1,L)}
+ block(a+.14,b-.14,f-.02,f+.07,L+.07,.62,maroon);
+ lines(['MARCELLUS HARTLEY DODGE','PHYSICAL FITNESS CENTER'],2.95,.5,c,L+1.1,f+.012,0,100,{weight:600,shade:'#0000'});
+ block(a+.26,b-.26,k,k+.05,y,L-y+.02,glass);doors(c,k+.17,0,y,1.72,sash,false,glass);
+ for(const s of [-1,1])for(const h of [0,.96,2.4])box(.44,h?.09:.2,.12,sash,c+s*1.08,y+h,k+.12);
+ box(.22,.3,.02,white,c+.42,y+1.45,k+.27);for(const s of [-.7,.7])cyl(.12,.12,.03,globe,c+s,L-.012,f-.5,12);
+ solid(a,b,k-.15,k+.3,y-1,L);
+ // fluted concrete on both sides: a tall parapet towards Uris, a lower white one under Havemeyer's windows
  const rods=[];
- for(const [a,b,c,d] of [[-80,-235.5,-56,-235.5],[-56,-232,-56,-222.1],[-56,-222.19,-80,-222.19]]){
-  const len=Math.hypot(c-a,d-b),ry=Math.atan2(b-d,c-a),p=M4((a+c)/2,(b+d)/2,ry);
-  box(len,4.05,.115,concrete,...p(0,.3,.05),{ry});
-  for(let i=.1;i<len;i+=.132)rods.push([...p(i-len/2,2.3,.105),ry]);
+ for(const [x,d,h] of [[b,1,1.3],[a,-1,.95]]){
+  const q=x-d*.06,z0=Math.min(q,x+d*.38),z1=Math.max(q,x+d*.38);
+  block(Math.min(x,q),Math.max(x,q),f,e-.1,y,L-y,concrete);block(Math.min(x-d*.06,x+d*.38),Math.max(x-d*.06,x+d*.38),f,e,L,h,concrete);block(z0-.03,z1+.03,f,e+.03,L+h,.09,step);
+  solid(z0,z1,f,e,y-1,L+h+.1);
+  if(d>0)for(let z=f+.1;z<e;z+=.15)rods.push([q-.02,(y+L+h)/2,z,P/2]);
  }
- dims(new THREE.BoxGeometry(.054,3.98,.062),rib,rods,105);
- for(const X of [-76,-71,-66]){box(.42,.26,.25,tin,X,3.13,-235.23);box(.35,.034,.16,globe,X,3.1,-235.22)}
- const edge=(a,b,c,d)=>{
-  const ry=Math.atan2(b-d,c-a),len=Math.hypot(c-a,d-b);
-  box(len,.28,.26,concrete,(a+c)/2,L,(b+d)/2,{ry});
-  box(len,.07,.31,step,(a+c)/2,L+.28,(b+d)/2,{ry});rail(a,b,c,d,L+.35,{h:.81,m:sash});
- };
- edge(-80,-235.67,-56,-235.67);edge(-55.83,-232,-55.83,-222.18);
- edge(-80.16,-235.5,-80.16,-222.18);edge(-80,-222.21,-56,-222.21);
- // Sloping side rails and nosings, aligned with the existing 25-tread slab
- for(const Z of [-235.18,-232.21]){
-  for(const h of [.45,1])bar([-64,y+h,Z],[-56,L+h,Z],.037,mull,8);
-  for(const X of range(-64,-56,7))cyl(.035,.035,1.14,mull,X,y+(X+64)*.5-.11,Z,8);
- }
- for(let i=0;i<25;i++)box(.316,.07,3.27,step,-63.84+i*.32,.34+i*.16,-233.76);
- far(80,()=>{bin(-76.7,-234.56);bin(-76.7,-223.02)});
+ dims(new THREE.BoxGeometry(.06,L+1.3-y,.05),rib,rods,105);
+ for(const z of [-213.4,-208.2,-203]){box(.34,.24,.46,tin,b-.24,L+.05,z);box(.24,.03,.34,globe,b-.25,L+.03,z)}
+ for(const [z0,z1] of [[-215.9,-214],[-212.7,-205.2]])block(b-.13,b-.1,z0,z1,y+.75,1.55,murals);
+ LAMPS.push([c,-215.4,y,2.4]);
+}
+// The plant yard over the gym's machine rooms, south of the plaza (2024 aerial photo): a curved concrete wall, a long
+// ribbed-metal plant house set on the diagonal, pipework beside it, and an iron fence towards the lift. Nobody walks in.
+const ribbed=plain('#8ba19d',.5,.4);
+function yard(){
+ const W=[[-75,-235.9],[-74.3,-232.4],[-72.6,-229.6],[-70.6,-227.1],[-68.7,-225.3],[-67.2,-224.4],[-65.6,-224]],h=2.3,rods=[];
+ for(let i=0;i<W.length-1;i++){const [a,b]=W[i],[c,d]=W[i+1],n=Math.hypot(c-a,d-b),ry=Math.atan2(b-d,c-a),p=M4((a+c)/2,(b+d)/2,ry);
+  box(n,h,.7,concrete,...p(0,L,0),{ry});box(n,.1,.82,step,...p(0,L+h,0),{ry});for(let u=.1-n/2;u<n/2;u+=.16)rods.push([...p(u,L+h/2,-.37),ry],[...p(u,L+h/2,.37),ry]);
+  cyl(.35,.35,h,concrete,c,L,d,16);cyl(.41,.41,.1,step,c,L+h,d,16)}
+ dims(new THREE.BoxGeometry(.055,h-.04,.06),rib,rods,105);
+ // the long low housing against the plaza, louvred on its north face
+ block(-71.6,-58.5,-236.4,-234.3,L,1.45,concrete);block(-71.7,-58.4,-236.5,-234.2,L+1.45,.12,step);block(-75.2,-71.6,-236.35,-235.95,L,1.45,concrete);block(-75.2,-71.6,-236.42,-235.88,L+1.45,.12,step);
+ for(const x of [-69.2,-65.05,-60.9]){block(x-1.4,x+1.4,-236.43,-236.4,L+.35,.8,shadow);far(110,()=>{for(let i=0;i<9;i++)box(2.76,.03,.09,tin,x,L+.38+i*.088,-236.45,{rx:.5})})}
+ // plant house: r turns its long side to the diagonal
+ const r=-.863,p=M4(-66.6,-229.2,r),b=(w,H,d,m,u,y,v,o)=>box(w,H,d,m,...p(u,L+y,v),{ry:r,...o});
+ b(8.9,2.5,2.8,tin,0,0,0);prism([[-1.7,2.5],[1.7,2.5],[1.7,2.62],[0,3.05],[-1.7,2.62]],9.4,ribbed,...p(0,L,0),{ry:r+P/2});
+ far(150,()=>{for(let i=0;i<=20;i++)for(const s of [-1,1]){const u=(i/20-.5)*9.3;bar(p(u,L+3.07,0),p(u,L+2.64,s*1.7),.028,ribbed,4)}
+  for(const s of [-1,1])for(const u of [-3,-1,1,3]){b(1.6,1.5,.05,shadow,u,.6,s*1.41);for(let i=0;i<10;i++)b(1.56,.03,.08,silver,u,.65+i*.145,s*1.45)}});
+ // pipes on a steel frame, and two chilled-water pumps
+ for(const v of [-2.9,-3.5,-4.1]){bar(p(-3.6,L+2.35,v),p(.9,L+2.35,v),.13,silver,10);bar(p(.9,L+2.4,v),p(.9,L+.3,v),.13,silver,10)}
+ for(const u of [-3.6,-1.4,.6]){for(const v of [-2.6,-4.4])bar(p(u,L,v),p(u,L+2.2,v),.05,tin,6);bar(p(u,L+2.18,-2.6),p(u,L+2.18,-4.4),.05,tin,6)}
+ for(const u of [-2.6,-.5]){b(1.5,.2,1.3,step,u,0,-3.5);b(1,.85,.8,tin,u,.2,-3.5);cyl(.3,.3,.35,silver,...p(u,L+1.05,-3.5),14)}
+ {const f=new THREE.Shape([[-58.4,-222.9],[-65.6,-222.9],...W.slice().reverse(),[-58.4,-235.9]].map(([x,z])=>new THREE.Vector2(x,-z)));add(new THREE.ShapeGeometry(f).rotateX(-P/2),concrete,0,L+.015,0)}
+ const F=[[-58.4,-234.3],[-58.4,-222.9],[-65.6,-222.9],[-65.6,-224]];
+ for(let i=0;i<3;i++){const [a,c]=F[i],[d,e]=F[i+1];block(Math.min(a,d)-.12,Math.max(a,d)+.12,Math.min(c,e)-.12,Math.max(c,e)+.12,L,.22,ash)}
+ fence(F,{y:L+.2,h:2.1});
+ addSolid([[-75.2,-236.5],[-58.2,-236.5],[-58.2,-222.75],[-65.8,-222.75],[-67.4,-224.1],[-69,-225],[-70.9,-226.9],[-72.9,-229.4],[-74.7,-232.3]],L-1,L+2.5);
+ // the white tank behind Havemeyer
+ cyl(1.3,1.3,2.3,white,-81.6,L,-226.8,28);cyl(.25,1.3,.35,white,-81.6,L+2.3,-226.8,28);cyl(1.42,1.42,.12,ash,-81.6,L,-226.8,28);solid(-82.7,-80.5,-227.9,-225.7,L-.5,L+2.5);
 }
 // The lift kiosk: pale block below, a dark metal canopy reaching out over the door on the east, a taller brick box above.
 // Beside it is the triangular bed the aerial photo shows.

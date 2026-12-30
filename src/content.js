@@ -19,7 +19,7 @@ export const PLACES=[
 ['Hamilton Hall',96,36,26,'Columbia College, 1907. Alexander Hamilton (King’s College) stands guard.'],
 ['Alfred Lerner Hall',-76,122,32,'Bernard Tschumi, 1999. The glass ramps face the lawn.'],
 ['Uris Hall',10,-205,42,'1964, formerly the business school.'],['Northwest Corner Building',-95,-264,30,'Rafael Moneo, 2010. It spans a gymnasium without touching it.'],
-['Dodge Fitness Center',-68,-229,13,'Built underground in 1974 after the plan for a gym in Morningside Park was abandoned. The doors are down in this court.'],['Pupin Plaza',-50,-256,24,'The roof of the gym. The lift in the stone kiosk goes down to it.'],
+['Dodge Fitness Center',-42,-210,13,'Built underground in 1974 after the plan for a gym in Morningside Park was abandoned. The doors are at the end of this sunken lane.'],['Pupin Plaza',-50,-256,24,'The roof of the gym. The lift in the stone kiosk goes down to it.'],
 ['Mudd Hall',85,-284,38,'Engineering. The floor you walk in on is not the first floor.'],
 ['Revson Plaza',145,-60,22,'A lawn on a bridge over Amsterdam Avenue.'],['Jerome Greene Hall',190,-42,34,'The law school.'],
 ['Barnard College',-195,-100,70,'Founded 1889, directly across Broadway.'],['Riverside Church',-272,-415,66,'Finished in 1930. Its carillon has 74 bells.'],
@@ -37,4 +37,4 @@ export const TREES=[[-70,-150,17,0],[-58,-155,15,1],[-52,-146,16,3],[-72,-131,18
 [-62,54,15,0],[-48,58,14,1],[-60,74,16,3],[-46,80,13,0],[-56,84,14,1],[-70,62,12,3],[-60,93,12,1],[-46,95,11,0],
 [-45,-261,10,3],[-38,-261,9,1],[-45,-254,10,1],[-38,-254,9,3],[-66,-241.5,8,1],[-37,-241,8,3],[-72,-271.6,5,1],[-39,-272,7,3],
 [89.2,-155.8,7,1],[96.2,-147.8,7,3],[89.2,-139.8,7,1],[96.2,-131.8,7,3],[89.2,-123.8,7,1],[145,-70,8,1],[145,-52,8,3]];
-export const STOPS=[['College Walk',10,6,0],['South Field',10,60,0],['Butler Library',10,103,3.14],['Low Plaza',10,-22,0],['Behind Low',10,-140,0],['Avery Court',95,-138,0],['Revson Plaza',145,-61,1.57],['Pupin Plaza',-54,-248,0],['Dodge gym',-60,-228,1.57],['Barnard gate',-148,-100,1.57],['Riverside Church',-312,-380,-1.2],["Grant's Tomb",-361,-518,0],['St. John the Divine',133,324,-1.57],['Morningside Drive',296,10,-1.57]];
+export const STOPS=[['College Walk',10,6,0],['South Field',10,60,0],['Butler Library',10,103,3.14],['Low Plaza',10,-22,0],['Behind Low',10,-140,0],['Avery Court',95,-138,0],['Revson Plaza',145,-61,1.57],['Pupin Plaza',-54,-248,0],['Dodge gym',-41.8,-208,0],['Barnard gate',-148,-100,1.57],['Riverside Church',-312,-380,-1.2],["Grant's Tomb",-361,-518,0],['St. John the Divine',133,324,-1.57],['Morningside Drive',296,10,-1.57]];

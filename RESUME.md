@@ -12,21 +12,19 @@ Written 2026-12-29 23:55, when the run was paused. Everything needed to continue
   - `codex/run-all.sh`: Codex's share (re-runnable; finished steps are skipped).
   - `shot/`: tools the agents use. `shot.mjs` screenshots, `ortho.sh` 2024 aerial crops, `bld.py` survey lookup, `ref.py` Wikimedia reference photos. `shot/out/<place>/` holds every agent's screenshots and reference photos so far.
   - `reports/`: each finished builder's report (what it built, what it admits is unfinished).
-- The main checkout `/Users/anshkrishna/.paradev/projects/columbia-cu` (branch main) has uncommitted work from a separate Codex session plus an older copy of the parts system. Do not overwrite it; merge into it at the end.
+- The main checkout `/Users/anshkrishna/.paradev/projects/columbia-cu` (branch main, commit d7d9db6 by the separate Codex session) is untouched and already merged INTO hyperreal. Landing the work is a merge of hyperreal into main, when the owner asks.
 
-## Status (updated 2026-12-30 02:50)
-- DONE, build and independent critic pass (Claude, Opus): all ten barnard-* parts, low, butler, south-field, college-walk, hamilton, lerner-pulitzer, kent-philosophy, st-pauls, avery-schermerhorn, dodge-earl, havemeyer-math; plus city-facades (ordinary buildings) and barnard-life (people at Barnard). Reports: reports/<key>.fix.json and .build.json. Every cross-file request they left: reports/requests.txt.
-- RUNNING when this was written: Codex's share via codex/run-all.sh (uris, pupin-plaza, mudd, east-campus, broadway, amsterdam, st-john, riverside builds + critics, teachers-college critic). Codex hit its usage limit at 00:05 and was restarted at 02:31; check codex/driver.log. Anything it did not finish has no reports/<key>.fix.txt: re-run run-all.sh, or give those places to Claude agents (workflow-resume.js with CODEX=[] and BUILT extended to every finished key).
-- RUNNING when this was written: four integration agents acting on reports/requests.txt, briefed by integration-brief.md: int-ground (ground.js, city.js), int-main (main.js, landmarks.js, ground shader, big map incl. Barnard, night lamp pools), int-life (life.js, crowd.js, moments.js, content.js), int-parts (seams between Barnard parts). If the session died, look at `git status` in the worktree: uncommitted edits to those files are their partial work; check `node --check` and a few screenshots, then commit or re-run the agent from its brief.
-- Codex's main (d7d9db6) is merged into hyperreal (commit 8c5f6c0): main.js, mats.js, crowd.js, vegetation, snow, explore panel, Lite mode are all in. `npm run build` passes.
-- Kit performance work done (commit affa62c): one table-driven material for all stone()/plain() surfaces, indexed merging, small instanced sets folded into merged meshes, draw distance tied to piece size (URL knobs ?af= ?fk= ?sh= in kit.js). Parts still cost about 5 ms a frame over the no-parts baseline (18 ms -> 23 ms uncapped at 1280x800); measure with shot/pv.sh and shot/px.sh on a quiet machine. Remaining cost is geometry: about 8.5M triangles in parts, 4.9M of them instanced (vegetation, railings).
+## Status (updated 2026-12-30 04:45)
+- DONE, build plus independent critic pass, all on Claude Opus: every place. The ten barnard-* parts, low, butler, south-field, college-walk, hamilton, lerner-pulitzer, kent-philosophy, st-pauls, avery-schermerhorn, dodge-earl, havemeyer-math, uris, pupin-plaza, mudd, east-campus, broadway, amsterdam, st-john, riverside, teachers-college; plus city-facades (ordinary buildings) and barnard-life (people at Barnard). Reports: reports/<key>.build.json and .fix.json.
+- Codex built Teachers College and 13 minutes of uris/pupin-plaza/east-campus, then hit its usage limit twice (codex/driver.log); Claude agents finished its share. codex/run-all.sh is no longer needed.
+- DONE: two rounds of cross-file requests (reports/requests.txt, reports/requests-round2.txt) by integration agents: ground and terraces, main scene (hedges, lamps, night lamp pools, big map with Barnard, herringbone paving), people and statues, seams between parts, avenue lamps and parked cars, lawns north of Low.
+- Codex's main (d7d9db6) is merged into hyperreal (commit 8c5f6c0).
+- Performance, measured 04:30 on a quiet machine at 1280x800: real frame pacing 16.4 to 16.9 ms (60 fps) in seven of eight test views, 18.6 ms in the Barnard aerial. What fixed it, in order: one table-driven material for stone()/plain(); indexed merging; scene root no longer forces matrix updates (kit.js begin); merge cells sized to the place (kit.js end); grid lookup in groundAt (ground.js); one-walk N8AO transparency pass (fastAO in main.js). Tools: shot/pv.sh (uncapped render ms), shot/prof.mjs (per-frame JS profile with callers), shot/shot.mjs (prints real ms/frame).
+- Lite mode (?quality=lite, phones): loads with every place and no errors; close-up detail (draw distance 140 m or less) is not built, which halves geometry memory (319 MB -> 171 MB). NOT tested on a real phone.
 
-## After the agents finish
-- Read every report's unfinished / remaining / requests lists; take a screenshot tour (eye level, aerial, plan, Night) and fix or re-dispatch weak places.
-- Performance: shader programs rose from 274 to about 770 and the Barnard aerial view went from about 16.5 to 19 ms/frame. Share materials across parts and re-measure on a quiet machine.
-- The dark shape seen in upward eye-level screenshots was the player's own avatar (fixed in shot.mjs), not a model defect.
-- `npm run build` passes (50 part chunks). Check the built site with `npx vite preview`. Consider `import.meta.glob(..., {eager:true})` in src/parts/index.js for production.
-- Merge into the main checkout without reverting the other session's edits: bring src/kit.js, src/parts/, and the worktree's changes to city.js, ground.js, landmarks.js, life.js; in mats.js only the facade function; in main.js only three edits (import loadParts, `await loadParts()` before initTerrain, `tick.push(buildLandmarks(scene,cam))`).
-- Still to do: add Barnard to the big map (720x1020 canvas in main.js); update README/CONTRIBUTING for the parts system; delete RESUME.md from the branch root before merging.
-- The other session's src/vegetation.js names a GLSL parameter `patch` (reserved word); the ground shader in the main checkout fails to compile until it is renamed.
-- Commit or push only when the owner asks.
+## Not done
+- New territory nobody owns: Morningside Drive east of x=300 and the park wall; Jewish Theological Seminary and Manhattan School of Music north of z=-470; the Riverside overlook pavilion near (-425,-545); the strip east of St. John the Divine (x 345..366, z 295..372).
+- The shared campus lamp is still the plain globe; photographs show a ribbed acorn lantern (uris.js has one in acorns()).
+- Each report's `remaining` list is the honest per-place backlog.
+- Delete RESUME.md from the branch root before merging into main.
+- Commit or push only when the owner asks. Nothing after commit 2ea0971 is on GitHub.

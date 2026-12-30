@@ -427,7 +427,8 @@ function plantRoom(){
 // the survey's plain block against the west terrace wall
 export const drop=[[-31.7,-185.7]];
 export const places=[["Scholars' Lion",-39.4,-160,6,'Greg Wyatt, bronze, 2004. A gift for the 250th anniversary.']];
-const stairwell=[[-216.6,-204.1,1.74,1.74,0],[-204.1,-201.5,1.74,3.1,8],[-201.5,-199.6,3.1,3.1,0],[-199.6,-197.4,3.1,L,7]];
+// the lane down to the Dodge gym doors; its walls and the entrance itself are in pupin-plaza.js
+const stairwell=[[-217.8,-204.1,1.74,1.74,0],[-204.1,-201.5,1.74,3.1,8],[-201.5,-199.6,3.1,3.1,0],[-199.6,-197.4,3.1,L,7]];
 let well=false;
 export const slabs=surfaces();
 function* surfaces(){
@@ -439,10 +440,10 @@ function* surfaces(){
  }
  yield {x0:49.8,x1:52.35,z0:-188.5,z1:-170.5,y0:L,y1:T};
  yield {x0:49.8,x1:52.35,z0:-170.5,z1:-168,y0:T};
- const i=deck.findIndex(s=>s.x0< -43.35&&s.x1> -40.25&&s.z0< -216.6&&s.z1> -197.4&&s.y0===L&&s.y1===L);
+ const i=deck.findIndex(s=>s.x0< -43.35&&s.x1> -40.25&&s.z0< -217.8&&s.z1> -197.4&&s.y0===L&&s.y1===L);
  if(i<0)return;
  const s=deck[i];
- deck.splice(i,1,{...s,z1:-216.6},{...s,z0:-197.4},{...s,x1:-43.35,z0:-216.6,z1:-197.4},{...s,x0:-40.25,z0:-216.6,z1:-197.4});
+ deck.splice(i,1,{...s,z1:-217.8},{...s,z0:-197.4},{...s,x1:-43.35,z0:-217.8,z1:-197.4},{...s,x0:-40.25,z0:-217.8,z1:-197.4});
  well=true;
  for(const [z0,z1,y0,y1,steps] of stairwell)yield {x0:-43.35,x1:-40.25,z0,z1,y0,y1,steps};
 }
@@ -485,8 +486,6 @@ function terraces(){
   }
  });
  if(well){
-  for(const x of[-43.47,-40.13])rail(x,-216.76,x,-197.34,L);
-  rail(-43.47,-216.76,-40.13,-216.76,L);
   for(const x of[-43.15,-40.45])for(const [a,b,y,Y] of stairwell.slice(1))hand(x,a,b,y,Y);
  }
 }

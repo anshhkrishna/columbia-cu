@@ -21,11 +21,9 @@ export const slabs=[
  S(4.3,14.5,102.6,104.8,-2.3,-1.3,'z',6),S(4.3,14.5,104.8,106.6,-1.3),S(-2,22.2,106.6,112.3,-1.3),
  S(-13,33,-43,-37,2.3,.4,'z',12),S(-13,33,-45.4,-43,2.3),S(-13,33,-50.4,-45.4,4.3,2.3,'z',13),
  S(-41,-13,-48.5,-37,2,.4,'z'),S(33,59.7,-48.5,-37,2,.4,'z'),S(-41,-13,-56,-48.5,4.3),S(33,59.7,-56,-48.5,4.3),S(-13,33,-56,-50.4,4.3),
- S(-108,128,-296,-235.5,4.3),S(-108,-80,-235.5,-222,4.3),S(-56,128,-235.5,-222,4.3),
+ S(-108,128,-296,-235.5,4.3),S(-108,128,-235.5,-222,4.3),
  // the upper campus, less the 117th Street entrance west of Earl Hall and the low ground behind the chapel
  S(-108,0,-222,-112.5,4.3),S(-95.2,0,-112.5,-84.5,4.3),S(-108,0,-84.5,-56,4.3),S(0,128,-222,-112.4,4.3),S(0,104.5,-112.4,-86.1,4.3),S(0,128,-86.1,-56,4.3),
- // the sunken court in front of the Dodge gym doors, and the stair down to it
- S(-80,-56,-235.5,-222,.3),S(-64,-56,-235.5,-232,.3,4.3,'x',25),
  S(-108,-41,-56,-8.6,4.3),S(59.7,128,-56,-8.6,4.3),
  S(-41,-32.6,-30,-25.2,4.3,.4,'x',24),S(51.3,59.7,-30,-25.2,.4,4.3,'x',24),
  S(129.4,162,-85.4,-38,6.43,6.43,'z',0,{bridge:1}),
@@ -88,7 +86,7 @@ export function paint(w,[x0,z0,x1,z1],ppm){
  R(Br,47,-165,53,-58);R(Gs,53.5,-132,63.5,-118);R(Gs,53.5,-108,63.5,-99);R(Gs,53.5,-95,63.5,-85);
  // Avery plaza is paved (the library extension is underneath): brick with a granite grid and a few tree pits
  R(Br,83,-176,110,-112);for(let z=-172;z<-114;z+=8)R(Gn,83,z,110,z+.6);for(const x of[83,92,101,109.4])R(Gn,x,-176,x+.6,-113);for(const[x,z]of[[87,-158],[94,-150],[87,-142],[94,-134],[87,-126]])R(Gs,x,z,x+4.4,z+4.4);
- // Pupin Plaza: grey pavers and six raised lawns, with the gym court cut into its south edge
+ // Pupin Plaza: grey pavers and six raised lawns, with the gym's plant yard along its south edge
  R(Cn,-86,-277,-26.9,-236);for(const q of PLANTERS)R(Gs,q[0]+.5,q[1]+.5,q[2]-.5,q[3]-.5);R(Cn,-80,-235.5,-56,-222);
  R(Gn,-97,21.2,128,24);
  // parts paint last, over everything above
