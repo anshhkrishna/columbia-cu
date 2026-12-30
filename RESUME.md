@@ -14,12 +14,14 @@ Written 2026-12-29 23:55, when the run was paused. Everything needed to continue
   - `reports/`: each finished builder's report (what it built, what it admits is unfinished).
 - The main checkout `/Users/anshkrishna/.paradev/projects/columbia-cu` (branch main, commit d7d9db6 by the separate Codex session) is untouched and already merged INTO hyperreal. Landing the work is a merge of hyperreal into main, when the owner asks.
 
-## Status (updated 2026-12-30 04:45)
+## Status (updated 2026-12-30 05:15)
 - DONE, build plus independent critic pass, all on Claude Opus: every place. The ten barnard-* parts, low, butler, south-field, college-walk, hamilton, lerner-pulitzer, kent-philosophy, st-pauls, avery-schermerhorn, dodge-earl, havemeyer-math, uris, pupin-plaza, mudd, east-campus, broadway, amsterdam, st-john, riverside, teachers-college; plus city-facades (ordinary buildings) and barnard-life (people at Barnard). Reports: reports/<key>.build.json and .fix.json.
 - Codex built Teachers College and 13 minutes of uris/pupin-plaza/east-campus, then hit its usage limit twice (codex/driver.log); Claude agents finished its share. codex/run-all.sh is no longer needed.
 - DONE: two rounds of cross-file requests (reports/requests.txt, reports/requests-round2.txt) by integration agents: ground and terraces, main scene (hedges, lamps, night lamp pools, big map with Barnard, herringbone paving), people and statues, seams between parts, avenue lamps and parked cars, lawns north of Low.
 - Codex's main (d7d9db6) is merged into hyperreal (commit 8c5f6c0).
 - Performance, measured 04:30 on a quiet machine at 1280x800: real frame pacing 16.4 to 16.9 ms (60 fps) in seven of eight test views, 18.6 ms in the Barnard aerial. What fixed it, in order: one table-driven material for stone()/plain(); indexed merging; scene root no longer forces matrix updates (kit.js begin); merge cells sized to the place (kit.js end); grid lookup in groundAt (ground.js); one-walk N8AO transparency pass (fastAO in main.js). Tools: shot/pv.sh (uncapped render ms), shot/prof.mjs (per-frame JS profile with callers), shot/shot.mjs (prints real ms/frame).
+- Production build: `npm run build` passes, and the built site was loaded in Chrome through `vite preview` (CU_PREVIEW=1 node shot/shot.mjs ...), day and Night, with no console errors.
+- Revson Plaza, the Amsterdam bridge and the Kent stair now share one level (y 6.43); the real Dodge Fitness Center entrance is on the sunken lane. Open doubt: the bridge has about 5.8 m of clearance where the sign says 14'-8" (4.47 m).
 - Lite mode (?quality=lite, phones): loads with every place and no errors; close-up detail (draw distance 140 m or less) is not built, which halves geometry memory (319 MB -> 171 MB). NOT tested on a real phone.
 
 ## Not done
