@@ -55,7 +55,8 @@ const uniOf=(v,m)=>{let u=UNI.get(v);if(u)return u;u=pmat0('kituni',{params:{col
  for(const k of['side','depthWrite','depthTest','colorWrite','flatShading','wireframe','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','visible','fog','toneMapped','blending'])u[k]=m[k];u.userData.keepInst=u.userData.solo=1;UNI.set(v,u);return u};
 // identical materials made separately (often in different parts) become one object, so the renderer submits them once
 const CAN=new Map(),canon=(m,k)=>{if(Array.isArray(m)||!m.color||m.userData.solo||m.userData.keepInst||m.isShaderMaterial)return m;k+='|'+m.color.getHexString()+m.vertexColors;return CAN.get(k)||(CAN.set(k,m),m)};
-const mustInst=m=>{if(Array.isArray(m)||m.isShaderMaterial||m.userData.keepInst)return true;const src=m.onBeforeCompile?m.onBeforeCompile.toString():'';return src!==PMSRC&&/instance/i.test(src)};
+// a material built in mats.js by anything but stone() and plain() (leaves, for one) may read per-instance data in its shader: leave it instanced
+const mustInst=m=>{if(Array.isArray(m)||m.isShaderMaterial||m.userData.keepInst)return true;const src=m.onBeforeCompile?m.onBeforeCompile.toString():'';return src===PMSRC?!(m.userData.custom||fam(m)):/instance/i.test(src)};
 export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S=new Map(),E=[],m4=new THREE.Matrix4(),n3=new THREE.Matrix3(),v=new THREE.Vector3(),col=new THREE.Color();let tris=0,out=0,folded=0,vts=0;
  const sg=m=>{let k=S.get(m);if(k===undefined)S.set(m,k=sigOf(m));return k};
  for(const e of c.items){e.updateMatrix();E.push({g:e.geometry,m:e.material,mx:e.matrix,sh:e.castShadow,f:e.userData.far,x:e.position.x,z:e.position.z,ic:null})}

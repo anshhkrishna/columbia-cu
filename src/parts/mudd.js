@@ -4,8 +4,8 @@
 // CEPSR is in mudd-cepsr.js, Fairchild in mudd-fairchild.js, shared walls and windows in mudd-kit.js; this file has the rest,
 // the ground between them and the stairs down to 120th Street.
 import {THREE,add,box,cyl,sphere,lathe,prism,bar,solid,inst,range,rail,lamps,far,fwall,froof,gran,step,concrete,copper,bronze,iron,dark,hedgeM,globe,alu,addSolid,slabs as deck,terrain,groundAt,lines,decal,stone,plain} from '../kit.js';
-import {L,P,S,F,pw,win,block,many,flush,hand,brk,pink,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './_mudd-kit.js';
-import {cepsr,CX} from './_mudd-cepsr.js';import {fairchild} from './_mudd-fairchild.js';
+import {L,P,S,F,pw,win,block,many,flush,hand,brk,pink,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
+import {cepsr,CX} from './mudd-cepsr.js';import {fairchild} from './mudd-fairchild.js';
 
 export const drop=[[77.3,-281.7],[6,-272.7],[70,-243],[107.5,-254.2],[115.5,-211.2],[-21.1,-285.8],[41,-285.7]];
 export const places=[['Schapiro Center (CEPSR)',10,-262,26,'Engineering and physical science research, 1992. Bridges on both sides join it to Pupin and Mudd.'],['Fairchild Center',66,-226,22,'Biology, 1977. The red tile is a thin screen hung in front of the real walls.'],['Le Marteleur',51.5,-251,7,'Constantin Meunier\'s metalworker, given by the School of Mines class of 1889.']];
@@ -22,7 +22,7 @@ function* surfaces(){OUT.forEach(cut);const z={z0:-295.7,z1:-292.25};
  yield{x0:-20.4,x1:-14.3,z0:-295.7,z1:-290.7,y0:Y1};yield{x0:33,x1:40.7,z0:-295.7,z1:-290.4,y0:Y1};
  yield{x0:-20.4,x1:-17.15,z0:-290.7,z1:-277.4,y0:Y1,y1:L,steps:33};yield{x0:37.45,x1:40.7,z0:-290.4,z1:-279.1,y0:Y1,y1:L,steps:33};
  yield{x0:66.2,x1:73,z0:-296,z1:-293.7,y0:L,bridge:1};yield{x0:66.2,x1:73,z0:-296,z1:-293.7,y0:-8.1};
- // Fairchild's long stair and the landing under its south-west corner (drawn in _mudd-fairchild.js)
+ // Fairchild's long stair and the landing under its south-west corner (drawn in mudd-fairchild.js)
  yield{x0:51,x1:53.5,z0:-209.4,z1:-200.2,y0:8.1,y1:L,look:1};yield{x0:49,x1:53.5,z0:-215.7,z1:-209.4,y0:8.1,look:1};yield{x0:50.9,x1:60.6,z0:-218.6,z1:-215.7,y0:8.1,look:1}}
 
 // ---- ground: pale squares in a grid of brick bands on the bay lines of CEPSR, traced from the 2024 aerial photo

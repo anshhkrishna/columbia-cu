@@ -13,7 +13,7 @@ export const stops=[['Riverside Church',-311,-401.5,-PI/2]];
 
 // ---- pieces
 const setoff=(f,w,x,z,L)=>{for(const[y0,y1,d]of L){f.b(w,y1-y0,d+.6,ls,x,y0,z+d/2-.3);f.wedge(w,Math.min(1.3,(y1-y0)*.3),.55,lsT,x,y1,z+d-.55);f.b(w+.12,.16,.12,lsT,x,y1-.05,z+d+.02)}};
-const rose=(f,r,x,y,z,m,lobes=10)=>{const q=r*.7,h=[{x:0,y:r,w:r*.72,k:'c'}];for(let i=0;i<lobes;i++){const a=(i+.5)/lobes*PI*2;h.push({x:q*Math.cos(a),y:r+q*Math.sin(a),w:q*2*Math.sin(PI/lobes)*.82,k:'c',n:9})}
+const rose=(f,r,x,y,z,m,lobes=10)=>{const q=r*.7,h=[{x:0,y:r,w:r*.72,k:'c'}];for(let i=0;i<lobes;i++){const a=(i+.5)/lobes*PI*2;h.push({x:q*Math.cos(a),y:r+q*Math.sin(a),w:q*2*Math.sin(PI/lobes)*.82,k:'c',n:7})}
  const o=Array.from({length:28},(_,i)=>[r*Math.cos(i/28*PI*2),r+r*Math.sin(i/28*PI*2)]);f.cut(o,h,.3,lsT,x,y-r,z);f.g(cylG,stained,x,y,z-.33,[r*.98,.05,r*.98],{rx:PI/2})};
 // ---- nave: five bays a side. Aisle window, four-arch gallery, sloping aisle roof, clerestory pair under a rose, buttresses, openwork parapet
 const BAY=7.3,EV=26;
@@ -49,8 +49,8 @@ const chancel=()=>{const cx=-284.4,cz=-453.4;
  // the Angel of the Resurrection, trumpet up, on the north end of the ridge
  {const f=F(rx,cz+.3,PI);f.b(1,1.3,1,verd,0,yr-.4,0);f.fig(0,yr+.9,0,2.4,verd);for(const s of[-1,1])f.g(pyrG,verd,s*.45,yr+2.4,-.3,[.8,1.9,.14],{rz:s*-.35});f.b(.07,.07,1.5,verd,.1,yr+3,.6,{rx:-.5})}
  // the two stair turrets with stone lanterns, and the piers under them
- for(const s of[-1,1]){const f=F(cx+s*11.6,-456,PI);f.b(4.2,21,4.2,ls,0,-8,0);f.b(3.8,14,3.8,ls,0,12.5,0);for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]]){f.b(1,27,1,ls,x,-3,z);f.pyr(1.1,2,lsT,x,24,z)}f.b(4.3,.4,4.3,lsT,0,18.6,0);for(const a of[0,1,2,3]){const h=F(...[f.p(0,0,0)].map(p=>[p[0],p[2]])[0],a*PI/2);h.hood(.8,3.4,'r',.18,.15,lsT,0,20,2);h.b(.8,3,.06,stained,0,20,1.93)}
-  f.g(octG,lsT,0,EV+.2,0,[2.5,.5,2.5]);f.g(octG,ls,0,EV+1.9,0,[1.5,3,1.5]);for(let i=0;i<8;i++){const h=F(f.p(0,0,0)[0],f.p(0,0,0)[2],i*PI/4);h.b(.7,1.6,.1,blackI,0,EV+1.4,1.45);h.hood(.7,1.7,'r',.2,.25,lsT,0,EV+1.3,1.7);far(260,()=>h.b(1.75,1,.15,lsT,0,EV+.3,2.35))}
+ for(const s of[-1,1]){const f=F(cx+s*11.6,-456,PI);f.b(4.2,21,4.2,ls,0,-8,0);f.b(3.8,14,3.8,ls,0,12.5,0);for(const[x,z]of[[-1.9,-1.9],[1.9,-1.9],[-1.9,1.9],[1.9,1.9]]){f.b(1,27,1,ls,x,-3,z);f.pyr(1.1,2,lsT,x,24,z)}f.b(4.3,.4,4.3,lsT,0,18.6,0);for(const a of[0,1,2,3]){const h=F(cx+s*11.6,-456,a*PI/2);h.hood(.8,3.4,'r',.18,.15,lsT,0,20,2);h.b(.8,3,.06,stained,0,20,1.93)}
+  f.g(octG,lsT,0,EV+.2,0,[2.5,.5,2.5]);f.g(octG,ls,0,EV+1.9,0,[1.5,3,1.5]);for(let i=0;i<8;i++){const h=F(cx+s*11.6,-456,i*PI/4);h.b(.7,1.6,.1,blackI,0,EV+1.4,1.45);h.hood(.7,1.7,'r',.2,.25,lsT,0,EV+1.3,1.7);far(260,()=>h.b(1.75,1,.15,lsT,0,EV+.3,2.35))}
   f.g(octG,lsT,0,EV+3.5,0,[2,.35,2]);add(new THREE.ConeGeometry(2.05,3.6,8).rotateY(PI/8),lsD,...f.p(0,EV+5.45,0));f.g(octG,lsT,0,EV+7.6,0,[.16,1,.16])}
  // Woman's Porch at the corner of 122nd Street, and its plainer twin on the east: canopies, pinnacles and gallery over a dark doorway
  for(const s of[-1,1]){const x=cx+s*11.2,f=F(x,-462.6,PI);const w=6.6;f.b(w,19.4,8.2,ls,0,-8,-4.8);f.wall(w,20.2,[s<0?{x:0,y:4.7,w:2.4,h:4.6,k:'r'}:{x:0,y:5.4,w:1.6,h:2.4,k:'r'},{x:-1,y:14.1,w:1.1,h:3.6,k:'p'},{x:1,y:14.1,w:1.1,h:3.6,k:'p'}],ls,0,-8,.3,1,stained);f.b(w+.1,.35,.5,lsT,0,12.1,.1);
@@ -61,13 +61,8 @@ const chancel=()=>{const cx=-284.4,cz=-453.4;
  addSolid([[-300.6,-463],[-291,-463],[-287.9,-464.7],[-280.9,-464.7],[-277,-463.6],[-269.6,-463.6],[-269.6,-411],[-300.6,-411]],-10,30)};
 
 // ---- the west portal: five carved orders under a gable, prophets in the jambs, two doors and the figure of John between them
-const portal=f=>{const y=FL,z=3;
- f.cut([[-6.6,-2],[6.6,-2],[6.6,8.6],[0,16.4],[-6.6,8.6]],[{x:0,y:0,w:10.2,h:12.4,k:'p'}],.6,ls,0,y,z);f.b(1.6,2.2,.62,ls,-5.85,y-2.1,z-.29);f.b(1.6,2.2,.62,ls,5.85,y-2.1,z-.29);
- for(const s of[-1,1]){f.b(.55,10.6,2.8,ls,s*6.35,y-2,z-1.7);const len=Math.hypot(6.9,8.1);f.b(len,.4,.95,lsT,s*3.35,y+12.35,z-.2,{rz:0});}
- // the coping follows the gable
- return[y,z]};
 const westPortal=f=>{const y=FL,z=3,N=5;
- const hole=[[-5.1,0],[5.1,0]];f.cut([[-6.7,-1.8],[6.7,-1.8],[6.7,8.4],[0,16.6],[-6.7,8.4]],[{x:0,y:-1.8,w:10.2,h:14.2,k:'p'}],.6,ls,0,y,z);
+ f.cut([[-6.7,-1.8],[6.7,-1.8],[6.7,8.4],[0,16.6],[-6.7,8.4]],[{x:0,y:-1.8,w:10.2,h:14.2,k:'p'}],.6,ls,0,y,z);
  // stepped gable coping made of the same outline, thinner and a little proud
  {const t=.38;f.cut([[-7,8.2],[-6.55,8.2],[0,16.1],[6.55,8.2],[7,8.2],[7,8.75],[0,17.1],[-7,8.75]],[],1,lsT,0,y,z+.2)}
  for(const s of[-1,1]){f.b(.6,12.4,3,ls,s*6.4,y-2,z-1.8);f.col(s*6.75,y,z+.18,.2,8.2);far(200,()=>{f.b(.7,.8,.9,lsD,s*6.8,y+8.3,z+.4)})}
@@ -83,8 +78,8 @@ const westPortal=f=>{const y=FL,z=3,N=5;
  // steps up from the pavement, with a rail down the middle
  for(let i=0;i<9;i++)f.b(12.2-(i>6?1.6:0),.2,.36*(9-i)+.4,step,0,-2.38+.187*i,3.05+.18*(9-i));f.b(10.3,.5,3.4,step,0,FL-.52,1.5);for(const d of[3.6,6.2])f.b(.06,1,.06,iron,0,d<4?FL-.1:-2.2,d)};
 // ---- tower base, up to the arcaded railing at the ridge of the nave
-const base=()=>{const T=43.5;box(22,T+8,22,ls,X-.7,-8,Z);
- for(let a=0;a<4;a++){const ry=W+a*E,f=F(X+Math.sin(ry)*(a%2?0:0),Z,ry),z0=11.6;const west=a===0,east=a===2;f.b(22.8,.5,1,lsT,0,T-.5,z0-.3);openRail(f,23.6,1.5,lsT,0,T,z0+.45);
+const base=()=>{const T=43.5;box(21.6,T+8,21.6,ls,X,-8,Z);
+ for(let a=0;a<4;a++){const ry=W+a*E,f=F(X,Z,ry),z0=11.6;const west=a===0,east=a===2;f.b(22.8,.5,1,lsT,0,T-.5,z0-.3);openRail(f,23.6,1.5,lsT,0,T,z0+.45);
   // corner buttresses, ending in arcaded turrets below the railing
   if(west||east)for(const s of[-1,1]){const x=s*9.7;setoff(f,4.5,x,z0,[[-8,8,3.4],[8,17.5,2.9],[17.5,27,2.4],[27,33.6,1.9]]);f.g(octG,ls,x,35.6,z0-.3,[2.5,4.6,2.5]);f.g(octG,lsT,x,38,z0-.3,[2.75,.5,2.75]);f.g(octG,lsD,x,38.5,z0-.3,[2.2,.6,2.2]);far(320,()=>{for(let i=-2;i<=2;i++){const h=F(f.p(x,0,z0-.3)[0],f.p(x,0,z0-.3)[2],ry+i*PI/4);h.b(.7,1.9,.06,lsA,0,35.2,2.34);h.hood(.7,2,'r',.18,.12,lsT,0,35.2,2.42)}for(const y of[5,14,24])f.b(.35,1.2,.05,blackI,x,y,z0+(y<8?3.42:y<17?2.92:2.42))})}
   // band of blind arches under the railing, then four windows
@@ -178,5 +173,5 @@ const mcgiffert=()=>{const col=[.17,.155,.135],o={L:-3.4,kind:0,color:col,fh:3.3
  for(const[x,z,y]of[[-247,-437,20.5],[-251,-456,17.6],[-262,-459,17.6]]){box(1.3,4,2.4,lsD,x,y-1,z);for(const d of[-.6,.6])box(.6,1,.6,lsT,x,y+3,z+d)}
  far(260,()=>{for(const[x,z,h]of[[-239,-399.6,11],[-239,-424.6,20],[-239,-436.2,20],[-239,-464.8,14],[-269.2,-464.8,14]])for(let y=-3.4;y<h;y+=.9)box((Math.round(y/.9)%2?1.1:.7),.44,(Math.round(y/.9)%2?.7:1.1),lsT,x,y,z)});
  const D=F(-239,-430.4,E);D.wall(4.6,4.8,[{x:0,y:.6,w:2.4,h:3.5,k:'p'}],lsT,0,-3.7,.35,.35);D.b(2.3,3.1,.1,oak,0,-3.2,.05);D.b(3.2,.18,1.2,step,0,-3.3,.8);D.b(4.9,.3,.6,lsT,0,1,.2)};
-export default function build(){nave(F(-298.9,-432.1,W),1);nave(F(-269.9,-432.1,E),0);box(23.4,34,42,ls,-284.5,-8,-432);chancel();base();tower();chapel();cloister();mcgiffert();
+export default function build(){nave(F(-298.9,-432.1,W),1);nave(F(-269.9,-432.1,E),0);box(20.4,34,42,ls,-284.5,-8,-432);chancel();base();tower();chapel();cloister();mcgiffert();
  parkLamps([[-304.6,-389],[-304.6,-414]])}

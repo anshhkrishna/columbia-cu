@@ -2,7 +2,7 @@
 import {THREE,scene,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,entab,lines,rail,fence,lamps,hedge,far,fblock,lime,gran,smooth,step,brick,glass,dkb,copper,bronze,iron,dark,wood,globe,alu,concrete,hedgeM,bluestone,stone,plain,groundAt,pmat,water} from '../kit.js';
 import {solids} from '../city.js';
 const P=Math.PI,W=-P/2,E=P/2,B=4.3,C=6.43;
-const fin=stone(3,'#d2cbba',{k:.5,bump:.2,flood:.09}),conc=stone(3,'#9d9888',{k:.65,bump:.45,flood:.04}),blade=stone(3,'#b4aa98',{k:.5,bump:.3,flood:.05}),cas=stone(1,'#bdb2a0',{scale:.6,k:.4,bump:.25,flood:.12}),cas2=stone(3,'#b1a592',{k:.5,bump:.2,flood:.12}),tilr=stone(0,'#6e4a3b',{scale:.9,k:.7,bump:.9}),pink=stone(5,'#93806f',{scale:.16,k:.4,bump:.3}),slate=plain('#45525c',.37,.32),zinc=plain('#989da0',.48,.52),sea=plain('#5f7f7a',.16,.3),seaL=plain('#86a19a',.2,.15),shade=plain('#94a6a6',.68),clay=stone(0,'#6f483d',{scale:.42}),soil=plain('#3f3329'),leaf=stone(7,'#395124',{scale:.9,k:.9,bump:1.2});
+const fin=stone(3,'#d2cbba',{k:.5,bump:.2,flood:.09}),conc=stone(3,'#9d9888',{k:.65,bump:.45,flood:.04}),blade=stone(3,'#b4aa98',{k:.5,bump:.3,flood:.05}),cas=stone(1,'#bdb2a0',{scale:.6,k:.4,bump:.25,flood:.12}),cas2=stone(3,'#b1a592',{k:.5,bump:.2,flood:.12}),tilr=stone(0,'#6e4a3b',{scale:.9,k:.7,bump:.9}),pink=stone(5,'#93806f',{scale:.16,k:.4,bump:.3}),slate=plain('#45525c',.37,.32),zinc=plain('#989da0',.48,.52),sea=plain('#5f7f7a',.16,.3),joint=plain('#4a3f36',.9),seaL=plain('#86a19a',.2,.15),shade=plain('#94a6a6',.68),clay=stone(0,'#6f483d',{scale:.42}),soil=plain('#3f3329'),leaf=stone(7,'#395124',{scale:.9,k:.9,bump:1.2});
 const pane=pmat('east-glass',{params:{color:'#5d696d',roughness:.14,metalness:.22},body:`
  vec2 q=vec2(vWP.x+vWP.z,vWP.y);
  float a=vn(floor(q*vec2(.72,.26))*4.25);
@@ -11,6 +11,8 @@ const pane=pmat('east-glass',{params:{color:'#5d696d',roughness:.14,metalness:.2
 const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]],blk=(a,b,c,d,y,t,m)=>box(b-a,t-y,d-c,m,(a+b)/2,y,(c+d)/2),
  face=(x,z,r)=>{const p=M4(x,z,r),b=(u,y,v,w,h,d,m)=>box(w,h,d,m,...p(u,y,v),{ry:r});return{p,b,r}},
  S=(x0,x1,z0,z1,y0,y1=y0,steps=0,ax='z',o={})=>({x0,x1,z0,z1,y0,y1,steps,ax,...o});
+// the rest of the International Affairs Building (118th Street side, podium): concrete with wide glazing
+export const photo=[[/School of International/,2,[.33,.31,.265],14,0,-1,1.66]];
 export const drop=[[185,-30],/^Jerome Greene Hall$/,/^Casa Italiana$/,/^Faculty House$/,/^President's House$/];
 export const slabs=[
  S(128,158.75,-38,-29.2,B,B,0,'z',{bridge:1}),S(158.75,162,-38,-29.2,B),
@@ -94,7 +96,7 @@ function law(){
   const {b:q}=face(x,z,r);
   q(0,2.47,-.24,w,7.84,.48,sea);q(0,10.28,-.14,w,1.42,.34,zinc);
   for(let i=0;i<=n;i++){let u=w*(i/n-.5);q(u,2.47,.06,.09,9.2,.2,slate);
-   if(i<n)far(120,()=>{for(const y of[-2.25,-.62,1.01])q(u+w/n/2,y,.035,w/n,.035,.035,slate);q(u,yStreet(x),.034,.032,5.6,.035,slate)})}
+   if(i<n)far(120,()=>{for(const y of[-2.25,-.62,1.01])q(u+w/n/2,y,.035,w/n,.022,.035,joint);q(u,yStreet(x),.034,.022,5.6,.035,joint)})}
   q(0,2.5,.03,w,.95,.06,seaL);for(let j=0;j<11;j++)q(0,3.55+j*.64,.3,w+.5,.075,.5,zinc)
  }
  function yStreet(x){return x<161?-1:-3.15}
@@ -510,7 +512,7 @@ function lobby(){
 
 // Wien court. From the gate a brick walk rises between the law library and the lawn.
 // The arched dining hall wraps around the north end of the garden.
-const Y=-1.24,brn=stone(0,'#5f3e34',{scale:.42,flood:.06}),terra=stone(3,'#955c46',{k:.53,bump:.24});
+const Y=-1.24,brn=stone(0,'#6a463a',{scale:.42,flood:.06}),terra=stone(3,'#955c46',{k:.53,bump:.24});
 level.push([220,-70,290,-20,Y],[220,-15,260,-15,-2.46],[220,-10,260,0,-4.34],[260,-15,290,-15,-1.5],[265,-10,290,-5,-2.32],[220,-75,225,-75,Y]);
 trees.push([227,-49,10,1],[229,-29,9.5,2],[239,-45,8,0],[234,-22,7.9,1],[222.7,-57,8,3],[266,-35,9.3,1],[272,-37,10.2,2]);
 function wien(){

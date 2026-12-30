@@ -1,6 +1,6 @@
 // Shared pieces for the Amsterdam Avenue part (amsterdam.js, amsterdam-street.js): the street's measurements, paint that lies on
 // the slope of the road, and one texture sheet each for road stencils, printed signs and lit panels.
-// Positions are measured from the 2024 aerial photo and OpenStreetMap; signals, lamps and poles follow the 2004 Commons views from the Revson bridge.
+// Positions are measured from the 2024 aerial photo and OpenStreetMap; signals, lamps and poles follow photographs of 2014, 2022 and later on Commons.
 import {THREE,add,stone,terrain} from '../kit.js';
 // kerbs. The survey puts them at 133.6 and 151.8; they are drawn a little closer in so that the lamps and parked cars main.js makes stand on the right side of them.
 export const KW=134.5,KE=151.3,WW=128,EE=158;
@@ -30,9 +30,9 @@ export const lay=(m,lift=.03)=>{const C=new Map(),get=z=>{const k=Math.floor(z/6
   done:()=>{for(const c of C.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(c.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(c.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(c.U,2));g.setIndex(c.I);add(g,m,143,0,c.o,{noShadow:true})}}}};
 export const over=(m,k=2)=>{m.polygonOffset=true;m.polygonOffsetFactor=-k;m.polygonOffsetUnits=-k;return m};
 // ---- a sheet of small pictures sharing one texture. cell(w,h,draw) returns its uv box; panel(cell,...) hangs it on a wall facing +z turned by ry
-export const atlas=(S,o={})=>{const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');let x=2,y=2,row=0;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+export const atlas=(S,o={})=>{const c=document.createElement('canvas');c.width=S;const T=c.height=o.H||S;const g=c.getContext('2d');let x=2,y=2,row=0;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
  const m=new THREE.MeshStandardMaterial({map:t,roughness:.6,transparent:!!o.alpha,depthWrite:!o.alpha});if(o.glow){m.emissiveMap=t;m.emissive=new THREE.Color('#ffffff');m.emissiveIntensity=o.glow}
- const cell=(w,h,draw)=>{if(x+w+2>S){x=2;y+=row+4;row=0}if(y+h+2>S)throw new Error('amsterdam: sign sheet full');g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();draw(g,w,h);g.restore();const e=.75,uv=[(x+e)/S,1-(y+h-e)/S,(x+w-e)/S,1-(y+e)/S];x+=w+4;row=Math.max(row,h);return uv};
+ const cell=(w,h,draw)=>{if(x+w+2>S){x=2;y+=row+4;row=0}if(y+h+2>T)throw new Error('amsterdam: sign sheet full');g.save();g.translate(x,y);g.beginPath();g.rect(0,0,w,h);g.clip();draw(g,w,h);g.restore();const e=.75,uv=[(x+e)/S,1-(y+h-e)/T,(x+w-e)/S,1-(y+e)/T];x+=w+4;row=Math.max(row,h);return uv};
  const panel=(uv,w,h,X,Y0,Z,ry=0,q={})=>{const G=new THREE.PlaneGeometry(w,h),a=G.attributes.uv;for(let i=0;i<4;i++)a.setXY(i,uv[a.getX(i)>.5?2:0],uv[a.getY(i)>.5?3:1]);return add(G,m,X,Y0,Z,{ry,noShadow:true,...q})};
  return{cell,panel,m,g}};
 export const text=(g,t,x,y,px,col,o={})=>{g.fillStyle=col;g.font=`${o.weight||'bold'} ${px}px ${o.font||"'Highway Gothic','Arial Narrow',Arial,Helvetica,sans-serif"}`;g.textAlign=o.align||'center';g.textBaseline='middle';g.fillText(t,x,y,o.max||9999)};

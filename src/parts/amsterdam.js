@@ -1,6 +1,6 @@
 // Amsterdam Avenue from 112th to 122nd Street: the roadway and its markings, kerbs, sidewalks, the road under the Revson bridge,
 // and Columbia's side of the street. The signals, lamps, signs, shelters and other furniture are in amsterdam-street.js.
-import {THREE,box,add,bar,inst,far,fence,solid,stone,plain,iron,gran,concrete,smooth,dark,dkb,range,terrain} from '../kit.js';
+import {box,far,fence,solid,stone,plain,concrete,smooth,dark,dkb,range} from '../kit.js';
 import {KW,KE,WW,EE,B0,B1,YA,YB,N0,N1,ST,XW,fall,Y,lay,over,atlas,text} from './amsterdam-kit.js';
 import {street,TREES} from './amsterdam-street.js';
 
@@ -15,15 +15,14 @@ export function paint(g,{R,Br,As,Cn}){
  for(const[a,b]of[[-420,-84],[-29.2,340]]){R(Cn,WW,a,KW,b);R(Cn,KE,a,EE,b);R(As,KW,a,KE,b)}
  for(const[,a,b,w,e]of ST)for(const s of[-1,1]){if(s<0?!w:!e)continue;const K=s<0?KW:KE,F=s<0?WW:EE;R(As,Math.min(K,F),a,Math.max(K,F),b);
   R(As,Math.min(K,K+s*RC),a-RC,Math.max(K,K+s*RC),b+RC);g.fillStyle=Cn;for(const[z,t]of[[a-RC,-1],[b+RC,1]]){g.beginPath();g.moveTo(K+s*RC,z);g.arc(K+s*RC,z,RC,0,7);g.fill()}}
- R(As,WW,-241,KW,-235);                                    // the drive into the loading dock at 119th
+ R(As,WW,-241,KW,-235);                                    // the drive to the service gate opposite 119th
  R(Br,WW,-102,KW-.3,-94.6);R(Br,WW,88.5,KW-.3,95.4);        // brick panels before the gates at 117th and 115th
 }
 
 // ---- materials
 const W=over(stone(3,'#c9c8c1',{k:.95,scale:.55,bump:.2,rough:.8})),Ye=over(stone(3,'#c78d1c',{k:.95,scale:.55,bump:.2,rough:.75})),
  asph=stone(6,'#48494b',{scale:.45,k:.8,bump:.8}),walk=stone(3,'#96938c',{scale:.2,k:.5,bump:.4}),patch=over(stone(6,'#38393b',{scale:.6,k:.7,bump:.6}),1),kerb=stone(5,'#9b9a96',{scale:.5,k:.6,bump:.4}),joint=over(plain('#5e5b56',.95)),
- cover=over(stone(3,'#332f2b',{scale:2.2,k:.9,bump:.9,rough:.55,metal:.4}),3),soil=over(stone(3,'#3b2d20',{scale:1.4,k:1,bump:1})),tact=over(stone(3,'#7c4236',{scale:2,k:.8,bump:.6})),
- safety=stone(3,'#c08818',{k:.4,bump:.1,rough:.5}),rollup=stone(3,'#5d625f',{scale:.8,k:.5,bump:.2,rough:.5,metal:.35});
+ cover=over(stone(3,'#332f2b',{scale:2.2,k:.9,bump:.9,rough:.55,metal:.4}),3),soil=over(stone(3,'#3b2d20',{scale:1.4,k:1,bump:1})),tact=over(stone(3,'#7c4236',{scale:2,k:.8,bump:.6}));
 
 // ---- asphalt and walks under the bridge, where the painted ground carries the plaza above instead
 function under(){const a=lay(asph,.02),c=lay(walk,.03),j=lay(joint,.036);a.r(KW,-84.3,KE,-27.6,undefined,2.5);c.r(WW+.02,-84.3,KW,-27.6,undefined,2.5);c.r(KE,-84.3,156.2,-27.6,undefined,2.5);
@@ -68,7 +67,7 @@ function markings(){const w=lay(W),y=lay(Ye),s=atlas(1024,{alpha:true});over(s.m
 function kerbs(){const ap=lay(walk,.004);const seg=(a,b,sd)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)return;const n=Math.ceil(L/2.5);for(let i=0;i<n;i++){const p=[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n],q=[a[0]+(b[0]-a[0])*(i+1)/n,a[1]+(b[1]-a[1])*(i+1)/n];
    const x=(p[0]+q[0])/2,z=(p[1]+q[1])/2,low=XW.some(c=>Math.abs(z-(c[0]+c[1])/2)<2.3&&(x<KW+.3||x>KE-.3)&&Math.abs(x-143)<9.2)||(x<KW+.1&&z>-241&&z<-235)||(x>KE-.1&&z>-229.5&&z<-208);const h=low?.018:.07,ya=Y(...p),yb=Y(...q),l=L/n;
    box(Math.hypot(l,yb-ya)+.01,h+.12,.18,kerb,x,(ya+yb)/2-.12,z,{ry:Math.atan2(-(q[1]-p[1]),q[0]-p[0]),rz:Math.atan2(yb-ya,l),noShadow:true});
-   if(!low){const L2=l,nx=-(q[1]-p[1])/L2,nz=(q[0]-p[0])/L2,o=u=>[p[0]+nx*sd*u,p[1]+nz*sd*u],r=u=>[q[0]+nx*sd*u,q[1]+nz*sd*u];ap.q(o(.08),r(.08),r(.7),o(.7),undefined,1.25,.062)}}};
+   if(!low){const L2=l,nx=-(q[1]-p[1])/L2,nz=(q[0]-p[0])/L2,o=u=>[p[0]+nx*sd*u,p[1]+nz*sd*u],r=u=>[q[0]+nx*sd*u,q[1]+nz*sd*u];ap.q(o(.08),r(.08),r(.7),o(.7),undefined,1.25,.0655)}}};
  for(const s of[-1,1]){const K=s<0?KW-.09:KE+.09,F=s<0?WW:EE,c=ST.filter(t=>t[s<0?3:4]);let z=-420;
   const run=(a,b)=>{// west of the avenue the pavement of College Walk stands out to x 135
    if(s<0&&a<-6&&b>21){for(const[p,q]of[[[K,a],[K,-9.6]],[[K,-9.6],[135.09,-9.2]],[[135.09,-9.2],[135.09,21.2]],[[135.09,21.2],[K,21.8]],[[K,21.8],[K,b]]])seg(p,q,1)}else seg([K,a],[K,b],-s)};
@@ -84,12 +83,11 @@ function ground(){const s=lay(soil,.02),c=lay(cover,.026),p=lay(patch,.012),t=la
  for(const q of XW)for(const[x,z]of[[KW-1.05,(q[0]+q[1])/2],[KE+.3,((q[2]??q[0])+(q[3]??q[1]))/2]])if(!(x<140&&z>-9&&z<21))t.r(x,z-.9,x+.7,z+.9);
  for(const q of[s,c,p,t])q.done()}
 
-// ---- Columbia's side: the fenced light wells before Hamilton, Hartley and Wallach, and the dock at 119th
+// ---- Columbia's side: the fenced light wells before Hamilton, Hartley and Wallach, and the kerb of the terrace
 function campus(){const g=lay(over(dark),.03);
  for(const[a,b,x]of[[23.6,36.9,129.45],[40.6,44.4,129.4],[47,86.4,129.2],[97.4,120.5,129.2],[121.5,139,129.2]]){g.r(WW+.02,a,x,b);far(140,()=>{for(let z=a+.2;z<b;z+=.3){const y=Y(128.6,z);box(x-WW-.1,.03,.05,dkb,(WW+x)/2,y+.02,z)}
-   fence([[x,a],...range(a,b,Math.max(2,Math.ceil((b-a)/8))).slice(1,-1).map(z=>[x,z]),[x,b]],{h:1,gap:.13,base:.14});for(const z of[a,b])fence([[WW+.05,z],[x,z]],{h:1,gap:.13,base:.14})})}g.done();
- // loading dock: two steel shutters in a granite surround, bollards and a sign over
- {const y=Y(128.2,-238);box(.3,5.1,.55,gran,128.12,y-.3,-241.3);box(.3,5.1,.55,gran,128.12,y-.3,-234.7);box(.34,.7,7.15,gran,128.12,y+4.1,-238);box(.12,4.1,6.05,rollup,128.05,y,-238);
-  far(140,()=>{for(let i=0;i<20;i++)box(.03,.03,6.02,dkb,128.12,y+.18+i*.2,-238);box(.1,4.1,.2,dkb,128.13,y,-238);for(const z of[-241.7,-234.3]){box(.3,.05,.3,dkb,128.7,Y(128.7,z),z);box(.17,.95,.17,safety,128.7,Y(128.7,z),z);solid(128.6,128.8,z-.1,z+.1,y-1,y+1)}})}}
+   fence([[x,a],...range(a,b,Math.max(2,Math.ceil((b-a)/4))).slice(1,-1).map(z=>[x,z]),[x,b]],{h:1,gap:.13,base:.14,kerb});for(const z of[a,b])fence([[WW+.05,z],[x,z]],{h:1,gap:.13,base:.14,kerb})})}g.done();
+ // a stone edge where the campus level stands above the sidewalk
+ box(.34,.07,140,smooth,127.99,-2.335,93);}
 
 export default function build(){under();markings();kerbs();ground();campus();street()}

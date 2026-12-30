@@ -5,7 +5,7 @@ export let hf;
 // hooks filled by src/parts/index.js: PAINT = functions that draw on the surface mask, LEVEL = [x0,z0,x1,z1,y,mode] terrain edits
 export const PAINT=[],LEVEL=[];
 const inCampus=(x,z)=>x>-108&&x<128&&z>-296&&z<163;
-export function initTerrain(d){hf=d;for(let k=0;k<3;k++){const s=d.H.slice();for(let j=1;j<d.NZ-1;j++)for(let i=1;i<d.NX-1;i++){let t=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)t+=s[(j+b)*d.NX+i+a];d.H[j*d.NX+i]=t/9}}for(let j=0;j<d.NZ;j++)for(let i=0;i<d.NX;i++){const x=d.X0+i*d.ST,z=d.Z0+j*d.ST;if(inCampus(x,z)){const k=j*d.NX+i;d.H[k]=Math.min(d.H[j*d.NX+i],-3.4)}}
+export function initTerrain(d){hf=d;for(let k=0;k<3;k++){const s=d.H.slice();for(let j=1;j<d.NZ-1;j++)for(let i=1;i<d.NX-1;i++){let t=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)t+=s[(j+b)*d.NX+i+a];d.H[j*d.NX+i]=t/9}}for(let j=0;j<d.NZ;j++)for(let i=0;i<d.NX;i++){const x=d.X0+i*d.ST,z=d.Z0+j*d.ST;if(inCampus(x,z)){const k=j*d.NX+i;d.H[k]=Math.min(d.H[j*d.NX+i],x<-104&&z>-111&&z<-89?-.85:-3.4)}}   // -.85: the pavement runs in level to the 117th Street stair
  for(const[x0,z0,x1,z1,y,mode='set']of LEVEL)for(let j=Math.max(0,Math.ceil((z0-d.Z0)/d.ST));j<=Math.min(d.NZ-1,Math.floor((z1-d.Z0)/d.ST));j++)for(let i=Math.max(0,Math.ceil((x0-d.X0)/d.ST));i<=Math.min(d.NX-1,Math.floor((x1-d.X0)/d.ST));i++){const k=j*d.NX+i;d.H[k]=mode==='min'?Math.min(d.H[k],y):mode==='max'?Math.max(d.H[k],y):y}}
 export function terrain(x,z){const{X0,Z0,ST,NX,NZ,H}=hf;let u=(x-X0)/ST,v=(z-Z0)/ST;u=Math.max(0,Math.min(NX-1.001,u));v=Math.max(0,Math.min(NZ-1.001,v));const i=u|0,j=v|0,f=u-i,g=v-j,k=j*NX+i,a=H[k],b=H[k+1],c=H[k+NX],d=H[k+NX+1];return f+g<1?a+(b-a)*f+(c-a)*g:d+(c-d)*(1-f)+(b-d)*(1-g)}
 // x0,x1,z0,z1, y at (x0|z0), y at (x1|z1), axis, steps, flags
