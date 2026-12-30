@@ -1,13 +1,15 @@
+import {canopyMotion,lawnColor} from './vegetation.js';
 // Materials: brick, stone, glass windows and so on, plus values shared by all shaders
 // (time of day, snow, sun direction) in U.
 import * as THREE from 'three';
 export const U={uNight:{value:0},uSnow:{value:0},tD:{value:null},tN:{value:null},uMean:{value:[]},uTime:{value:0},uBare:{value:0},uSun:{value:new THREE.Vector3(0,1,0)}};
 const L=['red_brick','limestone','tan','concrete','paver','granite','asphalt','grass'];export const LAYER=Object.fromEntries(L.map((n,i)=>[n,i]));
-export async function loadArrays(aniso,onp){const S=1024,n=8,mk=()=>new Uint8Array(S*S*4*n),D=mk(),N=mk();U.uMean.value=(await(await fetch('a/means.json')).json()).map(m=>new THREE.Vector3(...m));
+export async function loadArrays(aniso,onp,lite=false){const S=lite?512:1024,n=8,mk=()=>new Uint8Array(S*S*4*n),D=mk(),N=mk();U.uMean.value=(await(await fetch('a/means.json')).json()).map(m=>new THREE.Vector3(...m));
  const ld=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});let k=0;
- await Promise.all(Array.from({length:n},(_,i)=>i).flatMap(i=>[['d',D],['n',N]].map(async([p,A])=>{const im=await ld(`a/${p}${i}.webp`);g.drawImage(im,0,0,S,S);A.set(g.getImageData(0,0,S,S).data,i*S*S*4);onp?.(++k/16)})));
+ await Promise.all(Array.from({length:n},(_,i)=>i).flatMap(i=>[['d',D],['n',N]].map(async([p,A])=>{const im=await ld(`a/${lite?"lite/":""}${p}${i}.webp`);g.drawImage(im,0,0,S,S);A.set(g.getImageData(0,0,S,S).data,i*S*S*4);onp?.(++k/16)})));
  const T=(A,srgb)=>{const t=new THREE.DataArrayTexture(A,S,S,n);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=aniso;t.needsUpdate=true;return t};U.tD.value=T(D,1);U.tN.value=T(N,0)}
-const COMMON=`uniform highp sampler2DArray tD,tN;uniform vec3 uMean[8];uniform float uNight,uSnow,uBare;uniform vec3 uSun;varying vec3 vWP;varying vec3 vWNm;
+const COMMON=`${lawnColor}
+uniform highp sampler2DArray tD,tN;uniform vec3 uMean[8];uniform float uNight,uSnow,uBare;uniform vec3 uSun;varying vec3 vWP;varying vec3 vWNm;
 vec3 gAlb,gN;float gR;vec3 gE=vec3(0.);
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -15,15 +17,17 @@ vec3 alb(int l,vec2 uv,float k){vec3 c=texture(tD,vec3(uv,float(l))).rgb;return 
 vec4 nrm(int l,vec2 uv,float k){vec3 t=texture(tN,vec3(uv,float(l))).rgb;vec2 q=(t.xy*2.-1.)*k;return vec4(q,sqrt(max(.05,1.-dot(q,q))),t.z);}
 `;
 // build a Standard material whose albedo / world normal / roughness come from `body`
-export function pmat(key,{params={},vDecl='',vMain='',decl='',body='',emis='',uniforms={}}={}){const m=new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...params});
+export function pmat(key,{params={},vDecl='',vMain='',deform='',decl='',body='',emis='',uniforms={}}={}){const m=new THREE.MeshStandardMaterial({roughness:.9,metalness:0,...params});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,uniforms);
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vWNm;uniform float uTime;'+vDecl)
+   .replace('#include <begin_vertex>', '#include <begin_vertex>\n'+deform)
    .replace('#include <project_vertex>',`#include <project_vertex>
-   {vec4 wq=vec4(transformed,1.);vec3 nq=objectNormal;
+   {vec4 wq=vec4(transformed,1.);
    #ifdef USE_INSTANCING
-   wq=instanceMatrix*wq;nq=mat3(instanceMatrix)*nq;
+   wq=instanceMatrix*wq;
    #endif
-   vWP=(modelMatrix*wq).xyz;vWNm=normalize(mat3(modelMatrix)*nq);}`+vMain);
+   vWP=(modelMatrix*wq).xyz;// Three already corrected transformedNormal for non-uniform instance and model scales.
+   vWNm=normalize(transformedNormal * mat3(viewMatrix));}`+vMain);
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+decl)
    .replace('#include <color_fragment>','#include <color_fragment>\n{vec3 Nw=normalize(vWNm);if(!gl_FrontFacing)Nw=-Nw;gN=Nw;gAlb=diffuseColor.rgb;gR=roughness;'+body+'float sn=uSnow*smoothstep(.5,.8,gN.y)*smoothstep(.1,.5,uSnow*1.2+vn(vWP.xz*1.7)*.4-.2);gAlb=mix(gAlb,vec3(.82,.85,.9),sn);gR=mix(gR,.85,sn);diffuseColor.rgb=gAlb;}')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gR;')
@@ -47,7 +51,7 @@ export const ground=(mask,key)=>pmat(key,{uniforms:{tM:{value:mask}},vDecl:'vary
  vec2 p=vWP.xz;float big=vn(p*.07),mid=vn(p*.45),fine=vn(p*2.1);
  vec4 n5=nrm(5,p*.28,.6),n6=nrm(6,p*.45,.8),n4=nrm(4,p*.55,.8),n7=nrm(7,p*.5,1.),n3=nrm(5,p*.33,.5);
  vec2 jq=abs(fract(p/1.52)-.5)*1.52;float jw=max(fwidth(p.x),.008);float joint=smoothstep(.76-.02-jw,.76-.005,max(jq.x,jq.y))*smoothstep(.25,.03,jw);
- vec3 cG=vec3(.062,.079,.026)*mix(vec3(.8,.95,.8),vec3(1.6,1.3,1.0),big*.6+mid*.4)*mix(alb(7,p*.5,.75),alb(7,p*.13+.3,.6),.35);
+ vec3 cG=turf(big,mid)*mix(alb(7,p*.5,.75),alb(7,p*.13+.3,.6),.35);
  vec3 cP=vec3(.185,.078,.062)*alb(4,p*.55,.9)*(.75+.35*mid+.15*fine)*(1.-.25*smoothstep(.6,.95,big));
  vec3 cN=vec3(.40,.365,.32)*alb(5,p*.28,.75)*(.8+.25*mid+.1*big);
  {float inC=step(-118.,p.x)*step(p.x,135.);float band=max(step(2.6,p.y)*step(p.y,10.),max(step(-4.2,p.y)*step(p.y,21.2)*step(.5,gn),step(24.,p.y)*step(p.y,97.)));float hx=inC*band*step(abs(p.x-9.5),200.);if(hx*gn>.02){vec2 r=vec2(1.,1.732),u=p/.32;vec2 a=mod(u,r)-.5*r,b=mod(u-.5*r,r)-.5*r;vec2 gv=dot(a,a)<dot(b,b)?a:b;vec2 id=u-gv;vec2 ag=abs(gv);float ed=.5-max(dot(ag,normalize(vec2(1.,1.732))),ag.x);float fw2=fwidth(u.x);float jt=smoothstep(.06+fw2,.02,ed)*smoothstep(.6,.2,fw2);cN=mix(cN,vec3(.115,.118,.122)*(.75+.5*h21(floor(id*2.+.5)))*(.8+.35*mid)*(1.-.45*jt),hx);}}
@@ -104,10 +108,27 @@ export const facade=()=>pmat('facade',{params:{vertexColors:true},vDecl:'attribu
  vec3 avgc=mix(gAlb,vec3(.055,.06,.065),cover*.8);
  gAlb=mix(mix(gAlb,vec3(.055,.06,.065),cover*.75),mix(gAlb,cw,win),lod);gN=normalize(mix(gN,nw,win*lod));gR=mix(mix(gR,.35,cover*.5),mix(gR,rw,win),lod);if(shop<.5)gE=mix(vec3(1.,.72,.4)*cover*.22*uNight,ew*win,lod);
  }`});
-export const leafMat=(map,key)=>pmat('leaf'+key,{params:{map,alphaTest:.42,side:THREE.DoubleSide,roughness:.75},vDecl:'varying vec3 vIC;',vMain:`
- #ifdef USE_INSTANCING_COLOR
- vIC=instanceColor;
- #else
- vIC=vec3(1.);
- #endif
- `,decl:'varying vec3 vIC;',body:`if(uBare>.5&&h21(floor(vMapUv*3.)+floor(vWP.xz*2.))>.0)discard;float lm=dot(texture2D(map,vMapUv).rgb,vec3(.35,.5,.15));gAlb=vIC*(.4+lm*2.0)*(.8+.35*vn(vWP.xy*.9+vWP.z));gN=normalize(vWNm);gR=.8;`,emis:'{vec3 Ld=vec3(.4,.6,.5);float bk=pow(max(0.,dot(normalize(vWP-cameraPosition),normalize(Ld))),3.);totalEmissiveRadiance+=diffuseColor.rgb*(bk*.18+.1)*(1.-uNight);}'});
+export const leafMat=(map,key)=>pmat('leaf'+key,{
+ params:{map,alphaTest:.42,side:THREE.DoubleSide,roughness:.8},
+ vDecl:'varying vec3 vIC; varying float vCrown;',
+ deform:canopyMotion(key==='hedge'),
+ vMain:`
+   vIC=instanceColor;
+   vCrown=${key==='hedge'?'0.55':'smoothstep(.22,1.,position.y)'};
+ `,
+ decl:'varying vec3 vIC; varying float vCrown;',
+ body:`
+   float lm=dot(texture2D(map,vMapUv).rgb,vec3(.35,.5,.15));
+   float patchLight=vn(vWP.xy*.9+vWP.z);
+   vec3 tint=mix(vec3(.73,.81,.76),vec3(1.24,1.14,.85),vCrown);
+   gAlb=vIC*tint*(.42+lm*2.)*(.82+.36*patchLight);
+   gN=normalize(vWNm);
+   gR=.8;
+ `,
+ emis:`{
+   float facingSun=max(0.,dot(normalize(vWP-cameraPosition),uSun));
+   float transmitted=pow(facingSun,4.)*(.25+.75*vCrown);
+   totalEmissiveRadiance+=diffuseColor.rgb*(.065+vec3(.55,.46,.22)*transmitted)
+     *(1.-uNight)*(1.-uSnow);
+ }`
+});

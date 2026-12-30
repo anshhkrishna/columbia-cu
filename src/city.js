@@ -2,6 +2,8 @@
 // Also keeps the list of solid shapes the player bumps into (solids, solidAt, pushOut).
 import * as THREE from 'three';
 import {facade,stone,plain,LAYER} from './mats.js';import {groundAt,terrain} from './ground.js';
+// DROPS: survey buildings that a part in src/parts/ builds by hand instead. Each is a name pattern or an [x,z] point inside the outline.
+export const DROPS=[];const dropped=(n,r)=>DROPS.some(d=>d instanceof RegExp?d.test(n):inside(d[0],d[1],r));
 export const solids=[];const cell=24,hash=new Map();const key=(i,j)=>i*4096+j;
 export function addSolid(r,y0,y1){const xs=r.map(p=>p[0]),zs=r.map(p=>p[1]),s={r,y0,y1,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};solids.push(s);
  for(let i=Math.floor((s.x0-2)/cell);i<=Math.floor((s.x1+2)/cell);i++)for(let j=Math.floor((s.z0-2)/cell);j<=Math.floor((s.z1+2)/cell);j++){const k=key(i+512,j+512);(hash.get(k)||hash.set(k,[]).get(k)).push(s)}}
@@ -39,7 +41,7 @@ export function buildCity(scene,w){
  const fit=(b,H,kd)=>{const fl=ov&&ov[3]||b.fl||Math.max(1,Math.round(H/4.2));const fh=Math.max(2.7,Math.min(kd===3?8:6.4,(H-.9-(kd===1?.75:.3))/fl));const rt=b.rt&&!ov?1:0;cF=[fh,ov?ov[6]:kd===2?1.7:2.5+((b.yr*7+fl*13)%10)*.09,ov?ov[4]:kd===1?fh+.6:0,rt+2*((ov?ov[5]:-1)+1)]};const fit0=()=>{cF=[0,0,0,0]};const roofC=[.2,.195,.185],lightRoof=[.42,.41,.39];
  const done=new Set();
  // --- McKim halls: own walls + copper mansard
- for(const b of w.bld){const name=b.n||'';if(!HALL.test(name)||Math.abs(area(b.r))<200)continue;done.add(b);const r=b.r,cx=r.reduce((s,p)=>s+p[0],0)/r.length,cz=r.reduce((s,p)=>s+p[1],0)/r.length;
+ for(const b of w.bld){const name=b.n||'';if(!HALL.test(name)||Math.abs(area(b.r))<200||dropped(name,b.r))continue;done.add(b);const r=b.r,cx=r.reduce((s,p)=>s+p[0],0)/r.length,cz=r.reduce((s,p)=>s+p[1],0)/r.length;
   const g0=groundAt(cx,cz).h;const L=g0,top=b.g+b.h,eave=top-(DORM.test(name)?4.6:4.2),bot=Math.min(b.g,L)-8,H=eave-L;const[k,c,al]=style(name,1,0,'',H);const sd=rnd()*40;fit(b,H,1);
   for(let i=0;i<r.length;i++)wall(r[i],r[(i+1)%r.length],bot,eave,L,H,c,1,sd,0);addSolid(r,bot,top);fit0();
   const s=simple(r,2.2);const o1=inset(s,-1.1),o2=inset(s,-.5),q=inset(s,4.2),ok=area(q)>30&&area(q)<area(s)*.85&&q.every(p=>inside(p[0],p[1],s));
@@ -53,7 +55,7 @@ export function buildCity(scene,w){
  }
  // --- surveyed city
  const taken=(x,z)=>w.bld.some(b=>done.has(b)&&inside(x,z,b.r));
- for(const b of w.bld3){const name=b.n||'';if(HALL.test(name)&&b.c)continue;if(DROP.test(name)){continue}
+ for(const b of w.bld3){const name=b.n||'';if(HALL.test(name)&&b.c)continue;if(DROP.test(name)||dropped(name,b.r)){continue}
   const cx=b.r.reduce((s,p)=>s+p[0],0)/b.r.length,cz=b.r.reduce((s,p)=>s+p[1],0)/b.r.length;if(b.c&&taken(cx,cz))continue;
   let tr=0;for(const p of b.r)tr+=terrain(p[0],p[1]);tr/=b.r.length;const L=b.c?groundAt(cx,cz).h:Math.max(b.y0,Math.min(tr,b.y0+4));const[kind,c,al]=style(name,b.c,b.yr,b.cls,b.y1-L);const sd=rnd()*40+(rnd()<.3?10:0),H=b.y1-L;fit(b,H,kind);
   const r=area(b.r)<0?b.r.slice().reverse():b.r;addSolid(r,b.y0-8,b.y1);
@@ -61,7 +63,7 @@ export function buildCity(scene,w){
   for(const[t,v0]of b.f){const v=v0.slice();let mn=1e9,mx=-1e9;for(let i=1;i<v.length;i+=3){if(v[i]<b.y0+.4)v[i]-=7;mn=Math.min(mn,v[i]);mx=Math.max(mx,v[i])}
    const flat=mx-mn<.35;if(t===1){let slope=false;poly3(v,c,kind,sd,al,L,mx)}else poly3(v,flat?(b.rc||(rk<.45?lightRoof:roofC)):lead?[.18,.19,.2]:/Buell/.test(name)?[.115,.115,.13]:b.rc||roofC,!flat&&cop?-2:-1,sd,0,0,0)}
   if(!b.c&&b.y1-b.y0>22&&b.r.length<20&&rnd()>.45&&inside(cx,cz,r))tanks.push([cx+rnd()*4-2,b.y1,cz+rnd()*4-2]);}
- for(const b of w.ex){const name=b.n||'';if(done.has(b)||b.c&&!/CEPSR|Schapiro|Northwest/.test(name)||w.bld.some(q=>q!==b&&false))continue;const cx=b.r.reduce((s,p)=>s+p[0],0)/b.r.length,cz=b.r.reduce((s,p)=>s+p[1],0)/b.r.length;if(HALL.test(name))continue;const L=b.c?groundAt(cx,cz).h:terrain(cx,cz);const top=Math.max(b.g+b.h,L+3),sd=rnd()*40;const[k,c,al]=style(name,b.c,b.y,b.cls,top-L);fit(b,top-L,k);for(let i=0;i<b.r.length;i++)wall(b.r[i],b.r[(i+1)%b.r.length],L-8,top,L,top-L,c,k,sd,al);poly3(b.r.slice().reverse().flatMap(p=>[p[0],top,p[1]]),b.rc||roofC,-1,sd,0,0,0);addSolid(b.r,L-8,top)}
+ for(const b of w.ex){const name=b.n||'';if(done.has(b)||dropped(name,b.r)||b.c&&!/CEPSR|Schapiro|Northwest/.test(name)||w.bld.some(q=>q!==b&&false))continue;const cx=b.r.reduce((s,p)=>s+p[0],0)/b.r.length,cz=b.r.reduce((s,p)=>s+p[1],0)/b.r.length;if(HALL.test(name))continue;const L=b.c?groundAt(cx,cz).h:terrain(cx,cz);const top=Math.max(b.g+b.h,L+3),sd=rnd()*40;const[k,c,al]=style(name,b.c,b.y,b.cls,top-L);fit(b,top-L,k);for(let i=0;i<b.r.length;i++)wall(b.r[i],b.r[(i+1)%b.r.length],L-8,top,L,top-L,c,k,sd,al);poly3(b.r.slice().reverse().flatMap(p=>[p[0],top,p[1]]),b.rc||roofC,-1,sd,0,0,0);addSolid(b.r,L-8,top)}
  {fit0();const lc=[.44,.385,.295];for(const[r,L,top,kd]of[[[[-5,-77.2],[25,-77.2],[25,-74.5],[33,-74.5],[33,-82],[39.4,-82],[39.4,-114],[33,-114],[33,-121],[25,-121],[25,-128.3],[-5,-128.3],[-5,-121],[-13,-121],[-13,-114],[-19.4,-114],[-19.4,-82],[-13,-82],[-13,-74.5],[-5,-74.5]],4.3,22.4,3],[[[-376,-570.5],[-347,-570.5],[-347,-541.5],[-376,-541.5]],terrain(-361,-556)-.5,terrain(-361,-556)+20,-1]]){for(let i=0;i<r.length;i++)(cF=kd===3?[6.1,5,0,0]:[0,0,0,0],wall(r[i],r[(i+1)%r.length],L-6,top,L,top-L,lc,kd,3,0));poly3(r.slice().reverse().flatMap(p=>[p[0],top,p[1]]),lc,-1,3,0,0,0);addSolid(r,L-6,top)}}
  const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',P,3],['normal',N,3],['color',CC,3],['aW',W,4],['aK',K,3],['aT',T,3],['aF',F,4]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
  const m=new THREE.Mesh(g,facade());m.castShadow=m.receiveShadow=true;scene.add(m);
