@@ -5,7 +5,9 @@ import {KW,KE,WW,EE,B0,B1,YA,YB,N0,N1,ST,XW,fall,Y,lay,over,atlas,text} from './
 import {street,TREES} from './amsterdam-street.js';
 
 // ---- the slope of the street, level from house front to house front. Under the campus edge the ground stays below the terraces.
-export const level=(()=>{const L=[];for(let z=-425;z<=340;z+=5){const y=fall(z);L.push([130,z,150,z,y],[155,z,155,z,z>=-5&&z<=20?y-.35:y]);if(z>-300&&z<166)L.push([125,z,125,z,z>-6&&z<24?-1.3:z>=24?Math.min(y,-2.5):Math.min(y,3)])}return L})();
+export const level=(()=>{const L=[];for(let z=-425;z<=340;z+=5){const y=fall(z);L.push([130,z,150,z,y],[155,z,155,z,z>=-5&&z<=20?y-.35:y]);if(z>-300&&z<166)L.push([125,z,125,z,z>-6&&z<24?-1.3:z>=24?Math.min(y,-2.5):Math.min(y,3)])}
+ // out of sight under the plaza: without this the walk banks up to the retaining wall
+ L.push([160,-80,160,-35,-1.4]);return L})();
 export const places=[['Amsterdam Avenue',143,-200,14,'It was Tenth Avenue until the city renamed it in 1890.']];
 export const stops=[['Amsterdam Avenue',133,60,0]];
 
@@ -25,7 +27,7 @@ const W=over(stone(3,'#c9c8c1',{k:.95,scale:.55,bump:.2,rough:.8})),Ye=over(ston
  cover=over(stone(3,'#332f2b',{scale:2.2,k:.9,bump:.9,rough:.55,metal:.4}),3),soil=over(stone(3,'#3b2d20',{scale:1.4,k:1,bump:1})),tact=over(stone(3,'#7c4236',{scale:2,k:.8,bump:.6}));
 
 // ---- asphalt and walks under the bridge, where the painted ground carries the plaza above instead
-function under(){const a=lay(asph,.02),c=lay(walk,.03),j=lay(joint,.036);a.r(KW,-84.3,KE,-27.6,undefined,2.5);c.r(WW+.02,-84.3,KW,-27.6,undefined,2.5);c.r(KE,-84.3,156.2,-27.6,undefined,2.5);
+function under(){const a=lay(asph,.02),c=lay(walk,.03),j=lay(joint,.055);a.r(KW,-84.3,KE,-27.6,undefined,2.5);c.r(WW+.02,-84.3,KW,-27.6,undefined,1.25);c.r(KE,-84.3,156.2,-27.6,undefined,1.25);
  for(let z=-83.6;z<-29;z+=1.52){j.r(WW,z,KW,z+.025);j.r(KE,z,156.1,z+.025)}for(const x of[129.5,131,132.5,152.8,154.3])j.r(x,-84.3,x+.025,-27.6);for(const s of[a,c,j])s.done();
  // the retaining wall on the law school side, plain concrete with a drain at each construction joint
  box(.35,4.9,54.6,concrete,156.35,-1.7,-56.6);solid(156.17,156.6,-84,-29.3,-2,3.3);box(.42,.18,54.6,smooth,156.33,2.95,-56.6);

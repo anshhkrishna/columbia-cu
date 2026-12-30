@@ -14,7 +14,7 @@ export const tileM=pmat('muddTile',{params:{color:'#98574a'},body:`
  float t=h21(floor(q)),lod=smoothstep(.9,.3,fw.y);gAlb*=mix(1.,.84+.3*t,lod)*(.88+.2*vn(uv*.6));gAlb=mix(gAlb,vec3(.36,.29,.25),max(j.x,j.y)*.55);gR=mix(.42,.8,max(j.x,j.y));`,emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.78,.5)*uNight*.05;'});
 export const brk=stone(0,'#70503f',{scale:.42,k:.8,bump:.6,flood:.04}),white=plain('#d8d5ca',.55),tin=plain('#a9acab',.45,.3),grey=stone(3,'#8d959a',{k:.4,bump:.15,rough:.55,metal:.3}),roofM=stone(3,'#4b4a48',{k:.7,bump:.4}),paleRoof=stone(3,'#aaa598',{k:.7,bump:.3}),blind=stone(3,'#b3b1a5',{k:.2,bump:.05,flood:.5});
 // window glass: dark, or with the lights left on
-export const dimG=stone(3,'#1c262f',{k:.1,bump:0,rough:.09,flood:.5}),litG=stone(3,'#2c363d',{k:.1,bump:0,rough:.09,flood:9});
+export const dimG=stone(3,'#1c262f',{k:.1,bump:0,rough:.09,flood:.5}),litG=stone(3,'#3a342c',{k:.1,bump:0,rough:.09,flood:8.5});
 export const seam=pmat('hmseam',{params:{color:'#a3c2a8',roughness:.62},body:`
  float u=abs(Nw.x)>abs(Nw.z)?vWP.z:vWP.x;float fx=fwidth(u),f=abs(fract(u/.6)-.5)*.6,sm=smoothstep(.25-fx,.288,f),lod=smoothstep(.4,.1,fx);
  gAlb*=mix(.8,1.12,vn(vec2(u*.9,vWP.y*.6)+3.))*(.86+.24*vn(vWP.xz*.2));gAlb*=1.-.33*sm*lod;gR=.62;`});
@@ -44,6 +44,8 @@ export function win(f,u,y,w,h,o={}){const d=o.d??.2,fr=o.fr||white,ry=f.ry,c=f.p
  if(o.bl!==false&&r2>.45){const b=gh*(.2+.6*h1(r,r2,3));push(pl,blind,400,[...f.p(u,y+gh-b/2,-d+.02),ry,w,b,1])}
  const t=o.t||.07;for(const s of S){q(u+s*(w-t)/2,y+gh/2,-d+.05,t,gh,.08);q(u,y+gh/2+s*(gh-t)/2,-d+.05,w,t,.08)}if(o.rail)q(u,y+gh*o.rail,-d+.05,w,t*.8,.07);for(let i=1;i<=(o.mull||0);i++)q(u-w/2+w*i/(o.mull+1),y+gh/2,-d+.05,t*.9,gh,.08);
  if(o.sill)q(u,y-.06,.03,w+.16,.12,.2,o.sill)}
+// a framed pane set on the face of a wall
+export const flat=(f,u,y,w,h,n=1)=>{f.b(w,h,.06,dimG,u,y,.02);for(const s of S){f.b(.08,h,.1,white,u+s*(w/2),y,.04);f.b(w+.08,.08,.1,white,u,y+(s>0?h:0)-.04,.04)}for(let i=1;i<=n;i++)f.b(.07,h,.1,white,u-w/2+w*i/(n+1),y,.04);f.b(w,.06,.1,white,u,y+h*.62,.04)};
 // pipe handrail between two points, with posts
 export const hand=(a,b,m=tin,k=[1.02,.55])=>{const l=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.round(l/1.7));for(const h of k)bar([a[0],a[1]+h,a[2]],[b[0],b[1]+h,b[2]],.026,m,8,{far:250});for(let i=0;i<=n;i++){const t=i/n;cyl(.022,.022,1.1,m,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-.06,a[2]+(b[2]-a[2])*t,8,{far:250})}};
 // cooling-tower fan: a short cylinder with blades you can see into

@@ -1,7 +1,7 @@
 // Riverside Church (Allen & Collens with Henry C. Pelton, 1927-30) and McGiffert Hall beside it. Plan and main heights follow the city survey
 // (aisle roofs 13.4, ridge 42.9, tower base 43.5); the stages of the tower were measured from photographs. The lookout floor is at 113.2.
-import {THREE,add,box,prism,far,fring,froof,fence,rail,inst,solid,addSolid,slabs,terrain,groundAt,lines,step,iron,globe,range,hedgeM,bench} from '../kit.js';
-import {F,ls,lsT,lsD,lsA,terne,seam,slate,clay,stained,oak,verd,bz,blackI,octG,cylG,pyrG,robe,ext,openRail,parkLamps} from './riverside-kit.js';
+import {THREE,dark,add,box,prism,far,glass,fence,inst,solid,addSolid,slabs,terrain,groundAt,lines,step,iron,globe,range,hedgeM,bench} from '../kit.js';
+import {greyT,grey,F,ls,lsT,lsD,lsA,terne,seam,slate,clay,stained,oak,verd,bz,blackI,schist,bushes,octG,cylG,pyrG,robe,ext,openRail,parkLamps} from './riverside-kit.js';
 const PI=Math.PI,X=-284,Z=-401.5,W=-PI/2,E=PI/2,LOOK=113.2;
 export const drop=[/^Riverside Church$/,[-246,-431]];
 const FL=-.7;                                       // floor of the west portal
@@ -14,7 +14,7 @@ export const stops=[['Riverside Church',-311,-401.5,-PI/2]];
 // ---- pieces
 const setoff=(f,w,x,z,L)=>{for(const[y0,y1,d]of L){f.b(w,y1-y0,d+.6,ls,x,y0,z+d/2-.3);f.wedge(w,Math.min(1.3,(y1-y0)*.3),.55,lsT,x,y1,z+d-.55);f.b(w+.12,.16,.12,lsT,x,y1-.05,z+d+.02)}};
 const rose=(f,r,x,y,z,m,lobes=10)=>{const q=r*.7,h=[{x:0,y:r,w:r*.72,k:'c'}];for(let i=0;i<lobes;i++){const a=(i+.5)/lobes*PI*2;h.push({x:q*Math.cos(a),y:r+q*Math.sin(a),w:q*2*Math.sin(PI/lobes)*.82,k:'c',n:7})}
- const o=Array.from({length:28},(_,i)=>[r*Math.cos(i/28*PI*2),r+r*Math.sin(i/28*PI*2)]);f.cut(o,h,.3,lsT,x,y-r,z);f.g(cylG,stained,x,y,z-.33,[r*.98,.05,r*.98],{rx:PI/2})};
+ const o=Array.from({length:28},(_,i)=>[r*Math.cos(i/28*PI*2),r+r*Math.sin(i/28*PI*2)]);f.cut(o,h,.3,lsT,x,y-r,z,1);f.g(cylG,stained,x,y,z-.33,[r*.98,.05,r*.98],{rx:PI/2})};
 // ---- nave: five bays a side. Aisle window, four-arch gallery, sloping aisle roof, clerestory pair under a rose, buttresses, openwork parapet
 const BAY=7.3,EV=26;
 const nave=(f,west)=>{const L=5*BAY;
@@ -27,7 +27,7 @@ const nave=(f,west)=>{const L=5*BAY;
   const c=-2.6;f.wall(BAY,EV-13.4,[{x:0,y:1.5,w:5.2,h:10.3,k:'r'}],ls,x,13.4,c,.7);f.wall(5.4,10.5,[{x:-1.22,y:.6,w:1.85,h:5.5,k:'p'},{x:1.22,y:.6,w:1.85,h:5.5,k:'p'},{x:0,y:7.8,w:3.2,k:'c'}],ls,x,14.8,c-.65,.3,stained);
   rose(f,1.72,x,22.6,c-.6,lsT);f.hood(5.2,10.3,'r',.3,.18,lsT,x,14.9,c+.14);f.wedge(5.4,.9,.8,lsT,x,14.5,c-.1);
   far(320,()=>{f.hood(5.9,10.65,'r',.14,.3,lsD,x,14.9,c+.2,0);for(const v of[-2.4,0,2.4])f.col(x+v,15,c-.5,.12,4.2);for(let k=0;k<12;k++)f.b(.24,.32,.3,lsT,x+(k-5.5)*.6,EV-.65,c+.1)});
-  f.b(BAY,.34,.6,lsT,x,EV-.32,c+.1);openRail(f,BAY,1.45,lsT,x,EV,c+.2)}
+  f.b(BAY,.34,.6,lsT,x,EV-.32,c+.1);openRail(f,BAY,1.45,lsT,x,EV,c+.2,.82)}
  for(let i=0;i<=5;i++){const x=(i-2.5)*BAY,w=1.75;setoff(f,w,x,0,[[-8,3.6,2],[3.6,8.6,1.7],[8.6,12.6,1.35]]);f.b(w+.3,1.2,2.5,lsT,x,-8,1.1);f.gable(w+.1,2.3,1.5,lsT,x,12.7,1.3);f.b(w,2,2.6,ls,x,12.4,-1.2);f.gable(w,1.9,2.6,ls,x,14.4,.1);
   const c=-2.6;setoff(f,1.5,x,c,[[13.4,19.2,1.7],[19.2,23.4,1.25]]);f.b(1.4,3.2,.9,ls,x,23.4,c+.2);f.gable(1.5,1.3,1,lsT,x,24.6,c+.75);f.b(1.5,1.6,.7,lsT,x,EV,c+.25);f.pyr(1.4,.8,lsT,x,EV+1.6,c+.2)}};
 // ---- chancel: a lower ring of three window bays and the tall apse of five behind it
@@ -55,8 +55,8 @@ const chancel=()=>{const cx=-284.4,cz=-453.4;
  // Woman's Porch at the corner of 122nd Street, and its plainer twin on the east: canopies, pinnacles and gallery over a dark doorway
  for(const s of[-1,1]){const x=cx+s*11.2,f=F(x,-462.6,PI);const w=6.6;f.b(w,19.4,8.2,ls,0,-8,-4.8);f.wall(w,20.2,[s<0?{x:0,y:4.7,w:2.4,h:4.6,k:'r'}:{x:0,y:5.4,w:1.6,h:2.4,k:'r'},{x:-1,y:14.1,w:1.1,h:3.6,k:'p'},{x:1,y:14.1,w:1.1,h:3.6,k:'p'}],ls,0,-8,.3,1,stained);f.b(w+.1,.35,.5,lsT,0,12.1,.1);
   if(s<0){f.b(2.1,3.9,.14,oak,0,-3.3,-.5);for(let i=0;i<4;i++)f.hood(2.4+i*.42,4.6+i*.22,'r',.2,.2,i%2?lsD:lsT,0,-3.3,.3+i*.13);f.b(3.4,.45,2,step,0,-3.7,1.2);f.gable(3.6,3,.3,lsT,0,1.3,.75);f.fig(0,3.1,.9,1.3)
-   far(300,()=>{for(const o of[f,F(x-w/2,-458.6,W)]){const ww=o===f?3.1:3.9;for(const xx of[-ww,ww]){o.b(1.1,9,1.1,ls,xx,-6,.1);o.fig(xx,3.6,.55,1.6);o.pin(.9,7.2,lsT,xx,5.4,.35);for(const d of[-.55,.55])o.pin(.42,5,lsT,xx+d,4.2,.75)}openRail(o,ww*2-1,1,lsT,0,2.6,.5,.5);o.b(ww*2,.2,.6,lsT,0,2.45,.4);for(const v of[-2,0,2])o.pin(.36,4.2,lsT,v,9.4,.5)}
-    const q=F(x-w/2,-458.6,W);for(const v of[-1,1])q.hood(1.1,3.6,'p',.22,.2,lsT,v,6.1,.2);for(const v of[-1,1])q.b(1.1,2.8,.05,stained,v,6.1,.03)})}
+   far(300,()=>{for(const o of[f,F(x-w/2,-457.9,W)]){const ww=o===f?3.1:3.7;for(const xx of[-ww,ww]){o.b(1.1,9,1.1,ls,xx,-6,.1);o.b(.9,5,.6,ls,xx,3,.05);o.b(1.5,.5,.9,lsT,xx,5.1,.45);o.fig(xx,3.6,.55,1.6);o.pin(.9,7.2,lsT,xx,5.4,.35);for(const d of[-.55,.55])o.pin(.42,5,lsT,xx+d,4.2,.75)}openRail(o,ww*2-1,1,lsT,0,2.6,.5,.5);o.b(ww*2,.2,.6,lsT,0,2.45,.4);for(const v of[-2,0,2])o.pin(.36,4.2,lsT,v,9.4,.5)}
+    const q=F(x-w/2,-457.9,W);for(const v of[-1,1])q.hood(1.1,3.6,'p',.22,.2,lsT,v,6.1,.2);for(const v of[-1,1])q.b(1.1,2.8,.05,stained,v,6.1,.03)})}
   else for(const v of[-2.6,2.6]){f.b(1,17,1.1,ls,v,-8,.6);f.gable(1.1,1.4,1.2,lsT,v,9,1.2)}}
  addSolid([[-300.6,-463],[-291,-463],[-287.9,-464.7],[-280.9,-464.7],[-277,-463.6],[-269.6,-463.6],[-269.6,-411],[-300.6,-411]],-10,30)};
 
@@ -76,10 +76,10 @@ const westPortal=f=>{const y=FL,z=3,N=5;
  for(const s of[-1,1]){f.b(2.35,4.65,.12,oak,s*1.35,y,zt-.15);far(120,()=>{f.b(2.1,1.85,.05,lsA,s*1.35,y+2.7,zt-.06);for(let i=0;i<4;i++)for(let j=0;j<4;j++)f.b(.36,.42,.03,j>1?stained:blackI,s*1.35-.78+i*.52,y+.35+j*.56,zt-.07);f.b(.18,.5,.18,globe,s*1.35,y+3.5,zt+.05);f.b(.05,1,.06,bz,s*1.35+.05,y+.9,zt-.04)})}
  f.b(.42,4.65,.4,lsT,0,y,zt+.05);f.g(robe,lsT,0,y+1.7,zt+.36,[1.3,2.1,1.4]);
  // steps up from the pavement, with a rail down the middle
- for(let i=0;i<9;i++)f.b(12.2-(i>6?1.6:0),.2,.36*(9-i)+.4,step,0,-2.38+.187*i,3.05+.18*(9-i));f.b(10.3,.5,3.4,step,0,FL-.52,1.5);for(const d of[3.6,6.2])f.b(.06,1,.06,iron,0,d<4?FL-.1:-2.2,d)};
+ for(let i=0;i<9;i++)f.b(12.2-(i>6?1.6:0),.2,.36*(9-i)+.4,greyT,0,-2.38+.187*i,3.05+.18*(9-i));f.b(10.3,.5,3.4,greyT,0,FL-.52,1.5);for(const d of[3.6,6.2])f.b(.06,1,.06,iron,0,d<4?FL-.1:-2.2,d)};
 // ---- tower base, up to the arcaded railing at the ridge of the nave
 const base=()=>{const T=43.5;box(21.6,T+8,21.6,ls,X,-8,Z);
- for(let a=0;a<4;a++){const ry=W+a*E,f=F(X,Z,ry),z0=11.6;const west=a===0,east=a===2;f.b(22.8,.5,1,lsT,0,T-.5,z0-.3);openRail(f,23.6,1.5,lsT,0,T,z0+.45);
+ for(let a=0;a<4;a++){const ry=W+a*E,f=F(X,Z,ry),z0=11.6;const west=a===0,east=a===2;f.b(22.8,.5,1,lsT,0,T-.5,z0-.3);openRail(f,23.6,1.5,lsT,0,T,z0+.45,.85);
   // corner buttresses, ending in arcaded turrets below the railing
   if(west||east)for(const s of[-1,1]){const x=s*9.7;setoff(f,4.5,x,z0,[[-8,8,3.4],[8,17.5,2.9],[17.5,27,2.4],[27,33.6,1.9]]);f.g(octG,ls,x,35.6,z0-.3,[2.5,4.6,2.5]);f.g(octG,lsT,x,38,z0-.3,[2.75,.5,2.75]);f.g(octG,lsD,x,38.5,z0-.3,[2.2,.6,2.2]);far(320,()=>{for(let i=-2;i<=2;i++){const h=F(f.p(x,0,z0-.3)[0],f.p(x,0,z0-.3)[2],ry+i*PI/4);h.b(.7,1.9,.06,lsA,0,35.2,2.34);h.hood(.7,2,'r',.18,.12,lsT,0,35.2,2.42)}for(const y of[5,14,24])f.b(.35,1.2,.05,blackI,x,y,z0+(y<8?3.42:y<17?2.92:2.42))})}
   // band of blind arches under the railing, then four windows
@@ -102,7 +102,7 @@ const tower=()=>{
  box(15.4,LOOK-44,15.4,lsA,X,43.5,Z);
  stages.forEach((s,n)=>{const H=s.y1-s.y0,w=2*(s.pc-s.pw/2)+.4;
   for(let a=0;a<4;a++){const f=F(X,Z,a*E);f.wall(w,H,s.win.map(q=>({x:q[0],y:q[1]-s.y0,w:q[2],h:q[3],k:'r'})),ls,0,s.y0,s.c,.75,n===3?lsA:stained);
-   for(const q of s.win){f.hood(q[2],q[3],'r',.26,.16,lsT,q[0],q[1],s.c+.12);f.hood(q[2]+.75,q[3]+.38,'r',.14,.3,lsD,q[0],q[1],s.c+.22,0);f.wedge(q[2]+.7,.5,.45,lsT,q[0],q[1]-.5,s.c);far(420,()=>{for(const d of[-1,1])f.col(q[0]+d*(q[2]/2+.17),q[1],s.c+.12,.13,q[3]-q[2]*.5);if(n<3){f.b(.07,q[3]*.94,.08,blackI,q[0],q[1],s.c-.68);for(let y=1.4;y<q[3]-1;y+=1.4)f.b(q[2],.12,.1,blackI,q[0],q[1]+y,s.c-.68)}else for(let y=.6;y<q[3]-.8;y+=.62)f.b(q[2],.09,.4,verd,q[0],q[1]+y,s.c-.5,{rx:.6})})}
+   for(const q of s.win){f.hood(q[2],q[3],'r',.26,.16,lsT,q[0],q[1],s.c+.12);f.hood(q[2]+.75,q[3]+.38,'r',.14,.3,lsD,q[0],q[1],s.c+.22,0);f.wedge(q[2]+.7,.5,.45,lsT,q[0],q[1]-.5,s.c);far(420,()=>{for(const d of[-1,1])f.col(q[0]+d*(q[2]/2+.17),q[1],s.c+.12,.13,q[3]-q[2]*.5);if(n<3){f.b(.07,q[3]*.94,.08,blackI,q[0],q[1],s.c-.68);for(let y=2;y<q[3]-1;y+=2)f.b(q[2],.12,.1,blackI,q[0],q[1]+y,s.c-.68)}else for(let y=.6;y<q[3]-.8;y+=.62)f.b(q[2],.09,.4,verd,q[0],q[1]+y,s.c-.5,{rx:.6})})}
    for(const[x,ww,d]of s.mid){f.b(ww,H-(n===1?5:1.6),d+.4,ls,x,s.y0,s.c+d/2-.2);f.wedge(ww,1.3,d,lsT,x,s.y1-(n===1?5:1.6),s.c)}
    f.b(w,.36,.7,lsT,0,s.y1-.3,s.c+.1);far(420,()=>{const k=Math.floor(w/.72);for(let i=0;i<k;i++)f.b(.3,.55,.42,lsT,(i-(k-1)/2)*.72,s.y1-.85,s.c+.18)});
    if(n===2)f.b(w+.2,.3,.5,lsT,0,s.y0+.7,s.c+.05);
@@ -119,7 +119,7 @@ const tower=()=>{
  // ---- crown: an octagon of five small arches a side, corner turrets, openwork parapet with gables
  const c=7.75,y0=105,yP=LOOK;box(14.8,yP-.05-y0,14.8,lsA,X,y0,Z);{const q=[[-c,-5],[-5,-c],[5,-c],[c,-5],[c,5],[5,c],[-5,c],[-c,5]].map(p=>[p[0],-p[1]]);const g=ext(q,[],.3);g.rotateX(-PI/2);add(g,lsD,X,yP,Z)}
  for(let a=0;a<4;a++){const f=F(X,Z,a*E);f.wall(10.4,7.6,[-3.7,-1.85,0,1.85,3.7].map(x=>({x,y:1,w:1,h:4.6,k:'r'})),ls,0,y0,c,.6,lsA);far(420,()=>{for(const x of[-4.6,-2.78,-.93,.93,2.78,4.6])f.col(x,y0+1,c+.1,.14,4);for(const x of[-3.7,-1.85,0,1.85,3.7])f.hood(1,4.6,'r',.22,.18,lsT,x,y0+1,c+.14,0)});
-  f.b(10.5,.35,.6,lsT,0,yP-.7,c);const pr=(k,x)=>f.wall(4.2,1.75,[-1.6,-.8,0,.8,1.6].map(v=>({x:v,y:.35,w:.48,h:1.05,k:'r'})),lsT,x,yP-.05,c,.35);pr(0,-2.95);pr(0,2.95);f.b(10.3,.2,.6,lsT,0,yP+1.65,c-.18);
+  f.b(10.5,.35,.6,lsT,0,yP-.7,c);const pr=(k,x)=>f.wall(4.2,1.75,[-1.6,-.8,0,.8,1.6].map(v=>({x:v,y:.35,w:.48,h:1.05,k:'r'})),lsT,x,yP-.05,c,.35,null,1);pr(0,-2.95);pr(0,2.95);f.b(10.3,.2,.6,lsT,0,yP+1.65,c-.18);
   f.cut([[-1.35,-2.6],[1.35,-2.6],[1.35,.4],[0,5],[-1.35,.4]],[{x:0,y:-1.7,w:.7,h:1.5,k:'r'}],.4,lsT,0,yP,c+.35);f.b(.7,1.4,.05,blackI,0,yP-1.7,c+.05);for(const x of[-2.9,2.9])f.pin(.5,3.2,lsT,x,yP+1.2,c-.1);far(420,()=>f.pin(.3,1.8,lsT,0,yP+4.6,c+.1));
   const p=(x,z)=>{const q=f.p(x,0,z);return[q[0],q[2]]};addSolid([p(-5.6,c-.42),p(5.6,c-.42),p(5.6,c+.3),p(-5.6,c+.3)],yP-6,yP+1.7);
   // corner turret
@@ -127,7 +127,7 @@ const tower=()=>{
   add(new THREE.ConeGeometry(1.35,a===0?6.2:5.2,8),lsT,q[0],116.2+(a===0?3.1:2.6),q[2]);far(420,()=>{h.g(octG,lsT,0,116.2+(a===0?5.9:4.9),r,[.32,.3,.32]);h.g(octG,lsT,0,116.2+(a===0?6.4:5.4),r,[.12,.8,.12])});
   addSolid([[q[0]-1.45,q[2]-1.45],[q[0]+1.45,q[2]-1.45],[q[0]+1.45,q[2]+1.45],[q[0]-1.45,q[2]+1.45]],100,yP+4)}
  // the low lead cone in the middle of the lookout, a walk round it, and the aerial
- add(new THREE.ConeGeometry(4.3,2.3,16),terne,X,yP+.4+1.15,Z);add(new THREE.CylinderGeometry(4.4,4.4,.42,16),lsT,X,yP+.2,Z);f0(X,Z,yP);solid(X-3.2,X+3.2,Z-3.2,Z+3.2,yP-1,yP+2.6);
+ add(new THREE.ConeGeometry(3.5,2,16),terne,X,yP+.4+1,Z);add(new THREE.CylinderGeometry(3.6,3.6,.42,16),lsT,X,yP+.2,Z);f0(X,Z,yP);addSolid(Array.from({length:8},(_,i)=>[X+3.6*Math.cos(i*PI/4),Z+3.6*Math.sin(i*PI/4)]),yP-1,yP+2.6);
  addSolid([[X-8.6,Z-8.6],[X+8.6,Z-8.6],[X+8.6,Z+8.6],[X-8.6,Z+8.6]],40,yP-.4)};
 const f0=(x,z,y)=>{const f=F(x,z);f.b(.14,8,.14,blackI,0,y+2.4,0);far(300,()=>{for(const h of[5.5,7.6,9])f.b(.9,.05,.05,blackI,0,y+h,0)})};
 // ---- south of the tower: the gabled cross-wall, Christ Chapel and its door on the Drive
@@ -137,7 +137,6 @@ const chapel=()=>{
  box(13.6,32.6,12.6,ls,-284.8,-8,-380);{const r=F(-284.8,-373.7,0);r.gable(14.2,4.6,12.6,terne,0,22,0);r.b(14,.5,.5,lsT,0,24,-6.3);r.b(14.2,.4,12.9,lsT,0,21.8,-6.2)}
  for(const s of[-1,1]){const f=F(-284.8+s*6.8,-380,s*E);for(const z of[-3.6,0,3.6]){f.b(1.7,6.6,.06,stained,z,11.2,.03);f.hood(1.7,6.8,'p',.28,.2,lsT,z,11.2,.15)}for(const z of[-5.6,-1.8,1.8,5.6]){f.b(1,28,1.1,ls,z,-8,.5);f.wedge(1,1.4,1.1,lsT,z,20,.05)}}
  box(5.9,15.4,12.4,ls,-294,-8,-379.6);box(6.2,.4,12.7,lsT,-294,7.2,-379.6);box(9.8,20.2,6.2,ls,-272.6,-8,-386.7);box(10,.4,6.4,lsT,-272.6,12,-386.7);box(11.3,13.6,12.4,ls,-270.8,-8,-379.8);box(11.5,.35,12.6,lsT,-270.8,5.4,-379.8);
- for(const x of[-288.6,-277.4])prism([[-2.5,0],[2.5,0],[0,1.6]],2.8,clay,x,25.6,-388,{});
  addSolid([[-297.1,-390],[-265,-390],[-265,-373.4],[-297.1,-373.4]],-10,8);
  // the chapel door: round arch with the signs of the zodiac, two pairs of columns, steps
  const f=F(-297,-380.4,W),y=-1.2;f.wall(8,9.6,[{x:0,y:2.6,w:4.6,h:6.6,k:'r'}],ls,0,y-2.6,.7,.7);for(let i=0;i<2;i++)f.hood(3.2+i*.7,5.7+i*.42,'r',.32,.3,i?lsT:lsD,0,y,.25+i*.2);f.cut([[-1.6,3.55],[1.6,3.55],...Array.from({length:9},(_,i)=>[1.6*Math.cos(i/8*PI),4+1.6*Math.sin(i/8*PI)])],[],.1,lsT,0,y,.12);f.b(2.7,3.5,.1,oak,0,y,.06);
@@ -150,28 +149,32 @@ const cloister=()=>{const g=-2.75;
  {const f=F(-256.8,-390.8,0);for(let i=0;i<4;i++){const x=(i-1.5)*4.1+2.1;f.wall(4.1,5.2,[{x:0,y:.7,w:3.1,h:4,k:'p'}],ls,x,g-1,0,.6);f.wall(3.2,4.4,[{x:-1,y:.8,w:.62,h:1.9,k:'r'},{x:0,y:.8,w:.62,h:1.9,k:'r'},{x:1,y:.8,w:.62,h:1.9,k:'r'},{x:0,y:3.35,w:.95,k:'c'}],ls,x,g-.4,-.55,.25,stained);f.hood(3.1,4,'p',.22,.16,lsT,x,g-.3,.12);far(120,()=>{for(const v of[-1.6,1.6])f.col(x+v,g-.3,.1,.1,2.4);f.b(.22,.3,1,lsT,x+2.05,1,.4)})}
   f.b(16.6,.25,.4,lsT,2.1,1.4,-.05);openRail(f,16.4,1.05,lsT,2.1,1.6,0,.5)}
  // gatehouse
- box(5.7,13.6,5.8,ls,-242.35,-8,-393.7);const S=F(-242.35,-390.8,0),N=F(-239.5,-393.7,E);
+ box(5.7,13.6,5.8,ls,-242.35,-8,-393.7);far(160,()=>{for(const[x,z]of[[-245.1,-391],[-239.7,-391],[-239.7,-396.4]])for(let i=0;i<8;i++){const t=F(x,z,i*PI/4);for(const y of[4.75,6]){t.b(.3,.75,.04,blackI,0,y,.66);t.hood(.3,.8,'r',.08,.08,lsT,0,y,.73)}}});const S=F(-242.35,-390.8,0),N=F(-239.5,-393.7,E);
  for(const[f,w]of[[S,5.7],[N,5.8]]){f.b(w,.3,.35,lsT,0,1.9,.1);f.b(w,.35,.4,lsT,0,5.4,.05);for(const x of[-1.05,0,1.05]){f.b(.72,1.9,.06,blackI,x,2.6,.03);f.hood(.72,2.2,'r',.18,.16,lsT,x,2.6,.14)}}
  S.b(1.5,3,.08,oak,-.4,g,.04);S.hood(1.5,3.6,'p',.26,.2,lsT,-.4,g,.18);
  for(const[x,z]of[[-245.1,-391],[-239.7,-391],[-239.7,-396.4]]){add(octG,ls,x,2.3,z,{s:[.72,9.4,.72]});add(octG,lsT,x,7,z,{s:[.86,.3,.86]});add(octG,lsT,x,4.4,z,{s:[.82,.2,.82]})}
  N.wall(5,5,[{x:0,y:.6,w:3.3,h:4.1,k:'p'}],ls,0,g-.6,.5,.5);for(let i=0;i<3;i++)N.hood(2.5+i*.36,3.5+i*.26,'p',.2,.22,i%2?lsD:lsT,0,g+.3,.12+i*.17);N.b(2.4,2.5,.1,oak,0,g+.3,.05);N.b(.06,2.5,.05,lsT,0,g+.3,.12);for(let i=0;i<2;i++)N.b(4,.17,1.1-i*.4,step,0,g-.05+i*.17,1.1-i*.2);
- far(140,()=>{for(const x of[-1,0,1]){N.fig(x,2.35,.22,1.5,lsT);N.hood(.72,1.9,'p',.12,.3,lsT,x,2.3,.36)}const c=F(-239.4,-390.6,PI/4);c.b(.3,3.4,.3,lsT,0,g-.4,.3);c.fig(0,g+3.1,.4,1.5);c.pin(.42,3,lsT,0,g+4.8,.35);
+ far(140,()=>{for(const x of[-1,0,1]){N.fig(x,2.35,.22,1.5,lsT);N.hood(.72,1.9,'p',.12,.3,lsT,x,2.3,.36)}
   for(const s of[-1,1]){N.b(.75,1.15,.08,verd,s*2.15,g+1,.54);N.b(.6,.85,.03,blackI,s*2.15,g+1.08,.59)}lines(['The Riverside Church'],1.3,.16,...N.p(2.15,g+2.05,.6),E,120,{color:'#d9cfae',shade:'#0000'})});
  addSolid([[-269.9,-405.2],[-257.4,-405.2],[-257.4,-396.6],[-239.4,-396.6],[-239.4,-390.8],[-269.9,-390.8]],-9,6.5);
  // the garden court inside its railing, with old shrubs against the arches
- far(220,()=>fence([[-239.9,-390.2],[-239.9,-370.2]],{h:1.6,gap:.16,base:.5}));for(const[x,z,r]of[[-259,-388.4,1.2],[-250.6,-388.7,1],[-246.4,-388.5,.9],[-243.6,-386,1.3],[-243,-374,1.2],[-259.6,-372.4,1.4],[-258.8,-380,1.1]]){const y=terrain(x,z);add(SHR,hedgeM,x,y+r*.55,z,{s:[r*1.15,r*.85,r]})}};
-const SHR=(()=>{const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.14*Math.sin(v.x*7+1)*Math.sin(v.y*6)*Math.sin(v.z*7+2)*2+.06*Math.sin(v.x*17)*Math.sin(v.z*15+v.y*13);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();return g})();
+ const B=[];far(220,()=>fence([[-239.9,-390.2],[-239.9,-370.2]],{h:1.6,gap:.16,base:.5,kerb:schist}));for(const[x,z,r]of[[-259,-388.4,1.2],[-250.6,-388.7,1],[-246.4,-388.5,.9],[-243.6,-386,1.3],[-243,-374,1.2],[-259.6,-372.4,1.4],[-258.8,-380,1.1]]){const y=terrain(x,z);add(SHR,hedgeM,x,y+r*.55,z,{s:[r*1.1,r*.8,r]});B.push([x,y+r*.6,z,r*1.2,r*.9,r*1.1,190])}bushes(B,'#3d5526')};
+const SHR=(()=>{const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+.14*Math.sin(v.x*7+1)*Math.sin(v.y*6)*Math.sin(v.z*7+2)*2+.06*Math.sin(v.x*17)*Math.sin(v.z*15+v.y*13);p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();return g})();
 // ---- McGiffert Hall: L-shaped seminary dormitory in schist with limestone trim and steep standing-seam roofs with dormers
-const mcgiffert=()=>{const col=[.17,.155,.135],o={L:-3.4,kind:0,color:col,fh:3.35,bay:3.3,seed:23};
+const mcgiffert=()=>{const S=[],GL=[],MU=[];
  const B=[[-252.4,-424.6,-239,-399.6,14.5,11.2],[-252.4,-436.2,-239,-424.6,26.6,20.4],[-252.3,-451.6,-239,-436.2,17.7,14.4],[-269.2,-464.8,-239,-451.6,17.7,14.4]];
- for(const[x0,z0,x1,z1,t,ev]of B){const r=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];fring(r,-9,ev,{...o,H:ev+3.4});box(x1-x0+.35,.32,z1-z0+.35,lsT,(x0+x1)/2,ev-.1,(z0+z1)/2);box(x1-x0+.2,.7,z1-z0+.2,lsT,(x0+x1)/2,-3.1,(z0+z1)/2);
+ for(const[x0,z0,x1,z1,t,ev]of B){solid(x0,x1,z0,z1,-10,ev);box(x1-x0,ev+9,z1-z0,schist,(x0+x1)/2,-9,(z0+z1)/2);
+  // paired casements in limestone frames
+  for(const[f,L]of[[F(x1,(z0+z1)/2,E),z1-z0],[F(x0,(z0+z1)/2,W),z1-z0],...(z0<-460?[[F((x0+x1)/2,z0,PI),x1-x0]]:[]),...(z0<-460?[[F((x0+x1)/2,z1,0),x1-x0]]:[])]){const n=Math.round(L/3.3);for(let j=0;j<Math.floor((ev+2.8)/3.35);j++)for(let i=0;i<n;i++){const u=(i+.5)*L/n-L/2,y=-2.2+j*3.35;if(x1===-239&&f.ry===E&&z0===-436.2&&j===0&&Math.abs(u)<1.5)continue;const q=f.p(u,y+.95,.06);S.push([...q,f.ry]);for(const d of[-.4,.4]){const g=f.p(u+d,y+.95,.1);GL.push([...g,f.ry]);MU.push([...f.p(u+d,y+1.1,.15),f.ry])}}}
+  box(x1-x0+.35,.32,z1-z0+.35,lsT,(x0+x1)/2,ev-.1,(z0+z1)/2);box(x1-x0+.2,.7,z1-z0+.2,lsT,(x0+x1)/2,-3.1,(z0+z1)/2);
   // mansard on the street sides, flat behind
   const h=t-ev,d=ev>18?6.4:2.9;const E1=F(x1,(z0+z1)/2,E);if(ev>18){const g=F(x1,(z0+z1)/2,E);const L=z1-z0;add(ext([[-L/2,0],[L/2,0],[0,h]],[],x1-x0),slate,...g.p(0,ev,0),{ry:E});add(ext([[-L/2-.2,-.1],[-L/2+.6,-.1],[0,h-.5],[L/2-.6,-.1],[L/2+.2,-.1],[0,h+.5]],[],.5),lsT,...g.p(0,ev,.15),{ry:E})}
   else{box(x1-x0-d*1.02,h,z1-z0-d*1.02,slate,(x0+x1)/2-d*.0,ev,(z0+z1)/2);const L=z1-z0;E1.g(new THREE.BoxGeometry(1,1,1),slate,0,ev+.01,-d/2-1,[L,.02,.02]);E1.wedge(L,h,d*.55,slate,0,ev,-d*.55);F(x0,(z0+z1)/2,W).wedge(L,h,d*.55,slate,0,ev,-d*.55);if(z0<-460)F((x0+x1)/2,z0,PI).wedge(x1-x0,h,d*.55,slate,0,ev,-d*.55);
    far(260,()=>{const dm=(f,L)=>{const n=Math.max(2,Math.round(L/4.4));for(let i=0;i<n;i++){const x=(i+.5)*L/n-L/2;f.b(1.7,2,1.7,slate,x,ev+.3,-1);f.b(1.15,1.35,.08,blackI,x,ev+.65,-.12);f.b(.07,1.35,.1,lsT,x,ev+.65,-.1);f.gable(2,.9,1.9,slate,x,ev+2.3,0)}};dm(E1,L);if(z0<-460)dm(F((x0+x1)/2,z0,PI),x1-x0)})}}
+ inst(new THREE.BoxGeometry(1.95,2.3,.16),lsT,S);{const pane=new THREE.PlaneGeometry(.68,1.85).translate(0,0,.06),lit=i=>(i>>1)*7919%11<5;inst(pane,glass,GL.filter((_,i)=>lit(i)));inst(pane,dark,GL.filter((_,i)=>!lit(i)))}far(160,()=>inst(new THREE.PlaneGeometry(.68,.05).translate(0,0,.03),blackI,MU));
  // chimney stacks, corner quoins, the Tudor-arched door on Claremont
  for(const[x,z,y]of[[-247,-437,20.5],[-251,-456,17.6],[-262,-459,17.6]]){box(1.3,4,2.4,lsD,x,y-1,z);for(const d of[-.6,.6])box(.6,1,.6,lsT,x,y+3,z+d)}
- far(260,()=>{for(const[x,z,h]of[[-239,-399.6,11],[-239,-424.6,20],[-239,-436.2,20],[-239,-464.8,14],[-269.2,-464.8,14]])for(let y=-3.4;y<h;y+=.9)box((Math.round(y/.9)%2?1.1:.7),.44,(Math.round(y/.9)%2?.7:1.1),lsT,x,y,z)});
+ far(260,()=>{for(const[x,z,h]of[[-239,-399.6,11],[-239,-424.6,20],[-239,-436.2,20],[-239,-464.8,14],[-269.2,-464.8,14]])for(let y=-3.4;y<h;y+=.9){const k=Math.round(y/.9)%2,a=k?1.1:.7,b=k?.7:1.1;box(a,.44,b,lsT,x+(x>-250?.05-a/2:a/2-.05),y,z+(z<-460||z===-436.2?b/2-.05:.05-b/2))}});
  const D=F(-239,-430.4,E);D.wall(4.6,4.8,[{x:0,y:.6,w:2.4,h:3.5,k:'p'}],lsT,0,-3.7,.35,.35);D.b(2.3,3.1,.1,oak,0,-3.2,.05);D.b(3.2,.18,1.2,step,0,-3.3,.8);D.b(4.9,.3,.6,lsT,0,1,.2)};
 export default function build(){nave(F(-298.9,-432.1,W),1);nave(F(-269.9,-432.1,E),0);box(20.4,34,42,ls,-284.5,-8,-432);chancel();base();tower();chapel();cloister();mcgiffert();
  parkLamps([[-304.6,-389],[-304.6,-414]])}

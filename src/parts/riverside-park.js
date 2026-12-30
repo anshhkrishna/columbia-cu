@@ -1,7 +1,7 @@
 // Sakura Park (Olmsted Brothers, 1934): two linden walks joined by a loop at the north, a lawn of cherry trees with a bandstand at its head, the buttressed
 // retaining wall above Claremont Avenue, General Butterfield by Gutzon Borglum (1918) and the stone lantern given by Tokyo in 1960.
 import {THREE,add,box,cyl,inst,far,fence,bench,hedge,solid,addSolid,slabs,terrain,groundAt,step,iron,gran,hedgeM,lines,stone,range} from '../kit.js';
-import {F,grey,greyT,greyD,slate,terne,seam,verd,bz,blackI,octG,cylG,pyrG,ext,parkLamps} from './riverside-kit.js';
+import {F,grey,greyT,greyD,slate,terne,seam,verd,bz,blackI,octG,cylG,pyrG,ext,parkLamps,bushes,blob} from './riverside-kit.js';
 const PI=Math.PI,E=PI/2,BX=-267,BZ=-583.8;
 export const drop=[[BX,BZ]];
 const lerp=(L,z)=>{if(z<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(z<=L[i][0]){const[a,p]=L[i-1],[b,q]=L[i];return p+(q-p)*(z-a)/(b-a)}return L[L.length-1][1]};
@@ -23,28 +23,29 @@ for(const[x,z]of[[-274,-568],[-261,-565],[-267.5,-556],[-275,-547],[-260,-545],[
 const IVY=stone(7,'#4a5a2a',{scale:.9,k:.9,bump:1.2}),wallM=stone(5,'#8f897b',{scale:.3,k:.6,bump:.6});
 const sph=new THREE.SphereGeometry(1,14,10),lath=(p,s=12)=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),s);
 
-const wall=()=>{ // retaining wall: battered granite with a buttress every 8.2 m, ivy hanging over it, the strip of planting behind
+const LV=[],wall=()=>{ // retaining wall: battered granite with a buttress every 8.2 m, ivy hanging over it, the strip of planting behind
  for(let z=Z0;z<Z1-.1;z+=8.2){const b=Math.min(Z1,z+8.2),m=(z+b)/2,L=b-z,lo=lerp(ST,m)-1.6,a=lerp(PK,z),c=lerp(PK,b),hi=(a+c)/2;box(.9,hi+1-lo,L,wallM,WX-.1,lo,m);box(1.15,.24,L+.02,greyT,WX-.1,hi+1,m);
   const h=hi-lo;if(h>2.1){const f=F(WX+.3,b,E);f.b(1.3,h+.3,1.3,wallM,0,lo,.3);f.wedge(1.3,.9,1.25,greyT,0,hi+.1,.05);f.b(1.4,.18,1.45,greyT,0,lo+h*.5,.35)}
   add(new THREE.BoxGeometry(5.4,.8,Math.hypot(L,c-a)),IVY,-242.85,hi-.33,m,{rx:-Math.atan2(c-a,L)});
-  far(240,()=>{const D=[];for(let i=0;i<26;i++){const zz=z+rnd()*L,drop=rnd()*Math.min(2.6,h*.7);D.push([WX+.38,hi+.9-drop,zz,0,.35,1,1])}inst(sph,IVY,D.map(d=>[d[0],d[1],d[2],0,.12,.28+rnd()*.35,.3+rnd()*.35]))});
-  for(let i=0;i<4;i++){const r=.45+rnd()*.4;add(sph,hedgeM,-244.4+rnd()*3.4,lerp(PK,m)+.25,z+(i+.5)*L/4,{s:[r*1.2,r*.8,r*1.2]})}}
+  // ivy: a ragged curtain of leaves from the coping, thicker in some bays than others
+  for(let i=0;i<9;i++){const zz=z+.4+rnd()*(L-.8),d=.25+rnd()*Math.min(1.5,h*.38);LV.push([WX+.4,hi+.95-d,zz,0,d,.5+rnd()*.7,Math.round(46+d*50),1])}
+  for(let i=0;i<4;i++){const r=.45+rnd()*.4;const x=-244.4+rnd()*3.4,zz=z+(i+.5)*L/4,yy=lerp(PK,zz);add(blob,hedgeM,x,yy+.25,zz,{s:[r*1.15,r*.75,r*1.15]});LV.push([x,yy+.3,zz,r*1.25,r*.85,r*1.25,60])}}
  addSolid([[WX-.6,Z0],[WX+.4,Z0],[WX+.4,Z1],[WX-.6,Z1]],-13,-3.2);
  // the ends turn the corner
  for(const[z,y]of[[Z0,PK[0][1]],[Z1,PK[7][1]]]){box(6,Math.abs(y+13)+1,.8,wallM,-242.4,-13,z);box(6.1,.24,1,greyT,-242.4,y+1,z)}
- far(200,()=>fence([[-245.6,-611],[-245.6,-507]],{h:1,gap:.2}))};
+ far(200,()=>fence([[-245.6,-611],[-245.6,-507]],{h:1,gap:.32,finial:false}))};
 const south=()=>{ // 122nd Street front: two low walls with a hedge between, broken by the steps
  for(const[a,b]of[[-299.6,-286.6],[-283,-252.4],[-248.8,-240]])for(const[z,h]of[[-491.2,.75],[-494.6,.55]]){const y=terrain((a+b)/2,z);box(b-a,h+1.4,.45,wallM,(a+b)/2,y-1.4,z);box(b-a+.16,.16,.6,greyT,(a+b)/2,y+h,z);solid(a,b,z-.25,z+.25,y-2,y+h)}
  for(const[a,b]of[[-299,-287.4],[-282.4,-253]])hedge(a,-494.1,b,-491.7,.95);
  for(const x of[-284.8,-250.6]){for(let i=0;i<3;i++)box(3.3,.16,.42,step,x,terrain(x,-492.9)-.04+.01*i,-492.2-i*.7);for(const s of[-1,1]){const y=terrain(x+s*1.9,-491.2);box(.75,1.35,.75,wallM,x+s*2,y-.2,-491.2);box(.95,.18,.95,greyT,x+s*2,y+1.15,-491.2)}}
  // iron fence on the Drive, open at the three path mouths
- far(240,()=>{for(const[a,b]of[[-622,-619],[-615.6,-586.8],[-582.4,-507.4],[-503,-491.4]])fence([[-300.3,a],[-300.3,(a+b)/2],[-300.3,b]],{h:1.05,gap:.18,base:.22})})};
+ far(240,()=>{for(const[a,b]of[[-622,-619],[-615.6,-586.8],[-582.4,-507.4],[-503,-491.4]])fence([[-300.3,a],[-300.3,(a+b)/2],[-300.3,b]],{h:1.05,gap:.3,base:.22})})};
 const bandstand=()=>{const f=F(BX,BZ,0),y=-4.95,fl=-4.3,ev=-.35,r=3.25;
  f.g(octG,grey,0,y-.1,0,[4.5,.55,4.5]);f.g(octG,greyT,0,y+.3,0,[4.05,.4,4.05]);f.g(octG,step,0,fl-.12,0,[3.7,.24,3.7]);
  for(let i=0;i<8;i++){const a=(i+.5)*PI/4,x=r*Math.sin(a),z=r*Math.cos(a),q=f.p(x,0,z);f.g(cylG,blackI,x,fl+2,z,[.075,4,.075]);f.g(octG,blackI,x,fl+.18,z,[.16,.36,.16]);f.g(octG,blackI,x,ev-.15,z,[.15,.2,.15]);solid(q[0]-.12,q[0]+.12,q[2]-.12,q[2]+.12,fl-1,ev);
   const h=F(BX,BZ,i*PI/4),w=2*r*Math.sin(PI/8);h.b(w,.22,.12,blackI,0,ev-.2,r*Math.cos(PI/8));far(140,()=>{for(let k=0;k<5;k++)h.b(.03,.4,.03,blackI,(k-2)*.42,ev-.6,r*Math.cos(PI/8));h.b(w,.03,.03,blackI,0,ev-.62,r*Math.cos(PI/8))})}
  const seg=(r0,y0,r1,y1,m)=>add(new THREE.CylinderGeometry(r1,r0,y1-y0,8,1).rotateY(PI/8),m,BX,(y0+y1)/2,BZ);seg(3.95,ev,3.95,ev+.14,blackI);seg(3.98,ev+.12,.72,ev+1.75,slate);
- far(260,()=>{for(let i=0;i<8;i++)for(const d of[-.5,0]){const a=(i+.5+d)*PI/4,k=d?Math.cos(PI/8):1,A=[3.98*k,ev+.16],B=[.72*k,ev+1.79],l=Math.hypot(A[0]-B[0],B[1]-A[1]);const h=F(BX,BZ,a);h.b(.07,.05,l,seam,0,(A[1]+B[1])/2-.02,(A[0]+B[0])/2,{rx:0});}});
+ far(260,()=>{for(let i=0;i<8;i++)for(const d of[-.5,0]){const a=(i+.5+d)*PI/4,k=d?Math.cos(PI/8):1,A=[3.98*k,ev+.16],B=[.72*k,ev+1.79],l=Math.hypot(A[0]-B[0],B[1]-A[1]);const h=F(BX,BZ,a);h.b(.07,.05,l,seam,0,(A[1]+B[1])/2-.03,(A[0]+B[0])/2,{rx:Math.atan2(A[1]-B[1]>0?0:B[1]-A[1],A[0]-B[0])})}});
  // louvred cupola in green paint
  seg(.74,ev+1.7,.74,ev+1.95,verd);seg(.6,ev+1.95,.6,ev+2.85,verd);seg(.85,ev+2.85,.85,ev+2.95,verd);seg(.86,ev+2.95,.08,ev+3.55,slate);add(sph,verd,BX,ev+3.62,BZ,{s:[.11,.14,.11]});add(cylG,blackI,BX,ev+3.9,BZ,{s:[.02,.5,.02]});
  far(140,()=>{for(let i=0;i<8;i++){const h=F(BX,BZ,i*PI/4);for(let k=0;k<5;k++)h.b(.34,.05,.05,blackI,0,ev+2.08+k*.15,.57)}})};
@@ -58,6 +59,6 @@ const butterfield=()=>{const x=-246.9,z=-501,y=groundAt(x,z).h,f=F(x,z,-E),m=bz;
 const toro=()=>{const x=-280.8,z=-511.5,y=groundAt(x,z).h,f=F(x,z,.2),m=greyD; // Japanese stone lantern: base, shaft, platform, fire box, broad roof, jewel
  const hx=(r,h,yy,r2=r)=>add(new THREE.CylinderGeometry(r2,r,h,6),m,x,yy+h/2,z,{ry:.2});hx(.75,.25,y-.05);hx(.55,.3,y+.2,.4);hx(.24,1.35,y+.5,.21);hx(.28,.1,y+1.1);hx(.25,.28,y+1.82,.6);hx(.6,.14,y+2.1);hx(.36,.55,y+2.24);hx(.95,.42,y+2.79,.2);add(sph,m,x,y+3.32,z,{s:[.15,.2,.15]});
  far(80,()=>{for(let i=0;i<6;i++){const h=F(x,z,.2+PI/6+i*PI/3);h.b(.22,.32,.03,blackI,0,y+2.35,.315)}});solid(x-.6,x+.6,z-.6,z+.6,y-1,y+3)};
-export default function build(){wall();south();bandstand();butterfield();toro();
+export default function build(){wall();bushes(LV,'#35502a',.34);south();bandstand();butterfield();toro();
  far(220,()=>{for(let z=-572;z<=-512;z+=10){for(const[x,r]of[[-286.8,E],[-281.6,-E],[-252.8,E],[-247.9,-E]])bench(x,z,r)}});
  parkLamps([...[-575,-552,-529,-508].flatMap(z=>[[-282.4,z],[-252.4,z]]),[-279,-606],[-255.5,-605.6],[-272,-589.3],[-298.5,-503],[-298.5,-587]])}

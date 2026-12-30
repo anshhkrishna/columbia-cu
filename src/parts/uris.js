@@ -1,11 +1,11 @@
 // Uris Hall. The survey includes the round building to the north in this same solid.
 // Keep it and the setback roofs, and fit the curtain walls to the outside of the shell.
 import {leafMat} from '../mats.js';
-import {THREE,add,box,cyl,lathe,bar,rail,solid,slabs as deck,inst,range,M4,lines,lamps,far,step,gran,copper,iron,alu,concrete,hedgeM,bluestone,stone,plain,pmat,groundAt} from '../kit.js';
+import {THREE,add,box,cyl,lathe,bar,rail,solid,slabs as deck,inst,range,M4,lines,LAMPS,globe,far,step,gran,copper,iron,alu,concrete,hedgeM,bluestone,stone,plain,pmat,groundAt} from '../kit.js';
 
 const C=10.1,L=4.3,T=5.74,P=Math.PI,S=[-1,1];
 // Coursed cladding, with rain marks under the parapet and set-in sills.
-const ash=pmat('urisLime',{params:{color:'#bdb6ab'},body:`
+const ash=pmat('urisLime',{params:{color:'#aba598'},body:`
  vec2 uv=vec2(abs(Nw.x)>.5?vWP.z:vWP.x-10.1,vWP.y);
  vec2 p=(uv-vec2(0.,5.74))/vec2(1.445,1.07);
  vec2 fw=max(fwidth(p),vec2(.001)),edge=abs(fract(p+.5)-.5);
@@ -15,7 +15,8 @@ const ash=pmat('urisLime',{params:{color:'#bdb6ab'},body:`
  float drip=max(1.-smoothstep(.05,.77+1.9*r,d),.75*step(bay,1.54)*step(7.,x)*(1.-smoothstep(.05,1.4,mod(15.34-uv.y,3.79))));
  drip*=step(-167.3,vWP.z)*step(10.5,uv.y)*step(0.,d);
  gAlb*=alb(1,uv*.34,.36)*(.925+.12*h21(floor(p)))*(.94+.08*vn(uv*.39));
- gAlb*=1.-.15*max(j.x,j.y)-.54*drip*pow(r,1.55);
+ gAlb*=1.-.27*max(j.x,j.y)-.72*drip*pow(r,1.35);
+ gAlb*=mix(vec3(1.),vec3(.9,.92,.93),smoothstep(.45,.8,vn(uv*vec2(.55,.12)+3.)));
  gE=gAlb*uNight*vec3(.10,.081,.057);`});
 const reveal=stone(1,'#9f9282',{k:.5,bump:.26,flood:.09}),
  silver=plain('#cdd1cf',.36,.32),blind=plain('#95a19f'),
@@ -25,7 +26,7 @@ const pane=pmat('urisPane',{params:{color:'#333a3d',roughness:.17},body:`
  float r=h21(floor(abs(Nw.x)>.5?vec2((u+194.16)/1.54,(vWP.y-5.72)/4.13):vec2((u-10.1)/1.445,(vWP.y-18.3)/3.78)));
  float sky=smoothstep(-.09,.57,v.y+.12*vn(vec2(u*.15,vWP.y*.23)));
  float lower=step(-167.15,vWP.z);float trees=vn(vec2(u*.82,vWP.y*.6))+vn(vec2(u*2.,vWP.y*2.))*.4;
- gAlb*=.42+.98*r;gAlb+=sky*vec3(.17,.185,.19)*(.35+.72*r)*(1.-uNight);
+ gAlb*=.42+.98*r;gAlb+=sky*vec3(.27,.31,.35)*(.35+.72*r)*(1.-uNight);
  if(lower>.5){
   // Reflected north arm and tree canopy across the lawn
   vec2 q=vWP.xy-vec2(10.,0.)+v.xy*39./max(.18,-v.z);
@@ -119,7 +120,7 @@ export default function build(){
 
 // South addition. Stone face assembled around open reveals, with the glass set back to the survey wall.
 const tread=stone(5,'#b7a091',{scale:.3,k:.5,bump:.3});
-const Z=-166.51,A=20.55,green=plain('#75a396',.45,.24),shadow=plain('#242524');
+const Z=-166.51,A=20.55,green=plain('#6f9a86',.5,.15),shadow=plain('#242524'),dimstone=stone(1,'#5d564b',{k:.5,bump:.26}),riser=stone(5,'#927a6e',{scale:.3,k:.5,bump:.3});
 const stair=[
  {x0:-16,x1:36.2,z0:-168,z1:-165.06,y0:T,look:1},
  {x0:-16,x1:36.2,z0:-165.06,z1:-162.36,y0:T,y1:L,steps:9,look:1}
@@ -174,7 +175,7 @@ function entrance(){
    for(const k of S){
     const a=x+k*.91;
     if(i<2){fill(a,1.225,T,9.36,reveal,-.46);b(1.22,1.29,.07,green,a,9.36,-.54);b(1.07,1.17,.05,pane,a,9.42,-.473)}
-    else{b(1.27,4.92,.09,shadow,a,T,-.514);b(1.07,2.63,.1,pane,a,T,-.415);
+    else{b(1.27,4.92,.09,dimstone,a,T,-.514);b(1.07,2.63,.1,pane,a,T,-.415);
      for(const j of S)b(.06,2.66,.1,base,a+j*.51,T,-.35);
      for(const h of[0,1,2.56])b(1.07,.082,.11,base,a,T+h,-.35);b(.05,.43,.13,silver,a-k*.32,T+.85,-.316)}
    }
@@ -188,7 +189,7 @@ function entrance(){
  box(52.2,T-L,2.94,step,C,L,-166.53);
  for(let i=0;i<9;i++){
   const h=(T-L)*(9-i)/9,z=-165.06+(i+.5)*2.7/9;
-  box(52.2,h-.036,2.7/9,tread,C,L,z);
+  box(52.2,h-.036,2.7/9,riser,C,L,z);
   box(52.26,.036,.326,tread,C,L+h-.036,z+.013);
  }
  far(160,()=>{for(const x of[C-2.26,C,C+2.26]){
@@ -200,13 +201,15 @@ function entrance(){
 
 // Meadmore, Curl. Sweep four separate faces so that the welded edges stay sharp.
 // The second bend rolls out of the first, with straight tangents at both cut ends.
-const steel=pmat('urisSteel',{params:{color:'#24252a',roughness:.36,metalness:.2},body:`
+const steel=pmat('urisSteel',{params:{color:'#1b1b1d',roughness:.4,metalness:.1},body:`
  vec3 rr=reflect(normalize(vWP-cameraPosition),Nw);
  float light=smoothstep(-.24,.84,rr.y);
- gE=vec3(.023,.027,.037)*(.16+.84*light)*(.52+.35*uNight);
+ gE=vec3(.021,.022,.024)*(.16+.84*light)*(.52+.35*uNight);
  gE+=uNight*vec3(.026,.018,.011)*smoothstep(.7,1.,-rr.z);`});
+const CX=9.86,CZ=-150.85;
+const slab=stone(3,'#cfc9ba',{k:.5,bump:.2});
 function curl(){
- const V=(...p)=>new THREE.Vector3(...p),R=[],X=9.86,Z=-151.93,Y=groundAt(X,Z).h;
+ const V=(...p)=>new THREE.Vector3(...p),R=[],X=CX,Z=CZ,Y=groundAt(X,Z).h;
  let A=V(-3.12,2.13,1.39),B=V(.58,.54,.60);
  const turn=(p,q,e,f,n=24)=>{
   const curve=new THREE.CubicBezierCurve3(A,V(...p),V(...q),V(...e)),F=V(...f);
@@ -224,7 +227,7 @@ function curl(){
  turn([-1.12,2.33,-1.48],[-.75,2.83,-1.04],[-.39,2.83,-.36],[.91,.16,-.35]);
  turn([-.03,2.83,.32],[.03,2.26,.7],[ .17,1.72,.61],[.97,.23,.12]);
  turn([.31,1.18,.52],[.98,.65,.16],[1.56,.65,.26],[0,1,0]);
- turn([2.14,.65,.36],[2.31,1,.56],[3.06,1.49,.85],[-.51,.84,-.2]);
+ turn([2.14,.65,.36],[2.4,1,.6],[3.3,1.6,1.1],[-.51,.84,-.2]);
  const pos=[],ix=[],h=R.map(r=>Math.min(...r.map(p=>p.y))),low=Math.min(...h.slice(0,50)),right=Math.min(...h.slice(50));
  for(let i=0;i<R.length;i++)for(const v of R[i])v.y-=THREE.MathUtils.lerp(low,right,THREE.MathUtils.smoothstep(i,48,96));
  const strip=(r,j)=>pos.push(...r[j].toArray(),...r[(j+1)%4].toArray());
@@ -236,8 +239,8 @@ function curl(){
   const k=pos.length/3;strip(r,0);strip(r,2);ix.push(k,k+1,k+2,k,k+2,k+3);
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
- box(5.45,.145,3.14,step,X,Y,Z);add(g,steel,X,Y+.144,Z);
- solid(X-2.55,X+2.55,Z-1.47,Z+1.47,Y,Y+2.9);
+ box(4.9,.145,3.4,slab,9.95,Y,-150.8);add(g,steel,X,Y+.144,Z);
+ solid(X-2.5,X+2.6,Z-1.4,Z+1.4,Y,Y+2.9);
 }
 
 
@@ -265,6 +268,19 @@ const leaves=new THREE.TextureLoader().load('a/leaf0.webp');leaves.colorSpace=TH
 const leaf=leafMat(leaves,'hedge');
 const yew=stone(7,'#344620',{scale:1.4,k:1,bump:1.2}),wine=stone(7,'#603437',{k:1,bump:1.2}),
  clay=stone(3,'#ddcbb1',{k:.32,bump:.2}),mulch=stone(7,'#382820',{k:1,bump:.98});
+// Campus lamp with the ribbed acorn lantern that stands here in the photographs
+function acorns(list){
+ for(const [x,z] of list){
+  const y=groundAt(x,z).h,V=[];
+  lathe([[.001,0],[.24,0],[.24,.12],[.18,.2],[.16,.52],[.1,.64],[.08,.8],[.064,2],[.052,3.2],[.1,3.25],[.06,3.32],[.12,3.42],[.17,3.5],[.17,3.55],[.001,3.55]],iron,x,y,z,18);
+  far(120,()=>{for(let i=0;i<10;i++){const a=i*P/5;bar([x+.158*Math.cos(a),y+.22,z+.158*Math.sin(a)],[x+.068*Math.cos(a),y+1.6,z+.068*Math.sin(a)],.011,iron,5)}});
+  const g=new THREE.LatheGeometry([[.001,0],[.13,0],[.2,.13],[.215,.24],[.19,.36],[.13,.45],[.1,.48],[.001,.48]].map(p=>new THREE.Vector2(...p)),48),q=g.attributes.position;
+  for(let i=0;i<q.count;i++){const a=Math.atan2(q.getZ(i),q.getX(i)),k=1+.035*Math.cos(a*16);q.setX(i,q.getX(i)*k);q.setZ(i,q.getZ(i)*k)}
+  g.computeVertexNormals();add(g,globe,x,y+3.55,z);
+  lathe([[.115,0],[.12,.03],[.07,.09],[.03,.12],[.035,.17],[.012,.24],[.001,.27]],iron,x,y+4.01,z,14);
+  solid(x-.2,x+.2,z-.2,z+.2,y-1,y+4);LAMPS.push([x,z,y,3.8]);
+ }
+}
 // Irregular clipped shrubs with sprays of leaves breaking up the silhouette.
 function garden(){
  const bush=new THREE.IcosahedronGeometry(1,1),p=bush.attributes.position;
@@ -296,7 +312,7 @@ function garden(){
    solid(u-.34,u+.34,z-1.3,z+1.3,L,L+.48);
   }
  }
- lamps([[-3.18,-156.88],[23.22,-156.88]]);
+ acorns([[-3.18,-156.88],[23.22,-156.88]]);
  for(const x of beds){
   const r=bed(x);
   r.forEach(([a,b],i)=>{
@@ -313,7 +329,7 @@ function garden(){
  }
  // Liriope edging around the plinth
  for(const s of S)for(let i=0;i<58;i++){
-  const x=9.86+s*(i<37?2.86-i*.159:2.91),z=-151.93+(i<37?s*1.73:1.57-(i-37)*.157);
+  const x=9.95+s*(i<37?2.72-i*.151:2.72),z=-150.8+(i<37?s*1.9:1.75-(i-37)*.175);
   D.push([x,L+.06,z,i,.2,.1,.2]);
   for(let j=0;j<6;j++)grasses.push([x+.2*Math.sin(i*3+j*2),L,z+.2*Math.cos(i*5+j*3),j*1.1+i,.8+.5*hash(i*j),.8+hash(x*j)*.5,.8+.5*hash(i+j)]);
  }
@@ -499,14 +515,24 @@ function cafe(){
 const chair=plain('#33475c',.5,.2);
 
 
-// Greg Wyatt, Scholars' Lion: a striding lion, 2.5 m long, facing east on a granite block.
-// Modelled as blended rounds measured from a side photograph, then skinned.
-const plinth=stone(5,'#a39c90',{scale:.3,k:.5,bump:.3});
-const verdigris=stone(3,'#7f8a7c',{k:1,bump:.8,rough:.62,metal:.15,scale:1.4});
+// Greg Wyatt, Scholars' Lion: a striding lion "over nine feet long and six feet high", facing east with its mouth open.
+// Modelled as blended rounds measured from photographs, then skinned. Its pedestal is pink-brown granite with cut corners,
+// a round-edged cap and a rounded foot.
+const plinth=stone(5,'#8a7263',{scale:.12,k:.6,bump:.15,rough:.7});
+const bronzes=stone(3,'#55584a',{k:.7,bump:.4,rough:.6,metal:.2,scale:1.4}),tablet=stone(3,'#34332a',{k:.6,bump:.3,rough:.5,metal:.3}),hide=stone(3,'#ffffff',{k:.6,bump:.8,rough:.62,metal:.15,scale:2.2});hide.vertexColors=true;
 function lion(){
- const X=-39.4,Z=-160,Y=groundAt(X,Z).h,H=1.12;
- box(2.95,.16,1.3,plinth,X,Y,Z);box(2.75,H-.16,1.1,plinth,X,Y+.16,Z);box(2.5,.05,.92,verdigris,X,Y+H,Z);
- solid(X-1.48,X+1.48,Z-.65,Z+.65,Y,Y+3);
+ const X=-39.4,Z=-160,Y=groundAt(X,Z).h,H=1.15,K=1.14;
+ // one course of the pedestal: the cut-corner outline grown by e, from y to y+h, with a rounded edge b
+ const course=(e,y,h,b,m=plinth,A=1.62,B=.76,c=.44)=>{
+  const a=A+e,d=B+e,k=c+e*.4,r=[[a-k,-d],[a,k-d],[a,d-k],[a-k,d],[k-a,d],[-a,d-k],[-a,k-d],[k-a,-d]];
+  const g=new THREE.ExtrudeGeometry(new THREE.Shape(r.map(p=>new THREE.Vector2(...p))),{depth:h-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:6});
+  add(g,m,X,y+b,Z,{rx:-P/2});
+ };
+ course(.1,Y,.13,.06);course(0,Y+.12,H-.3,0);course(.045,Y+H-.21,.05,.02);course(.14,Y+H-.17,.17,.08);
+ course(-.1,Y+H-.01,.05,.01,bronzes);course(-.15,Y+H+.03,.1,.02,bronzes);
+ // a bronze tablet on the north side; its wording is not legible in the photographs, so it is left plain
+ box(.62,.4,.03,bronzes,X,Y+.44,Z-.775);box(.56,.34,.02,tablet,X,Y+.47,Z-.79);
+ solid(X-1.62,X+1.62,Z-.8,Z+.8,Y,Y+3);
  // [x,y,z,r, x2,y2,z2,r2]: x forward, y up, z to the side
  const body=[[.2,.9,0,.33,-.6,.98,0,.255],[-.6,.98,0,.25,-.78,.88,0,.27],
   [.27,.72,.17,.19,.35,.34,.18,.112],[.35,.34,.18,.105,.42,.1,.18,.08],[.42,.07,.18,.1,.56,.05,.18,.085],
@@ -514,23 +540,28 @@ function lion(){
   [-.73,.76,.15,.21,-.63,.45,.17,.13],[-.63,.45,.17,.12,-.74,.3,.17,.08],[-.74,.3,.17,.078,-.67,.08,.17,.075],[-.67,.06,.17,.09,-.52,.05,.17,.08],
   [-.82,.74,-.15,.2,-.86,.5,-.17,.13],[-.86,.5,-.17,.115,-1.02,.33,-.17,.078],[-1.02,.33,-.17,.075,-.95,.08,-.17,.075],[-.95,.06,-.17,.088,-.8,.05,-.17,.08],
   [-.84,1.1,0,.07,-1.0,1.16,0,.052],[-1.0,1.16,0,.052,-1.14,1.07,0,.046],[-1.14,1.07,0,.046,-1.2,.88,0,.042],[-1.2,.88,0,.042,-1.14,.64,0,.042],[-1.14,.64,0,.045,-1.03,.46,-.04,.062]],
- face=[[.76,1.43,0,.2,.88,1.37,0,.175],[.9,1.36,0,.15,1.07,1.26,0,.128],[.84,1.36,.06,.12,1.09,1.24,.05,.09],[.84,1.36,-.06,.12,1.09,1.24,-.05,.09],[.78,1.2,0,.15,1.01,1.07,0,.07],[1.17,1.32,0,.045,1.19,1.29,0,.042],
-  [.55,1.55,.27,.08,.48,1.6,.34,.05],[.55,1.55,-.27,.08,.48,1.6,-.34,.05],[.9,1.51,.09,.06,.96,1.48,.09,.045],[.9,1.51,-.09,.06,.96,1.48,-.09,.045]],
- mane=[[.62,1.58,0,.22,.35,1.5,0,.3],[.52,1.32,0,.4,.35,1.14,0,.4],[.5,1.02,0,.36,.38,.8,0,.29],[.74,.98,0,.2,.64,.74,0,.15],[.35,1.4,0,.28,.0,1.16,0,.18]];
+ face=[[.7,1.5,0,.24,.87,1.45,0,.2],[.86,1.4,.07,.125,1.1,1.3,.07,.088],[.86,1.4,-.07,.125,1.1,1.3,-.07,.088],[.92,1.5,0,.085,1.16,1.385,0,.05],
+  [1.17,1.385,.035,.038,1.205,1.36,.022,.028],[1.17,1.385,-.035,.038,1.205,1.36,-.022,.028],
+  [.9,1.585,.18,.055,1.0,1.565,.07,.05],[.9,1.585,-.18,.055,1.0,1.565,-.07,.05],[.78,1.34,.17,.12,.95,1.31,.14,.07],[.78,1.34,-.17,.12,.95,1.31,-.14,.07],
+  [.74,1.14,.05,.13,1.07,1.07,.04,.058],[.74,1.14,-.05,.13,1.07,1.07,-.04,.058],[.62,1.62,.27,.1,.58,1.7,.31,.075],[.62,1.62,-.27,.1,.58,1.7,-.31,.075]],
+ mane=[[.52,1.36,0,.42,.3,1.3,0,.4],[.5,1.02,0,.38,.36,.82,0,.3],[.74,.94,0,.19,.62,.72,0,.15],[.35,1.36,0,.3,-.05,1.14,0,.19],[1.02,1.02,0,.04,.92,.88,0,.09],[.94,1.0,.1,.05,.84,.84,.12,.1],[.94,1.0,-.1,.05,.84,.84,-.12,.1],
+  ...range(0,2*P*11/12,12).map(t=>[.7,1.35+.33*Math.sin(t),.31*Math.cos(t),.13,.42,1.33+.36*Math.sin(t),.33*Math.cos(t),.165])];
  const cone=(x,y,z,c)=>{const dx=c[4]-c[0],dy=c[5]-c[1],dz=c[6]-c[2],t=Math.max(0,Math.min(1,((x-c[0])*dx+(y-c[1])*dy+(z-c[2])*dz)/(dx*dx+dy*dy+dz*dz)));return Math.hypot(x-c[0]-dx*t,y-c[1]-dy*t,z-c[2]-dz*t)-c[3]-(c[7]-c[3])*t};
  const mix=(L,x,y,z,k)=>{let d=9;for(const c of L){const e=cone(x,y,z,c),h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k/4}return d};
  const toes=(x,y,z)=>y<.13&&Math.abs(z)>.05?.01*Math.cos((Math.abs(z)-.175)*75)*Math.min(1,(.13-y)*14):0;
  const sdf=(x,y,z)=>{
-  const a=mix(body,x,y,z,.09)+toes(x,y,z)+.006*Math.sin(19*x+3*Math.sin(11*y+4*z))*Math.sin(17*y+5*z)+.007*Math.sin(x*42+y*9)*Math.max(0,1-Math.abs(x+.15)*3),f=mix(face,x,y,z,.05);
+  const a=mix(body,x,y,z,.09)+toes(x,y,z)+.006*Math.sin(19*x+3*Math.sin(11*y+4*z))*Math.sin(17*y+5*z)+.007*Math.sin(x*42+y*9)*Math.max(0,1-Math.abs(x+.15)*3),q0=Math.abs(z),mouth=cone(x,y,z*.62,[1.3,1.165,0,.085,.96,1.195,0,.045]),socket=Math.hypot(x-1.03,y-1.49,q0-.13)-.055,
+   f=Math.min(Math.max(mix(face,x,y,z,.032),-mouth,-socket,.014-Math.hypot(x-1.232,y-1.355,q0-.03)),Math.hypot(x-.985,y-1.487,q0-.126)-.038);
   let m=mix(mane,x,y,z*.98,.1);
   // locks: ridges that sweep back and down from the face, broken up along their length
-  if(Math.abs(m)<.13){const fade=Math.min(1,Math.max(0,f*9+.15)),az=Math.abs(z),r=Math.hypot(x-.95,y-1.35),q=Math.atan2(1.35-y,.95-x);m+=fade*(.027*Math.sin(17*q+5*r+2.2*Math.sin(8*r+9*az))+.02*Math.sin(23*r-6*q+3*Math.sin(5*q+6*az))+.012*Math.sin(38*q+22*az-9*r))}
+  if(Math.abs(m)<.15){const fade=Math.min(1,Math.max(0,f*8+.1)),az=Math.sqrt(z*z+.006),r=Math.hypot(y-1.36,az),q=Math.atan2(y-1.36,az),w=x*6;
+   m+=fade*(.034*Math.sin(15*q+w+2.4*Math.sin(7*r+x*5))+.022*Math.sin(26*r-5*q+w+3*Math.sin(4*q+x*9))+.014*Math.sin(37*q-11*r+x*17))}
   const h=Math.max(.07-Math.abs(a-m),0)/.07,d=Math.min(a,m)-h*h*.07/4;return Math.min(d,f)};
  // naive surface nets: one vertex in every cell the surface crosses
- const e=.027,o=[-1.32,-.05,-.54],N=[98,75,41],at=(i,j,k)=>(k*N[1]+j)*N[0]+i,F=new Float32Array(N[0]*N[1]*N[2]),V=new Map(),pos=[],ix=[];
+ const e=.022,o=[-1.32,-.05,-.57],N=[121,95,53],at=(i,j,k)=>(k*N[1]+j)*N[0]+i,F=new Float32Array(N[0]*N[1]*N[2]),V=new Map(),pos=[],ix=[];
  // measure blocks of five first, and fill in only those the surface can reach
  for(let k=0;k<N[2];k+=5)for(let j=0;j<N[1];j+=5)for(let i=0;i<N[0];i+=5){
-  const d=sdf(o[0]+(i+2)*e,o[1]+(j+2)*e,o[2]+(k+2)*e),near=Math.abs(d)<e*3.5+.09;
+  const d=sdf(o[0]+(i+2)*e,o[1]+(j+2)*e,o[2]+(k+2)*e),near=Math.abs(d)<e*4+.1;
   for(let c=k;c<Math.min(k+5,N[2]);c++)for(let b=j;b<Math.min(j+5,N[1]);b++)for(let a=i;a<Math.min(i+5,N[0]);a++)F[at(a,b,c)]=near?sdf(o[0]+a*e,o[1]+b*e,o[2]+c*e):d;
  }
  for(let k=0;k<N[2]-1;k++)for(let j=0;j<N[1]-1;j++)for(let i=0;i<N[0]-1;i++){
@@ -551,6 +582,18 @@ function lion(){
   }
  }
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();
- add(g,verdigris,X,Y+H+.04,Z);
- for(const s of S)add(new THREE.SphereGeometry(.018,8,6),shadow,X+.965,Y+H+.04+1.45,Z+s*.145);
+ // Weathered bronze: pale runs down the parts the rain reaches, near-black in the hollows and under the belly
+ const N3=g.attributes.normal,tint=[],near=new Map();
+ // how far each vertex stands out from its neighbours tells hollows from ridges
+ for(let i=0;i<ix.length;i+=3)for(let k=0;k<3;k++){const a=ix[i+k],b=ix[i+(k+1)%3],o=near.get(a)||[0,0];
+  o[0]+=(pos[b*3]-pos[a*3])*N3.getX(a)+(pos[b*3+1]-pos[a*3+1])*N3.getY(a)+(pos[b*3+2]-pos[a*3+2])*N3.getZ(a);o[1]++;near.set(a,o)}
+ for(let i=0;i<pos.length/3;i++){
+  const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],o=near.get(i)||[0,1],hollow=o[0]/o[1]*150;
+  const n=.6*Math.sin(x*17+6*Math.sin(y*7+z*5)+3*Math.sin(x*5+y*13))+.7*Math.sin(z*19+x*9+5*Math.sin(y*8+x*4))+.7*Math.sin(x*67+z*53+y*9)+.5*Math.sin(x*118-z*97);
+  const wet=Math.max(0,Math.min(1,.22+N3.getY(i)*.42+n*.16-hollow*.3)),dim=Math.max(.22,Math.min(1.15,.8+N3.getY(i)*.25-hollow*.35));
+  const eye=Math.hypot(x-1.02,y-1.487,Math.abs(z)-.128),maw=cone(x,y,z*.62,[1.2,1.165,0,.08,.96,1.195,0,.05]);
+  const D=dim*Math.min(1,Math.max(.12,maw*22),eye<.02?.12:1);
+  tint.push((.062+.15*wet)*D,(.06+.185*wet)*D,(.04+.145*wet)*D);
+ }
+ g.setAttribute('color',new THREE.Float32BufferAttribute(tint,3));add(g,hide,X,Y+H+.11,Z,{s:[K,K,K]});
 }

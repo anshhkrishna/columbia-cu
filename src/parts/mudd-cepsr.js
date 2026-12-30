@@ -2,7 +2,7 @@
 // arcade at the foot and a loggia at the top, under a green standing-seam hip roof that hides the plant; lower wings with brick panels
 // either side, and a steel bridge from each wing to its neighbour.
 import {THREE,add,box,cyl,bar,solid,range,rail,far,copper,iron,dark,globe,alu,addSolid,lines} from '../kit.js';
-import {L,P,S,F,sig,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
+import {L,P,S,F,sig,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,flat,dimG,litG,seam,fan} from './mudd-kit.js';
 export const CX=10.15;const HW=20.45,Z0=-292.2,Z1=-257.8,G=3.718,E=37.9,FL=[9.05,13.05,17.05,21.05,25.05],WT=36;
 const pale=lime;
 function front(f,north){const H=[],bay=i=>(i-5)*G;
@@ -16,7 +16,7 @@ function front(f,north){const H=[],bay=i=>(i-5)*G;
  if(!north){pw(f,-HW,HW,8.2,E,H,pale);
   // arcade: ten piers, wide end walls, a thin projecting lintel; lobby glass 3.2 m back
   for(let i=1;i<=10;i++){const u=(i-5.5)*G;f.b(1.05,3.95,1.1,pale,u,L,-.55);const q=f.p(u,0,-.55);solid(q[0]-.55,q[0]+.55,q[2]-.55,q[2]+.55,L-1,8.2)}
-  for(const s of S){f.b(G-.55,3.95,1.1,pale,s*(HW-(G-.55)/2),L,-.55);f.b(1.2,1.9,.1,dimG,s*(HW-1.9),L+1.2,.02);const q=f.p(s*(HW-(G-.55)/2),0,-.55);solid(q[0]-1.6,q[0]+1.6,q[2]-.6,q[2]+.6,L-1,8.2)}
+  for(const s of S){f.b(G-.55,3.95,1.1,pale,s*(HW-(G-.55)/2),L,-.55);flat(f,s*(HW-1.9),L+1.2,1.2,1.9);const q=f.p(s*(HW-(G-.55)/2),0,-.55);solid(q[0]-1.6,q[0]+1.6,q[2]-.6,q[2]+.6,L-1,8.2)}
   f.b(G*9+1.3,.42,1.7,pale,0,8.1,.0);f.b(G*9+1.3,.16,3.3,white,0,8.12,-1.6);
   f.b(HW*2-1,3.9,.12,litG,0,L,-3.2);for(const u of range(-G*4.5,G*4.5,28))f.b(.08,3.9,.18,tin,u,L,-3.14);for(const y of[L+.1,L+2.4])f.b(G*9,.1,.18,tin,0,y,-3.14);for(let i=1;i<=10;i++)f.b(.9,3.9,.3,pale,(i-5.5)*G,L,-3.1);
   f.b(2.9,2.5,.2,tin,0,L,-3.08);for(const s of S)f.b(1.25,2.3,.24,dimG,s*.68,L+.08,-3.06);f.b(2.2,.5,.1,white,0,L+2.75,-3);sig(['SCHAPIRO CENTER'],2.1,.3,...f.p(0,L+3,-2.93),f.ry,180);
@@ -38,14 +38,14 @@ function wing(s){const X=d=>CX+s*d,bl=(a,b,c,d,y,h,m)=>block(Math.min(X(a),X(b))
  // tower next to the south front: limestone frame, brick panels, a column of dark windows against the main block
  bl(HW,26.1,-268.7,-262,-6,WT+6,pale);bl(HW-.1,26.3,-268.9,-261.8,WT-.35,.5,white);
  {const f=F(X(23.3),-262,0),m=s;f.b(2.55,18,.12,brk,m*1.15,11.4,0);f.b(2.55,4.4,.12,brk,m*1.15,30.3,0);f.b(1.25,23.4,.06,dark,-m*1.35,11.4,.02);for(const y of FL)f.b(1.15,1.75,.05,dimG,-m*1.35,y+2.6,.06);for(const y of FL)f.b(1.15,.9,.05,grey,-m*1.35,y+4.75-.35,.06);
-  f.b(1.9,2.2,.08,dimG,m*.9,L+.9,.02);f.b(.1,2.2,.14,white,m*.9,L+.9,.04);f.b(1.5,1.1,.08,white,m*.9,L+4.4,.02);far(250,()=>{for(let k=0;k<6;k++)f.b(1.4,.05,.12,tin,m*.9,L+4.5+k*.17,.05)})}
- {const f=F(X(26.1),-265.35,s*P/2);f.b(5.2,18,.12,brk,0,11.4,0);f.b(5.2,4.4,.12,brk,0,30.3,0);f.b(1.9,2.2,.08,dimG,0,L+.9,.02);f.b(1.9,1.1,.08,white,0,L+4.4,.02)}
+  flat(f,m*.9,L+.9,1.9,2.2);f.b(1.5,1.1,.08,white,m*.9,L+4.4,.02);far(250,()=>{for(let k=0;k<6;k++)f.b(1.4,.05,.12,tin,m*.9,L+4.5+k*.17,.05)})}
+ {const f=F(X(26.1),-265.35,s*P/2);f.b(5.2,18,.12,brk,0,11.4,0);f.b(5.2,4.4,.12,brk,0,30.3,0);flat(f,0,L+.9,1.9,2.2);f.b(1.9,1.1,.08,white,0,L+4.4,.02)}
  // the bay in the middle: limestone, four small windows a floor, with a dark corner light at each end
  {const zc=-275.4,w=11.2,f=F(X(27.25),zc,s*P/2),H=[];bl(HW,27.05,-281,-268.7,-6,WT+6-.6,pale);for(const y of[4.9,...FL,29.05])for(const u of[-2.4,-.8,.8,2.4]){H.push([u-.38,y+.75,.76,1.4]);win(f,u,y+.75,.76,1.4,{d:.2,rev:pale,fr:dark,bl:false})}
   pw(f,-w/2,w/2,-7,WT-.5,H,pale);bl(HW,27.35,-281.1,-269.7,WT-.55,.45,white);for(const k of S)for(const y of FL)f.b(.75,1.35,.5,dimG,k*(w/2+.25),y+.75,-.4,{ry:f.ry+k*.7})
   ;for(const k of S)f.b(.25,WT+6.4,.22,pale,k*(w/2-.02),-7,-.1)}
  // north end, brick again; the bridge leaves from here
- bl(HW,26.05,-287.7,-281,-9,WT+9,pale);bl(HW-.1,26.2,-287.9,-280.9,WT-.35,.5,white);{const f=F(X(26.05),-284.35,s*P/2);f.b(5.3,14,.1,brk,0,11.4,0);f.b(5.3,4.4,.1,brk,0,30.6,0)}{const f=F(X(23.3),-287.7,P);f.b(4.4,18,.1,brk,0,11.4,0);f.b(4.4,4.4,.1,brk,0,30.3,0);f.b(1.6,2,.06,dimG,0,L+1,.02)}
+ bl(HW,26.05,-287.7,-281,-9,WT+9,pale);bl(HW-.1,26.2,-287.9,-280.9,WT-.35,.5,white);{const f=F(X(26.05),-284.35,s*P/2);f.b(5.3,14,.1,brk,0,11.4,0);f.b(5.3,4.4,.1,brk,0,30.6,0)}{const f=F(X(23.3),-287.7,P);f.b(4.4,18,.1,brk,0,11.4,0);f.b(4.4,4.4,.1,brk,0,30.3,0);flat(f,0,L+1,1.6,2)}
  bl(HW+.4,25.7,-287.3,-281.3,WT+.1,.05,paleRoof);bl(22.2,24.4,-267.6,-262.8,WT,1.7,grey);bl(22.6,24,-266.8,-263.4,WT+1.7,.12,white);
  for(const[a,b,c,d]of[[HW,26.1,-268.7,-262],[HW,27.25,-281,-268.7],[HW,26.05,-287.7,-281]])solid(Math.min(X(a),X(b)),Math.max(X(a),X(b)),c,d,-10,WT);
  // the bridge: glazed box in a white steel frame on a bowed lower chord

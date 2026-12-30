@@ -1,9 +1,9 @@
 // West 120th to 122nd. The survey has two superimposed models of Union, and loses
 // most of the pitched roofs of Teachers College. Coordinates here are wall lines.
-import {THREE,box,add,prism,cyl,bar,solid,inst,M4,far,stone,pmat,plain,iron,globe,wood,copper,concrete,step,groundAt,lines,bench,fblock} from '../kit.js';
+import {THREE,box,add,prism,cyl,bar,solid,inst,M4,far,stone,pmat,plain,iron,globe,wood,copper,concrete,step,groundAt,lines,bench,fblock,hedge} from '../kit.js';
 const P=Math.PI,E=P/2,W=-E,N=P,S=[-1,1],G=(x,z)=>groundAt(x,z).h;
-export const drop=[[-161,-336],/^Knox Hall$/,/^Claremont Hall$/,/^(Zankel|Russell|Horace Mann|Thompson|Whittier|Macy)$/,[93.7,-336]];
-export const photo=[[/^Thorndike$/,2,[.32,.295,.26],13,1,-1,2.2],[/^Grace Dodge$/,5,[.225,.09,.06],8,1,2,3.1]];
+export const drop=[[-161,-336],/^Knox Hall$/,/^Claremont Hall$/,/^(Zankel|Russell|Horace Mann|Thompson|Whittier|Macy|Thorndike)$/,[93.7,-336]];
+export const photo=[[/^Grace Dodge$/,5,[.225,.09,.06],8,1,2,3.1]];
 export const places=[['Teachers College',14.6,-331,26,'The entrance at 525 West 120th Street leads into Main Hall, also called Zankel Hall.'],['Russell Hall',35.6,-327,15,'The tower beside the Gottesman Libraries.'],['Union Theological Seminary',-155,-397.6,25,'The Broadway gate opens onto the quadrangle opposite James Tower.'],['Brown Memorial Tower',-161,-335,24,'The southeast corner of Union Theological Seminary.']];
 export const stops=[['Teachers College',14.6,-318.4,0],['Union Seminary',-139,-398,1.57]];
 export const level=[[9,-333,21,-323,-6.35],[-201,-416,-165,-342,-7.8],[-166,-401,-155,-394,-9.3]];
@@ -18,28 +18,33 @@ export function paint(g,{R,Gs,Gn,Cn}){
  R(Gs,42,-328.86,78.77,-326.78);
 }
 // Coursed dark schist, pale dressings and the pink sandstone at Teachers College.
-const schist=pmat('tcSchist',{params:{color:'#797571'},body:`
+const schist=pmat('tcSchist',{params:{color:'#6d675c'},body:`
  vec2 uv=vec2(abs(Nw.z)>.5?vWP.x:vWP.z,vWP.y);
- float row=floor(uv.y*4.6),off=h21(vec2(row,8.));
- vec2 block=uv*vec2(1.55+off*.7,4.6)+vec2(off,0.);
- vec2 edge=(.5-abs(fract(block)-.5))/vec2(1.9,4.6);
- float fw=max(.004,fwidth(uv.y)*.54);
- float mortar=1.-smoothstep(.001,.006+fw,min(edge.x,edge.y));
- gAlb*=alb(5,uv*.51,.85)*(.46+.74*h21(floor(block)))*(.74+.44*vn(uv*.35));
- gAlb=mix(gAlb,vec3(.42,.39,.35),mortar*.4*clamp(.065/fw,0.,1.));
- gE=gAlb*vec3(.15,.13,.11)*uNight;`}),
- trim=stone(1,'#c4b79f',{k:.42,flood:.15}),sand=stone(1,'#a87962',{k:.55,flood:.12}),
- red=stone(0,'#804939',{scale:.42,flood:.09}),slate=stone(4,'#55575b',{scale:.54,k:.33}),
+ uv.y+=.03*vn(uv*vec2(.7,2.));
+ float row=floor(uv.y*8.6),off=h21(vec2(row,8.));
+ vec2 q=vec2(uv.x*(1.15+off*1.2)+off*7.,uv.y*8.6);
+ vec2 cell=floor(q),e=(.5-abs(fract(q)-.5))/vec2(1.15+off*1.2,8.6);
+ float fw=max(.003,fwidth(uv.y)*.6),near=clamp(.07/fw-.4,0.,1.);
+ float a=h21(cell),b=h21(cell+7.3);
+ vec3 tone=mix(vec3(1.06,.96,.82),vec3(.88,.94,1.),b)*(.42+.78*a);
+ gAlb*=alb(5,uv*.5,.8)*mix(vec3(.80,.78,.75),tone,.25+.75*near)*(.78+.4*vn(uv*.3));
+ float mortar=1.-smoothstep(.002,.007+fw,min(e.x,e.y));
+ gAlb=mix(gAlb,vec3(.36,.33,.28),mortar*.42*near);
+ gE=gAlb*vec3(.1,.085,.07)*uNight;`}),
+ trim=stone(1,'#beb39e',{k:.45,flood:.08}),sand=stone(1,'#957159',{k:.6,flood:.13}),umber=stone(1,'#664c3f',{k:.7,flood:.16}),pink=plain('#b58f7d'),tan=stone(1,'#b0a287',{k:.4,flood:.14}),
+ red=stone(0,'#7d5342',{scale:.42,flood:.1}),plum=stone(0,'#70493f',{scale:.42,flood:.1}),slate=stone(4,'#6a6e72',{scale:.54,k:.5}),
+ navy=stone(4,'#3c4656',{scale:.4,k:.35}),mauve=stone(3,'#7d797e',{k:.4}),pale=stone(4,'#a3a39b',{scale:.54,k:.4}),precast=stone(3,'#b4a996',{k:.45}),chalk=stone(3,'#b9b8b3',{k:.4}),
  lead=stone(3,'#939899',{k:.37}),shade=plain('#312b28'),oak=stone(3,'#b77b46',{k:.5}),
- leaded=pmat('tcLeaded',{params:{color:'#26303a',roughness:.23},body:`
+ leaded=pmat('tcLeaded',{params:{color:'#24282b',roughness:.3},body:`
  vec2 uv=vec2(vWP.x+vWP.z,vWP.y);float r=vn(floor(uv*vec2(.9,.28)));
  vec2 q=abs(fract(uv*vec2(3.,2.))-.5);
  float k=smoothstep(.44,.49,max(q.x,q.y))*(1.-smoothstep(.05,.15,fwidth(uv.y)));
  gAlb*=(.46+1.3*r+.32*vn(uv*4.))*(1.-k*.74);
+ float bell=step(vWP.x,-155.5)*step(-168.,vWP.x)*step(17.,vWP.y);gAlb=mix(gAlb,vec3(.085,.1,.036)*(.5+r),bell*(1.-k*.8));
  gE=vec3(.68,.42,.19)*uNight*(.07+.72*smoothstep(.42,.82,r))*(1.-k*.85);`});
 // Individual sashes. Instance coordinates keep transoms, blinds and lit rooms
 // aligned with each opening, even on the sloping streets.
-const sash=pmat('tcSash',{params:{color:'#25303b'},vDecl:'varying vec3 vPane;',decl:'varying vec3 vPane;',
+const sash=pmat('tcSash',{params:{color:'#24272a',roughness:.3},vDecl:'varying vec3 vPane;',decl:'varying vec3 vPane;',
  vMain:'vPane=vec3(uv,dot(instanceMatrix[3].xyz,vec3(1.27,4.62,2.39)));',body:`
  vec2 t=vPane.xy;float a=h21(vec2(vPane.z,.48)),b=h21(vec2(vPane.z,5.1));
  vec2 e=min(t,1.-t);
@@ -47,8 +52,10 @@ const sash=pmat('tcSash',{params:{color:'#25303b'},vDecl:'varying vec3 vPane;',d
  float blind=smoothstep(.96-a*a*.61,.98-a*a*.61,t.y)*step(.63,b);
  gAlb=mix(gAlb*(.5+b),vec3(.24,.188,.142)*(.7+.13*sin(t.y*145.)),blind);
  gAlb*=.39+.61*smoothstep(.015,.107,min(e.x,1.-t.y));
- gAlb+=vec3(.019,.024,.029)*(.45+vn(vWP.xy*.22+vWP.z*.15))*(1.-blind);
- gAlb=mix(gAlb,vec3(.137,.109,.08),frame);gR=.14+.5*max(blind,frame);
+ vec2 lt=abs(fract(vec2((vWP.x+vWP.z)*3.4,vWP.y*2.3))-.5);float lat=step(vWP.x,-150.)*step(vWP.y,16.)*smoothstep(.43,.48,max(lt.x,lt.y))*clamp(.02/fwidth(vWP.y),0.,1.);
+ gAlb=mix(gAlb,vec3(.09,.085,.075),lat);
+ gAlb+=vec3(.014,.016,.018)*(.45+vn(vWP.xy*.22+vWP.z*.15))*(1.-blind);
+ gAlb=mix(gAlb,mix(vec3(.30,.25,.20),vec3(.13,.115,.095),step(vWP.x,-150.)),frame);gR=.2+.45*max(blind,frame);
  gE=vec3(1.,.68,.36)*uNight*(.018+step(.59,a)*(.24+b*.8)*(.61+.42*t.y))*(1.-frame)*(1.-.62*blind);`});
 const panels=[],mould=new Map(),pickets=[];
 function repeat(m,w,h,d,x,y,z,r=0){
@@ -130,7 +137,8 @@ function brown(){
     f.hood(0,2.85,2.74+d,2.5+d,.14,trim,d*.58);
     for(const s of S)b(.14,8.68,.2+d*.59,trim,s*(2.81+d),-5.83,.04+d*.3)
    }
-   if(i)door(f,0,G(-155.67,z),2.44,trim,.2)
+   if(i){door(f,0,-8.95,2.44,trim,.2);f.b(5.6,.3,.7,trim,0,-5,.3);for(let j=-4;j<=4;j++)f.b(.34,.42,.5,trim,j*.62,-4.72,.3)}
+   else{f.b(8.6,4.4,.24,trim,0,-10.4,.1);f.b(8.8,.3,.6,trim,0,-6.35,.2)}
   }
   for(const s of S){
    win(s*2,11.1,1.48,1.6);win(s*2,14.5,1.48,1.66);
@@ -161,34 +169,67 @@ function brown(){
   for(const dx of S)for(const dz of S)spire(a+.56*dx,c+.56*dz,40.3,4.13,.32)
  }
 }
+// Claremont Hall, 2023: a pale slab with a lower shoulder on the avenue and a stepped crown.
+const CH=[[-214.3,-181.7,-445.1,-407.5,-12,17],[-208,-183.5,-443,-409,17,101],[-213.6,-208,-444,-425,17,77],[-206.2,-185.2,-440.5,-411.5,101,113],[-203.6,-187.6,-437,-415,113,125.7]];
 // Union perimeter. Keep the passage on the axis of 121st open.
 function union(){
  brown();
  for(const [a,b,c,d,H,r] of [[-213,-167.77,-342.1,-328.9,9.1,0],[-168.4,-155.5,-393.3,-341.22,9.6,E],[-168.4,-155.3,-452,-402,9.6,E],[-213,-155.3,-465.3,-452,9.6,0],[-213,-199.7,-390.2,-342.1,7.6,E]]){
   mass(a,b,c,d,-15,H,schist);
-  roof((a+b)/2,(c+d)/2,(r?d-c:b-a)+.1,(r?b-a:d-c)+.2,H,15-H,r,lead,r?0:5);
+  roof((a+b)/2,(c+d)/2,(r?d-c:b-a)+.1,(r?b-a:d-c)+.2,H,15-H,r,a<-199&&r?pale:d===-328.9?mauve:navy,r?0:5);
  }
  for(const [a,b] of [[-402,-399.7],[-395.6,-393.3]])mass(-168.4,-155.4,a,b,-14,13.5,schist);
  mass(-168.4,-155.4,-399.7,-395.6,-3.8,13.5,schist);
  roof(-161.9,-397.65,8.9,13.18,13.5,3.6);
  mass(-215.3,-198.5,-405.5,-390.2,-14,33,schist);
- for(const [x,z] of [[-162,-354],[-162,-380.8],[-162,-414],[-162,-441],[-184,-335.4]]){
+ for(const [x,z] of [[-162,-354],[-162,-380.8],[-162,-414],[-162,-441],[-181.5,-335.4]]){
   box(3.1,4.9,1.63,schist,x,13.45,z);box(3.4,.23,1.96,trim,x,18.22,z);
   for(let i=-2;i<=2;i++)box(.4,1.27,1.6,trim,x+i*.56,17.13,z)
  }
- // South range, grouped mullioned windows and alternating dormer gables.
- const f=face(-190.385,-328.9);
- for(let i=-4;i<=4;i++){
-  const x=i*4.95;
-  for(const Y of [-5.4,-1.35,2.62])f.win(x,Y,3.26,3.13,3);
-  if(i%2===0)f.shape([[-2.44,0],[0,3.02],[2.44,0]],2,schist,x,9.08,-.94);
-  f.win(x,7.03,2.13,1.6);
+ // South range on 120th: three tall library windows, a limestone oriel, then paired storeys towards the tower.
+ const f=face(-190.385,-328.9),tall=(f,x,y,w,h,n,rows)=>{f.win(x,y,w,h,n);for(let i=1;i<rows;i++)f.t(w,.1,.13,trim,x,y+h*i/rows,.13);f.b(w+.5,.2,.24,trim,x,y+h+.1,.1)};
+ for(let i=0;i<7;i++){
+  const x=-5.3+i*4.24;
+  f.win(x,-5.85,2.9,1.65,3);for(let j=-6;j<=6;j++)f.t(.03,1.65,.03,chalk,x+j*.22,-5.85,.21);
+  if(i<3)tall(f,x,-1.9,2.75,5.3,3,3);
+  else if(i>3)for(const y of [-2.6,1.75])tall(f,x,y,2.75,2.85,3,2);
+  f.win(x,6.95,1.95,1.5,2);
+  if(i%2&&i!==3)f.shape([[-1.75,0],[-1.75,.5],[-1.3,.5],[0,2.2],[1.3,.5],[1.75,.5],[1.75,0]],.7,schist,x,8.9,-.2);
+  else if(i!==3){f.b(2.6,1.05,2.2,lead,x,10,-1.7);f.win(x,10.15,2.1,.7,3,lead,-.6)}
  }
- for(const y of [-5.9,-1.75,6.42,6.68])f.b(45.2,.16,.38,trim,0,y,.17);
- for(let i=0;i<10;i++){
-  const u=(i-4.5)*4.95;
-  f.b(.49,9,.42,schist,u,-2.55,.17);f.b(.67,.29,.6,trim,u,6.08,.24)
+ {const x=-5.3+12.72;
+  f.b(3.9,8.9,.75,trim,x,-3.4,.35);f.b(4.2,.35,1.1,trim,x,-3.6,.5);f.b(3.6,.5,.8,trim,x,-4.1,.35);
+  for(const y of [-2.5,1.85]){f.win(x,y,3.1,2.6,3,trim,.73);f.b(4.1,.22,.95,trim,x,y+3.1,.4)}
+  shaped(f,x,8.9,5.2,4,schist,trim,.8,.1,STEP);f.win(x,6.95,2.9,1.6,3)}
+ for(const y of [-3.75,5.6,5.86])f.b(31,.18,.36,trim,7.4,y,.16);f.b(31,.24,.3,trim,7.4,8.85,.1);
+ // The gabled house at the Claremont corner, five storeys under crossed roofs.
+ mass(-213.4,-199.6,-342.2,-328.5,-14,9.9,schist);
+ for(const r of [0,E])roof(-206.5,-335.35,r?13.7:13.8,r?13.8:13.7,9.9,6.6,r,mauve);
+ const q=face(-206.5,-328.5),w=face(-213.4,-335.35,W);
+ for(const f of [q,w]){
+  const L=13.7;
+  shaped(f,0,9.9,L,7.1,schist,trim,.6,.12,STEP.slice(3).map(v=>[v[0]===.86?1:v[0],v[1]===.4?.02:v[1]]));
+  for(const y of [-3.6,5.75])f.b(L+.1,.24,.4,trim,0,y,.14);
+  for(const s of S)for(let i=0;i<30;i++)f.t(i%2?.95:.55,.6,.1,trim,s*(L/2-(i%2?.45:.25)),-8+i*.6,.03);
  }
+ for(const s of S){
+  q.win(s*2.7,-5.9,1.75,1.9,2);tall(q,s*2.7,-2.9,2.5,2.4,3,2);q.win(s*2.7,1.7,1.7,1.75,2);q.win(s*2.7,6.5,1.7,1.6,2);
+  // canted bays on Claremont
+  w.win(s*4.2,-6.7,1.9,2.2,2);w.win(s*4.2,6.5,1.85,1.6,2);
+  w.b(2.6,9,1,trim,s*4.2,-3.9,.45);w.b(3.9,9,.55,trim,s*4.2,-3.9,.25);
+  for(const y of [-2.1,1.7]){w.win(s*4.2,y,2.3,2.4,3,trim,.95);for(const t of S)w.win(s*4.2+t*1.6,y,.45,2.4,1,trim,.5)}
+  for(const y of [-3.9,.75,4.95])w.b(4.1,.24,1.25,trim,s*4.2,y,.5);w.b(3.4,.45,.8,trim,s*4.2,-4.35,.35)
+ }
+ q.win(0,10.6,1.8,1.5,2);w.win(0,10.4,2.6,1.4,3);w.win(0,6.4,1.8,1.8,2);
+ for(const y of [-2.2,1.8])tall(w,0,y,1.95,2.2,2,2);
+ door(w,0,G(-213.9,-335.35),2.5,trim,.1);
+ // Claremont range between the house and the chapel, a storey taller than the chapel walls
+ mass(-213,-199.7,-355.9,-342,-15,9.1,schist);roof(-206.35,-349,14,13.4,9.1,5.6,E,mauve);
+ shaped(face(-206.35,-355.95,N),0,9.1,13.3,5.9,schist,trim,.4,.1,[[1,0],[0,1]]);
+ // chimney stack beside it, four clustered flues
+ f.b(1.9,28.5,1.3,schist,-8.4,-14,.35);for(let i=0;i<26;i++)f.t(i%2?1.95:1.0,.55,.06,trim,-8.4,-7+i*.82,1.02);
+ f.b(2.2,.35,1.6,trim,-8.4,14.4,.35);
+ for(const a of [-.45,.45])for(const b of [.05,.7]){const [X,,Z]=f.p(-8.4+a,0,b);cyl(.3,.34,3.2,trim,X,14.7,Z,8);cyl(.42,.36,.35,trim,X,17.8,Z,8)}
  // Library and chapel fronts on Broadway.
  for(const [a,b,X,n] of [[-393.3,-341.22,-155.5,10],[-452,-402,-155.3,10]]){
   const f=face(X,(a+b)/2,E),d=(b-a)/n;
@@ -207,15 +248,15 @@ function union(){
   f.b(b-a,.23,.42,trim,0,7.93,.19);f.b(b-a,.29,.4,trim,0,9.26,.18)
  }
  // Claremont Hall rises in steps above the retained base.
- for(const [a,b,c,d,y,h] of [[-214.3,-181.7,-445.1,-407.5,-12,17],[-212.6,-183,-444,-409,17,99],[-211,-184,-443,-410,99,124],[-207,-186,-440,-413,124,132]]){
-  fblock(rect(a,b,c,d),y,h,{kind:4,color:[.126,.117,.108],bay:2.87,fh:3.34,arch:h===124?6:-1});
-  box(b-a+.46,.42,d-c+.46,trim,(a+b)/2,h-.32,(c+d)/2)
+ for(const [a,b,c,d,y,h] of CH){
+  fblock(rect(a,b,c,d),y,h,{kind:4,color:[.37,.36,.345],bay:2.87,fh:3.34,arch:y===113?1:-1});
+  box(b-a+.46,.42,d-c+.46,chalk,(a+b)/2,h-.32,(c+d)/2)
  }
- box(13.2,7,22.4,concrete,-196,131.5,-426.6)
+ box(9,5,14,chalk,-195.7,125.5,-426)
 }
 export default function build(){
  panels.length=pickets.length=0;mould.clear();
- union();court();mainHall();russell();westHalls();whittier();north();finishUnion();details();
+ union();court();mainHall();russell();westHalls();whittier();thorndike();north();finishUnion();details();
  inst(new THREE.PlaneGeometry(),sash,panels);
  // Independent culling for each district. Open-ended bars need only four faces.
  const post=new THREE.BoxGeometry();post.setIndex([0,1,4,5].flatMap(i=>Array.from(post.index.array.slice(6*i,6*i+6))));
@@ -227,26 +268,27 @@ export default function build(){
 }
 
 // Recessed double doors with a fanlight and several orders of arches.
-function door(f,x,y,w,m,z=0,pt=.42){
- const r=w/2,Y=y+2.72;
- f.shape([[-r,-2.72],...f.curve(r,1.06,pt),[r,-2.72]],0,leaded,x,Y,z+.055);
+// H is the height of the leaves, R the rise of the arch, tym the filling above the leaves.
+function door(f,x,y,w,m,z=0,pt=.42,H=2.72,R=1.06,tym=leaded){
+ const r=w/2,Y=y+H;
+ f.shape([[-r,-H],...f.curve(r,R,pt),[r,-H]],0,tym,x,Y,z+.055);
  for(let i=0;i<3;i++){
   const a=r+i*.16;
-  f.hood(x,Y,a,1.06+i*.16,.155,m,z+.17+i*.11,pt,9,.25);
+  f.hood(x,Y,a,R+i*.16,.155,m,z+.17+i*.11,pt,9,.25);
   for(const s of S){
-   f.b(.16,2.72,.29+i*.11,m,x+s*(a+.08),y,z+.134+i*.055);
+   f.b(.16,H,.29+i*.11,m,x+s*(a+.08),y,z+.134+i*.055);
    f.b(.22,.14,.34+i*.11,m,x+s*(a+.08),Y-.12,z+.16+i*.055)
   }
  }
  for(const s of S){
-  f.b(r-.035,2.65,.08,wood,x+s*r*.5,y,z+.12);
+  f.b(r-.035,H-.07,.08,wood,x+s*r*.5,y,z+.12);
   for(const j of [.27,.73]){
-   f.b(r*.36,1.51,.034,leaded,x+s*r*j,y+.86,z+.18);
-   f.b(r*.36,.49,.04,oak,x+s*r*j,y+.17,z+.18)
+   f.b(r*.36,H*.555,.034,tym===wood?mahog:leaded,x+s*r*j,y+.86,z+.18);
+   f.b(r*.36,.49,.04,tym===wood?mahog:oak,x+s*r*j,y+.17,z+.18)
   }
   f.t(.05,.46,.09,trim,x+s*.14,y+1,z+.24)
  }
- f.b(w,.12,.17,wood,x,y+2.62,z+.13)
+ f.b(w,.12,.17,wood,x,y+H-.1,z+.13)
 }
 // Low railings following the grade. Keep a clear path past each entrance.
 function railing(x,z,X,Z,h=1.05){
@@ -298,7 +340,7 @@ function court(){
   }
  }
  // West, north, and courtyard elevations.
- for(const [X,Z,r,len,n,y,h] of [[-184.1,-465.3,N,57.6,13,-2.6,3],[-184.1,-452,0,57.6,13,-2.6,3],[-213,-458.65,W,13.3,3,-2.6,3],[-155.3,-458.65,E,13.3,3,-10.9,5],[-183.6,-342.1,N,31,7,-6,4],[-168.4,-367.7,W,51,11,-6.9,4],[-168.4,-427,W,50,10,-7,4],[-213,-342,W,26,6,-6.1,4]]){
+ for(const [X,Z,r,len,n,y,h] of [[-184.1,-465.3,N,57.6,13,-2.6,3],[-184.1,-452,0,57.6,13,-2.6,3],[-213,-458.65,W,13.3,3,-2.6,3],[-155.3,-458.65,E,13.3,3,-10.9,5],[-183.6,-342.1,N,31,7,-6,4],[-168.4,-367.7,W,51,11,-6.9,4],[-168.4,-427,W,50,10,-7,4],[-213,-348.8,W,12.4,3,-6.1,4]]){
   const f=face(X,Z,r),pitch=len/n;
   for(let i=0;i<n;i++){
    const u=(i+.5-n/2)*pitch;
@@ -368,6 +410,8 @@ function court(){
  railing(-212,-326.9,-157,-326.9);
 }
 export const slabs=[
+ {x0:-156,x1:-154.7,z0:-338,z1:-332.7,y0:-8.95},{x0:-154.7,x1:-152.9,z0:-338,z1:-332.7,y0:-8.95,y1:-9.72,ax:'x',steps:5},
+ {x0:33,x1:38.3,z0:-327.5,z1:-326.9,y0:-6.05},{x0:33,x1:38.3,z0:-326.9,z1:-325.7,y0:-6.05,y1:-6.62,steps:4},
  {x0:-111.62,x1:-108.82,z0:-359.64,z1:-355.26,y0:-11.06,y1:-9.8,ax:'x',steps:8},
  {x0:-108.82,x1:-107.85,z0:-359.64,z1:-355.26,y0:-9.8},
  {x0:90.09,x1:92.45,z0:-327.25,z1:-324.61,y0:-7.29,y1:-8.42,steps:7},
@@ -377,10 +421,10 @@ export const slabs=[
 
 
 // Main and Zankel. Return wings enclose the courtyard behind the three gables.
-const earth=stone(1,'#815c4b',{k:.56,flood:.08}),cream=stone(1,'#c6ac91',{k:.41,flood:.12}),
- grey=stone(3,'#737377',{k:.62}),gold=plain('#c59751',.37,.65),blue=plain('#183460');
+const earth=stone(1,'#664c40',{k:.62,flood:.14}),cream=stone(1,'#c6ac91',{k:.41,flood:.12}),
+ grey=stone(4,'#85898c',{scale:.54,k:.5}),banner=plain('#86b2d6',.9),mahog=stone(3,'#7d4526',{scale:.9,k:.5}),gold=plain('#c59751',.37,.65),blue=plain('#183460');
 function wing(a,b,c,d,y,h,n=5,k=0){
- fblock(rect(a,b,c,d),-21,h,{kind:k,L:y,bay:2.87,fh:(h-y-.45)/n,base:3.78,color:[.233,.079,.053],parapet:.24})
+ fblock(rect(a,b,c,d),-21,h,{kind:k,L:y,bay:2.87,fh:(h-y-.45)/n,base:3.78,color:[.195,.088,.06],parapet:.24})
 }
 function gable(f,x,y,w,h,m=red,coping=earth,d=2,z=.06){
  f.shape([[-w/2,0],[0,h],[w/2,0]],d,m,x,y,z-d/2);
@@ -389,6 +433,18 @@ function gable(f,x,y,w,h,m=red,coping=earth,d=2,z=.06){
   bar(a,b,.135,coping,5)
  }
 }
+// Shaped gable: L is half its outline from the foot to the crown, as fractions of half-width and height. o.ball adds the round finial.
+const DUTCH=[[1,0],[1,.17],[.87,.17],[.87,.27],[.3,.76],[.3,1]],STEP=[[1,0],[1,.3],[.86,.3],[.86,.4],[0,1]],
+ SCROLL=[[1,0],[1,.09],[.88,.12],[.76,.2],[.62,.36],[.46,.55],[.27,.72],[.18,.77],[.18,.9]];
+function shaped(f,x,y,w,h,m=red,c=earth,d=2,z=.06,L=DUTCH,ball=0){
+ const q=L.map(([a,b])=>[a*w/2,b*h]),k=q[q.length-1];
+ f.shape([...q.map(([a,b])=>[-a,b]),...q.slice().reverse().filter(v=>v[0]>0)],d,m,x,y,z-d/2);
+ for(const s of S)for(let i=0;i<q.length-1;i++)bar(f.p(x+s*q[i][0],y+q[i][1],z-.02),f.p(x+s*q[i+1][0],y+q[i+1][1],z-.02),.13,c,4);
+ if(k[0]>0)f.b(k[0]*2+.32,.2,.5,c,x,y+k[1],z-.1);
+ if(ball){const e=cyl(k[0]*1.15,k[0]*1.15,.42,c,...f.p(x,y+k[1]+k[0]*.75,z-.1),14);e.rotation.set(P/2,0,-f.ry);e.rotation.order='YXZ';e.rotation.set(P/2,f.ry,0);e.position.y+=.1}
+}
+// Brownstone courses run through the brick between the string courses.
+const bands=(f,x,w,L,m=earth)=>{for(const y of L)f.b(w,.2,.07,m,x,y,.035)};
 function lantern(x,z,y,r=1.23,m=copper){
  const c=(r1,r2,h,a,B)=>cyl(r*r1,r*r2,r*h,B,x,y+r*a,z,8,{ry:P/8});
  c(1,1,1.81,-1.45,grey);c(1.07,1.12,.21,.34,m);c(.94,.94,1.68,.54,shade);
@@ -401,6 +457,7 @@ function lantern(x,z,y,r=1.23,m=copper){
  c(1.19,1.08,.18,2.16,m);c(.045,1.17,1.79,2.34,grey);c(.02,.055,.37,4.13,m)
 }
 function mainHall(){
+ gable(face(-36.5,-338.4,W),0,12.65,10.7,5.7,red,earth,.4,.15);
  wing(-39.2,-21.2,-366.3,-341.35,-9,17.93);wing(-21.2,10.8,-352.6,-342.7,-7,17.73);
  wing(15.6,30.5,-372.7,-343.9,-8,12.78);
  roof(23.05,-358.3,28.9,15.1,12.78,5.64,E,grey,3.6);
@@ -409,15 +466,17 @@ function mainHall(){
   mass(a,b,-344,z,-12,12.65,red);
   roof(X,z-5.24,L+.18,10.6,12.65,5.66,0,grey);
   const f=face(X,z),dx=L/n;
-  f.b(L,11.4,.21,sand,0,-12,.09);
+  f.b(L,11.4,.21,sand,0,-12,.09);f.b(L,3.05,.1,umber,0,9.33,.03);
+  bands(f,0,L,[.12,1.25,2.35,3.1,4.35,5.5,6.6,8.3]);
   for(const Y of [-4.86,-1.22,-.57,3.49,7.52,9.23,12.44])f.b(L+.13,Y===-.57?.33:.172,Y===-.57?.65:.32,earth,0,Y,.16);
   for(let j=0;j<n;j++){
    const u=(j+.5-n/2)*dx;
    if(a<0||Math.abs(X+u-14.6)>3)f.win(u,-4.02,1.58,2.64,1,earth,.2);
    for(const Y of [.51,4.75])f.win(u,Y,1.51,2.3,1,earth);
    if(!j||j===n-1){
-    gable(f,u,12.56,4,3.3,red,earth,3.28);
-    f.win(u,9.73,2.71,2.66,3,earth,.09);f.win(u,12.62,.82,1.54,1,earth,.09)
+    gable(f,u,12.56,4,3.3,umber,earth,3.28);
+    f.win(u,9.73,2.71,2.66,3,earth,.09);f.win(u,12.62,.82,1.54,1,earth,.09);
+    f.b(2.5,.9,.05,pink,u,11.42,.27);f.b(.7,1.4,.05,pink,u,12.68,.27)
    }else f.win(u,9.93,1.53,1.82,j%3===0?2:1,earth);
   }
   lantern(X,z-5.24,18.18,1.05)
@@ -426,22 +485,28 @@ function mainHall(){
  const f=face(-3.035,-327.26);
  roof(-3.035,-335.03,19.25,15.7,12.64,5.82,0,grey);
  lantern(-3.035,-335.03,18.39,1.27);
- f.b(19.16,10.28,.29,sand,0,-11,.12);
+ f.b(19.16,10.28,.29,sand,0,-11,.12);f.b(19.16,3.1,.12,umber,0,9.3,.05);
+ bands(f,0,19.16,[.35,1.4,2.45,4.7,5.6,6.5,7.4,8.2]);
  for(const Y of [-5.12,-1.12,-.63,3.13,4,8.89,9.24,12.43])f.b(19.36,.21,Y===-.63?.76:.39,earth,0,Y,.13);
  for(const x of [-6.27,0,6.27]){
   f.win(x,-4.71,3.79,3.13,3,earth,.29);
   f.win(x,.22,3.82,2.75,3,earth);
-  f.gothic(x,4.61,4.36,1.92,1.9,3,earth);
+  f.gothic(x,4.61,4.1,1.75,1.95,3,earth,.06,.05);
+  // the arch rises from the sill of the storey below, so the two windows read as one tall opening
+  f.hood(x,6.36,2.3,2.2,.2,earth,.2,.05,9,.34);
+  for(const s of S)f.b(.2,6.4,.34,earth,x+s*2.4,0,.17);
   f.win(x,9.94,2.14,1.74,2,earth);
-  f.b(3.7,2.8,4.17,red,x,12.62,-1.91);
-  gable(f,x,15.42,3.71,1.86,red,earth,4.17,.18);
+  f.b(3.7,2.8,4.17,umber,x,12.62,-1.91);
+  gable(f,x,15.42,3.71,1.86,umber,earth,4.17,.18);
+  for(const s of S)for(const y of [12.99,14.32])f.b(1.12,y<13?1.2:.66,.05,pink,x+s*.7,y,.36);
   f.win(x,12.89,2.78,2.32,2,earth,.18);
   for(const Y of [-2.56,2.21,5.96,14.21])f.t(Y>10?2.8:3.84,.13,.12,earth,x,Y,Y<0?.48:.33);
   for(const Y of [3.34,4.21])f.b(4.37,.126,.18,sand,x,Y,.083)
  }
  for(const [x,r] of [[-12.6,W],[6.53,E]]){
   const end=face(x,-335.03,r);
-  gable(end,0,12.63,15.57,6,red,earth,.41,.19);
+  gable(end,0,12.63,15.57,6,red,earth,.41,.19);end.b(15.5,3.1,.1,umber,0,9.3,.04);
+  bands(end,0,15.4,[.4,1.5,2.6,3.7,5.5,6.6,7.7]);for(const y of [13.9,15.1,16.3])end.b(15.57*(1-(y-12.6)/6)-.5,.2,.06,earth,0,y,.21);
   end.win(0,13.42,1.92,2.05,2,earth,.21);
   for(const y of [-4.53,.21,4.59,9.86])end.win(r===E?-5.3:5.3,y,2.44,2.43,2,earth)
  }
@@ -507,7 +572,17 @@ function entrance(){
   bar([X,y+1,-330.44],[X,y+1,-331.36],.046,iron);
   box(.056,1,.056,iron,X,y,-331.36)
  }
- railing(-12.5,-325.9,10.8,-325.9);railing(18.48,-326,30,-326)
+ railing(-12.5,-325.9,10.8,-325.9);
+ const g=G(24,-326.2);
+ for(const a of [18.75,24.3,30]){box(.62,1.05,.62,sand,a,g-.1,-326.15);box(.74,.16,.74,earth,a,g+.95,-326.15)}
+ box(11,.72,.32,red,24.35,g-.12,-326.15);box(11,.12,.42,sand,24.35,g+.6,-326.15);solid(18.4,30.3,-326.4,-325.9,g-1,g+1);
+ hedge(19.2,-327.7,29.7,-326.7,1.05,g);
+ prism([[0,0],[11.9,0],[11.9,1],[0,2.05]],.3,red,18.45,g-.1,-329.7);
+ bar([18.45,g+2,-329.7],[30.35,g+.95,-329.7],.16,sand,4);solid(18.4,30.4,-329.9,-329.5,g-1,g+1.6);
+ for(const s of S){
+  bar(f.p(s*2.9,-.1,1.1),f.p(s*3.3,.75,2.35),.028,iron);
+  box(.035,1.75,.78,banner,...f.p(s*3.16,-1.2,1.95),{rx:.5,rz:s*.12})
+ }
 }
 function pendant(x,y,z){
  cyl(.026,.026,.76,copper,x,y+.2,z,6);cyl(.189,.212,.49,globe,x,y-.3,z,8);
@@ -517,54 +592,71 @@ function pendant(x,y,z){
 function russell(){
  // The library wing has five tall recessed arches and a row of smaller lights above.
  wing(40.55,89.87,-349.8,-332.21,-8.5,21.8,6);
- wing(40.56,89.87,-332.21,-329.18,-8.5,16.85,5);
+ wing(40.56,89.87,-332.21,-329.18,-8.5,16.2,5);
  wing(30.77,40.69,-350.7,-338.7,-7,24.54,7);
- const f=face(60.12,-328.89),L=39.02;
- f.b(L,31.94,.41,red,0,-15,-.18);
- f.b(L,13.67,.56,earth,0,-15,-.22);
- for(let j=-2;j<=2;j++){
-  const u=j*7.67;
-  f.gothic(u,.14,5.53,8.77,3.75,4,sand,.04,.61);
-  f.win(u,13.81,5.47,2.54,4,sand,.06);
-  f.win(u,-4.65,4.2,2.56,3,sand,.09);
-  for(const s of S){
-   f.b(.48,18.62,.77,red,u+s*3.16,-5.26,.29);
-   f.b(.43,6.45,.76,sand,u+s*3.16,10.33,.31);
-   f.b(.62,.38,.82,cream,u+s*3.16,16.67,.31);
-   for(const h of [10.11,12.91,13.56])f.b(.51,.17,.85,cream,u+s*3.16,h,.32)
-  }
-  for(const y of [3.46,7,9.12])f.b(5.54,.24,.34,sand,u,y,.22);
-  if(j%2===0){gable(f,u,16.92,6.14,3.72,red,cream,2.41,.3);f.win(u,17.23,1.52,1.88,2,sand,.34)}
+ const f=face(59.72,-328.89),L=38.3;
+ f.b(L,31.3,.41,plum,0,-15,-.18);f.b(L,15.35,.5,umber,0,-15,-.2);
+ // Buttress lines and bay centres measured from the orthophoto.
+ const B=[43.75,50.45,57.15,63.85,70.55,77.25].map(x=>x-59.72);
+ for(let i=0;i<5;i++){
+  const u=(B[i]+B[i+1])/2;
+  f.gothic(u,1.75,4.9,5.1,2.95,4,sand,.04,.5);f.b(4.86,1.25,.16,sand,u,5.5,.12);
+  f.hood(u,6.85,2.72,3.3,.24,umber,.2,.5,9,.42);
+  for(const v of [-1.85,-.62,.62,1.85])f.t(.95,.9,.05,umber,u+v,5.67,.22);
+  f.b(5.3,.34,.75,sand,u,1.42,.3);f.b(5.4,3.1,.12,sand,u,12.1,.06);
+  f.win(u,12.55,4.7,2.15,4,sand,.1);
+  for(const v of [-1.35,1.35])f.win(u+v,-2.35,1.95,2.1,2,sand,.06);
+  f.gothic(u,-6.7,3.3,1.5,.55,3,umber,.06,.1);
+  f.win(u,16.55,3.5,1.1,4,sand,-1.45);
+  if(i%2){shaped(f,u,15.4,4.9,6,plum,sand,2.4,.12,STEP);f.win(u,16.5,1.85,1.75,2,sand,.16);f.b(4.9,.2,.1,sand,u,16.4,.16)}
  }
- for(const y of [-1.44,-.21,13.17,16.64])f.b(L,.23,.78,sand,0,y,.18);
- roof(65.33,-332.21,48.72,6.35,16.91,5.01,0,slate);
+ for(const [y,h] of [[-1.9,1.65],[5.4,2.05],[12.55,2.15]])f.win(42.05-59.72,y,.95,h,1,sand,.05);
+ for(const u of B){
+  f.b(1.36,22.4,1.05,plum,u,-15,.4);f.b(1.42,7.3,1.13,umber,u,-15,.4);f.b(1.5,.32,1.25,sand,u,1.35,.42);
+  f.b(1.44,.3,1.18,cream,u,7.3,.4);f.shape([[-.62,0],[.62,0],[0,2]],.5,cream,u,7.6,.62);
+  f.b(1.02,8.6,.84,sand,u,7.5,.3);f.b(.42,1.7,.1,plum,u,9.6,.73);f.b(.34,3,.12,cream,u,12,.76);
+  f.b(1.22,.22,1.02,cream,u,11.6,.34);f.b(1.25,.24,1,cream,u,16.05,.32);
+  f.shape([[-.5,0],[.5,0],[.36,.75],[0,1.25],[-.36,.75]],.7,cream,u,16.2,.3)
+ }
+ for(const y of [.2,11.6,15.15])f.b(L,.26,.62,umber,0,y,.12);
+ for(let j=0;j<63;j++)f.t(.26,.2,.2,umber,-18.9+j*.61,11.45,.32);
+ f.b(L,.16,.5,cream,0,16.28,.04);
+ // attic storey behind the parapet, gutter and slate slope
+ mass(40.6,78.9,-336,-330.35,16,17.95,plum);box(38.6,.22,.4,copper,59.7,17.8,-330.25);
+ roof(65.33,-332.95,48.72,5.5,17.98,4,0,slate);
  const a=face(84.39,-328.29);
- a.b(10.91,32.11,1.11,red,0,-15,-.53);
+ a.b(10.91,32.11,1.11,plum,0,-15,-.53);
  for(const u of [-2.36,2.98])for(const y of [-5.43,-1.33,2.88,7.12,11.21,14.22])a.win(u,y,3.3,2.53,3,sand,.07);
- gable(a,-2.36,16.97,6.56,4.3,red,cream,3.13);a.win(-2.36,17.31,2.38,2.07,2,sand,.09);
+ shaped(a,-2.36,16.97,6.56,5.4,plum,cream,3.13,.06,STEP);a.win(-2.36,17.31,2.38,2.07,2,sand,.09);
  // The tall tower's three corner turrets stop below the filigree lantern on the fourth.
  const X=35.66,Z=-333.32;
- mass(X-4.9,X+4.9,Z-5.55,Z+5.55,-12,32.19,red);
+ mass(X-4.9,X+4.9,Z-5.55,Z+5.55,-12,32.19,plum);box(8.8,.1,10.1,concrete,X,32.16,Z);
  for(let j=0;j<4;j++){
   const r=j*E,d=j%2?4.9:5.55,q=face(X+d*Math.sin(r),Z+d*Math.cos(r),r);
   for(const y of [3.16,7.49,12.12,16.49,19,29.84,32])q.b(8.52,.21,.41,sand,0,y,.15);
-  for(let k=-3;k<=3;k++)q.b(.163,17.64,.41,k%2?red:sand,k*.947,.79,.23);
+  for(let k=-3;k<=3;k++)q.b(.163,17.64,.41,k%2?plum:sand,k*.947,.79,.23);
   for(const u of [-1.89,0,1.89]){
-   q.gothic(u,19.49,1.56,8.32,1.28,2,cream);
-   for(const y of j?[12.5,16.69]:[.72,3.62,7.94,12.5,16.69]){
-    const h=y===16.69?2.03:y===.72?2.07:3.48;
+   q.gothic(u,19.49,1.56,8.32,1.28,2,cream);q.hood(u,27.81,1,1.75,.2,cream,.42,.32,7,.5);
+   for(const y of j?[13.5,16.7]:[2.05,5,7.95,10.9,13.85,16.8]){
+    const h=2.2;
     q.win(u,y,1.44,h,2,earth);q.b(.118,h+.14,.27,sand,u,y,.13)
    }
   }
+  // the bell stage is all pale stone between the brick turrets
+  q.b(6.5,13,.06,cream,0,19.2,0);q.b(6.5,2.9,.12,cream,0,29.25,.04);
+  for(const u of [-2.84,-.945,.945,2.84])q.b(.24,13,.55,cream,u,19.2,.22);
+  for(const u of [-1.89,0,1.89])q.gothic(u,29.55,1.25,.9,.45,3,cream,.06);
   for(let k=-3;k<=3;k++){q.b(.62,.59,.69,cream,k,32.18,-.17);q.b(.12,2.15,.32,sand,k,30,.16)}
  }
  for(const s of S)for(const t of S){
   const x=X+4.48*s,z=Z+5.09*t,k=s===1&&t===1;
-  cyl(1.39,1.39,45.19,red,x,-12,z,8,{ry:P/8});
+  cyl(1.36,1.36,45.19,plum,x,-12,z,8,{ry:P/8});
+  cyl(1.4,1.4,7.1,cream,x,26.1,z,8,{ry:P/8});
   for(const y of [4.05,12.04,19.07,25.34,30.76,33.12])cyl(1.47,1.43,.18,cream,x,y,z,8,{ry:P/8});
   for(let i=0;i<8;i++){
    const q=face(x,z,i*P/4);
-   if(i%2===0)for(const y of [5.74,13.48,26.56])q.win(0,y,.37,1.66,1,cream,1.29);
+   for(const y of [26.6,28.9,31.1])q.b(.62,1.75,.05,plum,0,y,1.3);
+   if(i%2===0)for(const y of [5.74,13.48,22.2])q.win(0,y,.37,1.66,1,cream,1.29);
    q.b(.48,.6,.32,cream,0,33.24,1.15)
   }
   if(k){
@@ -578,15 +670,27 @@ function russell(){
   }
  }
  const q=face(X,-327.77);
- q.b(6.87,6.88,.33,sand,0,-6.87,.13);door(q,0,-6.4,3.6,sand,.35,.88);
- for(const s of S){q.b(.32,4.14,.76,sand,s*2.64,-6.45,.44);q.b(.85,.26,1.04,earth,s*2.64,-2.37,.47)};
- q.b(5.58,.87,.53,sand,0,-1.48,.37);lines(['Russell Hall'],4.57,.78,X,-1.04,-327.09,0,253);
+ // Sandstone portal: a deep pointed arch, carpentered tympanum, name, niches and lanterns
+ q.b(7.1,9.1,.5,sand,0,-7.4,.2);door(q,0,-6.05,4.05,sand,.45,.62,3.05,2.55,wood);
+ for(let i=1;i<5;i++)q.hood(0,-3,2.02+i*.16+.32,2.55+i*.16+.32,.17,i%2?umber:sand,.95+i*.07,.62,10,.2);
+ for(const s of S){
+  for(let i=1;i<5;i++)q.b(.17,3.05,.5+i*.14,i%2?umber:sand,s*(2.43+i*.16),-6.05,.7);
+  q.b(.09,3.1,.12,mahog,s*.06,-6.03,.72);for(const v of [.55,1.25])q.b(.3,1,.04,leaded,s*v,-2.75,.55);
+  q.b(.24,.8,.2,globe,s*3.42,-3.1,.55);for(const y of [-3.2,-2.3])q.b(.3,.1,.27,iron,s*3.42,y,.55);
+  // canopied niches on the turrets either side
+  q.b(.95,3,.6,sand,s*4.25,-2.7,1.25);q.b(.5,1.5,.1,shade,s*4.25,-2.3,1.56);q.shape([[-.6,0],[.6,0],[0,1.2]],.7,sand,s*4.25,.3,1.25);q.b(.85,.5,.75,umber,s*4.25,-.75,1.33)
+ }
+ q.b(4.05,.2,.26,mahog,0,-3.08,.72);q.b(.42,2.2,.12,umber,0,-2.9,.58);
+ q.b(6.3,.26,.95,cream,0,1.6,.35);for(const s of S)q.b(.7,.6,.12,umber,s*2.45,.68,.44);
+ lines(['Russell Hall'],3.9,.78,X,.99,-327.28,0,300,{font:"'Old English Text MT','UnifrakturCook','Luminari',Georgia,serif",color:'#3b261d'});
+ // the flag on the south-west turret
+ cyl(.05,.09,9,chalk,X-4.48,33,Z+5.09,6);
  railing(41.45,-326.68,79,-326.68)
 }
 
 
 // Horace Mann and Thompson. The dark diaper brickwork occupies the attic only.
-const diaper=pmat('tcDiaper',{params:{color:'#864a37'},body:`
+const diaper=pmat('tcDiaper',{params:{color:'#7e5141'},body:`
  vec2 p=vec2(vWP.x+vWP.z,vWP.y);
  vec2 a=floor(p*vec2(5.,7.));
  float pat=min(mod(a.x+a.y,10.),mod(a.x-a.y,10.));
@@ -599,7 +703,7 @@ function westHalls(){
  mass(-90.92,-78.01,-340.2,-327.05,-13,12.16,red);
  roof(-103.3,-357.45,60.84,9.17,12.16,5.67,E,slate);
  roof(-93.7,-381.64,32.7,12.41,13.2,4.8,0,slate,5);
- roof(-92.9,-333.57,29.67,13.14,12.16,5.35,0,slate);
+ roof(-90.5,-333.57,25,13.14,12.16,5.35,0,slate);
  roof(-87.63,-358.1,25.8,15.2,12.01,5.43,0,slate,6.2);
  box(8,4.99,35.24,red,-94.91,12.16,-357.85);
  box(8.2,.19,35.39,concrete,-94.91,17.15,-357.85);
@@ -612,7 +716,7 @@ function westHalls(){
   for(const y of [-3.85,.32,5.51])a.win(x,y,4.31,3.07,3,earth,.16);
   if(j)a.win(x,-8.88,3.54,3.05,2,earth,.35);
   if(j%2===0){
-   gable(a,x,12.08,6.55,j?2.92:6.16,diaper,earth,4.73,.2);
+   j?a.b(3.1,1.5,2.4,copper,x,12.1,-1.5):shaped(a,x,12.08,8.4,7.2,diaper,earth,4.73,.2);
    a.win(x,9.62,3.8,2.07,3,earth,.23);
    if(!j){a.win(x,12.16,3.38,2.48,3,sand,.25);a.win(x,14.97,1.23,1.29,1,earth,.23)}
   }else a.win(x,9.78,2.87,1.78,3,earth,.18);
@@ -636,8 +740,9 @@ function westHalls(){
    }
   }
  }
- a.b(1.33,.89,.62,earth,0,17.82,.26);
- a.b(1.46,.14,.76,sand,0,18.69,.26);
+ a.b(2,1.2,.36,umber,0,17.9,.22);
+ // brick fire walls stand proud of the slate
+ for(const z of [-369.8,-346.7])prism([[-108,11.9],[-99.6,17.2],[-99.6,17.95],[-108,12.75]],.5,red,0,0,z);
  for(const j of [-1,1])railing(-109.8,-357.45+j*3,-109.8,-357.45+j*29.97);
  const f=face(-92.9,-327.05);
  f.b(29.78,9.5,.35,sand,0,-14,.17);
@@ -648,12 +753,12 @@ function westHalls(){
   if(j===-2){
    for(const y of [-8.58,-3.77,.32,5.32])for(const s of S)f.win(u+s*1.49,y,1.13,2.8,1,earth,y<-4?.36:.19);
    f.win(u,9.27,3.21,2.14,3,earth,.21);
-   gable(f,u,12.08,6.64,4.16,diaper,earth,4.22,.22);
-   f.b(1.23,.85,.43,earth,u,15.7,.23);
-   f.b(1.42,.12,.62,sand,u,16.51,.23);continue
+    shaped(f,u,12.08,7,5.4,diaper,earth,4.22,.22);f.win(u,12.7,2.6,1.7,3,earth,.24);
+   f.b(1.5,1,.3,umber,u,16.3,.2);continue
   }
   for(const y of [-8.58,-3.77,.32,5.32,9.24])f.win(u,y,3.65,y>9?2.19:2.78,3,earth,y<-4?.36:.19);
-  if(j%2===0){gable(f,u,12.09,6,4.14,diaper,earth,4.2,.19);f.win(u,12.48,2,1.86,2,earth,.2)}
+  if(j===2){shaped(f,u,12.09,4.4,3.7,diaper,earth,4.2,.19);f.win(u,12.4,1.7,1.5,2,earth,.2)}
+  if(j===1){f.b(3.2,1.2,2.4,copper,u,12.2,-2);f.win(u,12.35,2.5,.8,3,copper,-.78)}
  }
  // Northern end and the little side courts.
  for(const [X,Z,r,n,dx] of [[-92.55,-387.85,N,6,5],[-90.92,-372.2,E,1,5],[-90.92,-343.25,E,1,5]]){
@@ -662,14 +767,14 @@ function westHalls(){
  }
  // Octagonal ventilating towers and green louvred dormers.
  for(const [x,z,r,y] of [[-101.67,-358.24,2.06,16.6],[-51.56,-333.67,1.67,16.37]]){
-  cyl(r,r,4.58,red,x,y-.82,z,8,{ry:P/8});
+  cyl(r,r,4.58,slate,x,y-.82,z,8,{ry:P/8});
   cyl(r*1.09,r*1.09,.23,earth,x,y+1.66,z,8);
   for(let i=0;i<8;i++){
    const q=face(x,z,i*P/4);
    q.b(r*.62,2.11,.12,shade,0,y+1.89,r*.927);
    for(let j=0;j<9;j++)q.t(r*.65,.061,.18,grey,0,y+1.96+j*.22,r*.94)
   }
-  cyl(r*1.12,r*1.12,.31,copper,x,y+3.87,z,8);cyl(.38,r*1.13,.98,lead,x,y+4.16,z,8)
+  cyl(r*1.12,r*1.12,.31,shade,x,y+3.87,z,8);cyl(r*.72,r*1.1,.55,lead,x,y+4.16,z,8);cyl(r*.62,r*.72,.4,lead,x,y+4.7,z,8);cyl(r*.68,r*.62,.14,lead,x,y+5.1,z,8)
  }
  for(let j=-3;j<=3;j++)if(j){
   a.b(2.96,1.43,2.4,copper,7.01*j,12.12,-1.65);
@@ -678,18 +783,25 @@ function westHalls(){
  // Thompson Hall, with a sandstone portal below the diaper-patterned attic.
  wing(-77.96,-44.09,-350.34,-333.39,-10,16.59,6);
  mass(-78,-44,-333.4,-327.13,-14,12.18,red);
- roof(-61,-330.29,34.24,6.45,12.18,4.52,0,slate);
+ roof(-61.4,-330.29,33.2,6.45,12.18,4.52,0,slate);
  const t=face(-61,-327.13);
  t.b(34,10,.27,sand,0,-14,.118);
  t.b(34,7.9,.17,diaper,0,4.24,.073);
- for(const y of [-8.87,-4.27,3.58,4.11,8.21,11.91])t.b(34,.24,.62,earth,0,y,.17);
+ for(const y of [-8.87,-4.27,3.5,4.42,8.21,11.91])t.b(34,.24,.62,earth,0,y,.17);
  for(let j=-5;j<=5;j++){
   const x=3.02*j;
   if(j)t.win(x,-8.36,1.64,3.39,1,earth,.26);
   for(const y of [-3.48,.51,5.09])t.win(x,y,j%3?1.48:2.31,y>4?2.1:2.78,j%3?1:2,earth,y>4?.17:0);
   t.win(x,9.11,1.1,1.81,1,earth,.18);
-  if(j%4===0){gable(t,x,12.11,6.43,4.54,diaper,earth,3.74,.18);t.win(x,12.43,1.86,2.27,2,earth,.21)}
- }
+  }
+ // One broad gable by the cupola, a little scrolled dormer over the door, a small gable to the west.
+ shaped(t,9.1,12.11,7.9,6.2,diaper,earth,3.74,.18);t.win(9.1,12.9,2.5,2.2,2,earth,.21);t.b(1.7,.9,.3,umber,9.1,17.2,.2);
+ shaped(t,-11.6,12.11,4.4,4,diaper,earth,3.74,.18);t.win(-11.6,12.45,1.6,1.7,2,earth,.21);
+ t.b(2.7,1.9,2.6,umber,0,12.1,-1.15);t.win(0,11.7,1.25,1.9,1,earth,.18);t.b(3,.22,2.8,earth,0,14,-1.15);
+ for(const s of S){const e=add(new THREE.TorusGeometry(.34,.11,6,14),umber,...t.p(s*.62,14.55,.12));e.rotation.y=t.ry;t.b(.5,1.1,.5,umber,s*1.7,12.1,.25)}
+ t.b(.34,1.5,.3,umber,0,14.2,.12);t.b(.62,.2,.34,umber,0,15.25,.12);
+ for(const x of [-5.6,5]){t.b(3.4,1.25,2.5,lead,x,12.3,-1.9);t.win(x,12.5,2.8,.75,4,lead,-.62)}
+ lines(['MENS SANA IN CORPORE SANO'],7.4,.52,...t.p(0,4.09,.42),0,118,{color:'#2c1d16',shade:'#c49a8480'});t.b(9,.72,.3,sand,0,3.72,.25);
  const Y=G(-61,-326.38);
  door(t,0,Y,2.27,earth,.39,0);
  for(const s of S){
@@ -697,9 +809,14 @@ function westHalls(){
   for(const h of [.1,3.78])box(.74,.33,.73,sand,-61+s*1.97,Y+h,-326.32)
  }
  t.b(4.51,.79,1.08,earth,0,Y+4,.54);t.b(5.04,.21,1.35,sand,0,Y+4.74,.67);
+ for(const s of S){t.b(.62,.95,.55,sand,s*2.05,Y+4.95,.95);t.b(1.05,.12,.24,sand,s*1.15,Y+5.75,.98);
+  for(const d of S){const e=add(new THREE.TorusGeometry(.2,.06,5,12),sand,...t.p(s*1.17+d*.24,Y+5.33,.98));e.rotation.y=t.ry}}
+ t.b(4.4,.13,.62,sand,0,Y+4.93,.9);
+ add(new THREE.SphereGeometry(.5,14,10),sand,...t.p(0,Y+5.6,1.02),{s:[.95,1.25,.3]});add(new THREE.TorusGeometry(.52,.1,6,18),umber,...t.p(0,Y+5.6,1.08),{s:[.95,1.25,1]});
  lines(['FREDERICK FERRIS THOMPSON','MEMORIAL'],3.34,.62,-61,Y+4.41,-326.02,0,155);
  for(const s of S)railing(-61+s*2.68,-325.74,-61+s*16.74,-325.74);
- const side=face(-44,-330.27,E);gable(side,0,12,6.58,4.9,diaper,earth,2);
+ const side=face(-44,-330.27,E);side.b(6.5,7.9,.12,diaper,0,4.24,.05);side.b(6.5,10,.16,sand,0,-14,.06);for(const y of [-4.27,3.6,4.11,8.21,11.9])side.b(6.7,.24,.5,earth,0,y,.13);
+ shaped(side,0,12,6.58,6.3,diaper,earth,2);
  for(const y of [-6.88,-3.55,.48,5.26,9.08,12.3])side.win(0,y,2.68,2.39,2,earth)
 }
 
@@ -712,7 +829,7 @@ function whittier(){
  lantern(113.21,-357.53,28.75,1.04);
  function front(f,w,n,base,corner=false){
   f.b(w,44.1,.34,red,0,-20,-.1);
-  f.b(w,13.57,.45,trim,0,-20,-.06);
+  f.b(w,13.57,.45,tan,0,-20,-.06);
   f.b(w,11.86,.36,cream,0,12.24,-.06);
   for(const y of [-6.67,-6.27,11.89,12.21,16,19.96,23.86])f.b(w+.14,.22,.58,earth,0,y,.17);
   for(let j=0;j<n;j++){
@@ -726,22 +843,22 @@ function whittier(){
    const u=s*(w/2-.58);
    f.b(.48,18.33,.3,cream,u,-6.01,.14);
    for(let j=0;j<24;j++)f.t(.76,.31,.32,cream,u,-5.87+j*.74,.162);
-   if(corner&&s===-1)continue;
+   if(corner&&s===1)continue;
    const [x,,z]=f.p(u,0,0);
    cyl(.75,.05,1.22,cream,x,10.91,z,8);
    cyl(.74,.74,12.02,trim,x,12.12,z,8);
    for(const h of [12,16,20,24])cyl(.84,.86,.19,earth,x,h,z,8);
    cyl(.33,.82,1.29,lead,x,24.19,z,8)
   }
-  gable(f,0,24.08,Math.min(8.78,w-.62),5.62,red,cream,4,.18);
-  f.win(0,24.53,1.3,2.49,1,cream,.19);
-  f.b(1.26,.67,.54,sand,0,29.14,.09)
+  shaped(f,corner?-4:0,24.08,Math.min(9.1,w-.4),7,red,cream,4,.18,SCROLL,1);
+  if(corner){for(const u of [-11.4,5.2]){shaped(f,u,24.08,3.6,3,red,cream,2.6,.18,STEP);f.win(u,24.4,1.2,1.3,1,cream,.19)}f.win(-4,24.53,1.3,2.49,2,cream,.19)}
+  if(!corner)f.win(0,24.53,1.3,2.49,2,cream,.19)
  }
  for(const [a,b] of [[-336.93,-327.08],[-354.03,-344.46],[-371.02,-361.52],[-388.42,-378.61]]){
   const z=(a+b)/2;
   wing(97.54,128.13,a,b,-10.98,24.08,9,1);
   roof(X,z,30.62,b-a+.25,24.08,5.28);
-  front(face(128.32,z,E),b-a,3,G(128.6,z),b===-327.08);
+  front(face(128.32,z,E),b-a,3,G(128.6,z));
   gable(face(97.53,z,W),0,24.06,b-a,5.31,red,cream,.43);
   for(const x of [101.36,106.44,119.16,124.22])for(const r of [0,N]){
    const f=face(x,r?a:b,r);
@@ -750,7 +867,7 @@ function whittier(){
    f.win(0,24.37,1.34,1.41,2,cream,-.08)
   }
  }
- front(face(X,-326.89),30.62,9,-10.34);
+ front(face(X,-326.89),30.62,9,-10.34,true);
  const north=face(X,-388.43,N);gable(north,0,24.08,7.09,5.3,red,cream,4);
  // The little columned link by Russell, with two flights flanking a balustrade.
  wing(89.91,97.53,-352.7,-330.3,-9.6,-3,2);
@@ -772,6 +889,23 @@ function whittier(){
  f.b(2.51,2.29,.46,trim,0,-9.5,0);f.b(2.47,.11,.41,trim,0,-6.52,0);
  for(let j=-5;j<=5;j++)f.t(.082,.71,.11,trim,j*.206,-7.23,0)
 }
+// Thorndike: a precast slab of deep-set square windows, with a louvred plant storey on top.
+function thorndike(){
+ mass(-77.3,-29.6,-381.5,-368.4,-14,41.7,precast);mass(-77.3,-29.6,-388,-381.5,-14,17,precast);
+ box(47.3,.12,12.7,chalk,-53.45,41.62,-374.95);box(47.3,.1,6.3,pale,-53.45,16.98,-384.7);
+ for(const [X,Z,r,w,y0,top] of [[-53.45,-368.4,0,47.7,-6,1],[-53.45,-381.5,N,47.7,17.4,1],[-29.6,-374.95,E,13.1,-6,1],[-77.3,-374.95,W,13.1,-6,1],[-53.45,-388,N,47.7,-9.4,0]]){
+  const f=face(X,Z,r),n=Math.round(w/2.385),p=w/n,H=top?36.8:16.6;
+  for(let i=0;i<=n;i++)f.b(.5,H-y0,.42,precast,(i/n-.5)*w,y0,.16);
+  for(let y=y0;y<H-2;y+=3.37){
+   f.b(w,1.25,.34,precast,0,y,.12);
+   for(let i=0;i<n;i++)pane(f,(i+.5)/n*w-w/2,y+1.25,p-.5,2.12)
+  }
+  f.b(w+.5,.7,.62,precast,0,H,.18);
+  if(top){f.b(w,3.1,.06,shade,0,37.5,.03);for(let i=0;i<=n*3;i++)f.t(.22,3.1,.42,precast,(i/n/3-.5)*w,37.5,.2);f.b(w+.6,1.15,.66,precast,0,40.6,.18)}
+ }
+ box(9,2.6,5,precast,-62,41.7,-374);box(3.4,.9,2.4,grey,-39,41.7,-372.5)
+}
+const pane=(f,x,y,w,h)=>f.pane(x,y,w,h,.04);
 // Macy Manual Arts and Grace Dodge on 121st Street. Retain Grace Dodge's surveyed central bay.
 function north(){
  wing(-29.61,7.11,-387.91,-366.49,-10,13.16,5);
@@ -847,7 +981,7 @@ function finishUnion(){
  for(const x of [-161.9,-206.9])box(x>-200?10.7:15.9,.14,x>-200?10.7:14.6,grey,x,x>-200?38.99:32.98,x>-200?-335.35:-397.85);
  // The low gabled frontage north of James on Claremont.
  mass(-215.05,-214.29,-445,-405.5,-10,7.23,schist);
- roof(-211.43,-425.25,39.55,7.44,7.2,4.72,E,slate);
+ roof(-211.43,-425.25,39.55,7.44,7.2,4.72,E,navy);
  const f=face(-215.05,-425.25,W);
  for(let j=-4;j<=4;j++){
   f.gothic(4.3*j,-.86,2.67,4.73,1.81,3);
@@ -860,32 +994,30 @@ function finishUnion(){
   for(let i=0;i<=n;i++)q.b(.24,23.8,.45,concrete,(i/n-.5)*w,-7.35,.14);
   for(const y of [-7.61,-3.78,15.93])q.b(w,.34,.58,concrete,0,y,.17)
  }
- for(let j=0;j<4;j++){
-  const r=j*E;
-  for(const [y,h,d,w] of [[17,82,j%2?14.8:17.5,j%2?35:29.6],[99,25,j%2?13.5:16.5,j%2?33:27]]){
-   const q=face((y>90?-197.5:-197.8)+d*Math.sin(r),-426.5+d*Math.cos(r),r),n=Math.round(w/2.87);
-   for(let i=0;i<=n;i++){
-    const x=w*(i/n-.5);
-    q.b(i===0||i===n?.4:.18,h,.44,concrete,x,y,.11);
-    if(y>90&&i<n)q.hood(x+w/n/2,y+h-3,w/n/2-.08,1.94,.17,trim,.26)
-   }
-  }
+for(const [a,b,c,d,y,h] of CH.slice(1))for(let j=0;j<4;j++){
+  const x=j%2,w=x?d-c:b-a,q=face(j===1?b:j===3?a:(a+b)/2,j===0?d:j===2?c:(c+d)/2,j*E),n=Math.round(w/5.74);
+  for(let i=0;i<=n;i++)q.b(i&&i<n?.42:.7,h-y,.4,chalk,w*(i/n-.5),y,.1);
+  for(let v=y+10;v<h-4;v+=10.02)q.b(w,.34,.22,chalk,0,v,.08);
+  if(y===113)for(let i=0;i<n;i++)q.hood(w*((i+.5)/n-.5),y+7.4,w/n/2-.5,2.2,.35,chalk,.2)
  }
- // West-facing gable of the 120th Street range.
- const west=face(-213,-335.49,W);
- gable(west,0,9.11,12.15,5.98,schist,trim,5.92);
- west.win(0,9.84,2.39,1.81);
+ // glazed bay riding up the Claremont side
+ {const q=face(-208,-416,W);q.b(4.4,66,1,chalk,0,27,.5);for(let i=0;i<19;i++)q.win(0,28+i*3.34,3.5,2.2,3,chalk,.98)}
  for(const [X,Z,r,n] of [[-199.7,-346.48,E,2],[-213,-356.25,W,1]]){
   const q=face(X,Z,r);
   for(let i=0;i<n;i++)for(const y of [-2.7,.74,4.44])q.win((i-(n-1)/2)*3.65,y,2.44,2.12,2)
  }
- for(const [a,b,z] of [[-211.6,-157.7,-327.72],[19.15,29.3,-327.08],[42.3,78.7,-327.62]])plant(a,b,z);
- for(let j=0;j<21;j++)shrub(-154.05,-343-j*2.21,.64,.65+j%3*.15)
+ for(const [a,b,z] of [[-211.6,-199.5,-327.6],[-168,-157.7,-327.72],[42.3,78.7,-327.62]])plant(a,b,z);
+ conifers()
 }
-const leaves=stone(7,'#374823',{scale:.77,k:.82});
+const fir=stone(7,'#33482a',{scale:1.2,k:.9,bump:1.2}),leaves=stone(7,'#374823',{scale:.77,k:.82});
 function shrub(x,z,w,h){
  const y=G(x,z);
  add(new THREE.IcosahedronGeometry(1,0),leaves,x,y+h*.44,z,{s:[w,h*.75,w*.82]})
+}
+function conifers(){
+ const L=[];for(let x=-198;x<-169;x+=1.05)L.push([x,-327.6]);for(let z=-390;z<-342;z+=1.5)L.push([-154.3,z]);
+ const g=new THREE.ConeGeometry(.42,1,7);g.translate(0,.5,0);
+ far(260,()=>inst(g,fir,L.map(([x,z],i)=>[x+.1*Math.cos(i*3),G(x,z)-.05,z+.1*Math.sin(i*5),i,1+.2*Math.cos(i*2.3),1.75+.45*Math.sin(i*1.7),1])))
 }
 function plant(a,b,z){
  far(150,()=>{for(let j=0;j<b-a;j++){

@@ -1,11 +1,11 @@
 // Pupin Physics Laboratories, the plaza above Dodge and the Northwest Corner Building.
-import {THREE,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,lines,decal,rail,far,lime,gran,smooth,step,brick,dkb,copper,iron,dark,wood,globe,alu,concrete,bluestone,stone,plain,pmat,slabs as deck,groundAt,PLANTERS} from '../kit.js';
+import {THREE,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,lines,decal,rail,far,addSolid,lime,gran,smooth,step,brick,dkb,copper,iron,dark,wood,globe,alu,concrete,bluestone,hedgeM,LAMPS,stone,plain,pmat,slabs as deck,groundAt,PLANTERS} from '../kit.js';
 export const drop=[[-54,-285],/^Northwest Corner/,[-51,-232]];
 export default function build(){
- pupin();vestibule();northwest();
- plaza();gym();coffee();
+ pupin();vestibule();northwest();link();
+ plaza();gym();kiosk();coffee();broadway();
 }
-const P=Math.PI,L=4.3,red=stone(0,'#66493f',{scale:.45,k:.67,bump:.46}),ash=stone(1,'#c7bca9',{k:.48,bump:.32,flood:.08}),patina=stone(3,'#6a9389',{rough:.55,k:.45,bump:.25,metal:.16}),reveal=plain('#302723'),sash=plain('#434345',.5,.4),white=plain('#c9c8ba'),blind=plain('#c1c1b9'),sill=plain('#bfb6a7',.5,.4),rib=plain('#a59c90',.5,.4);
+const P=Math.PI,L=4.3,red=stone(0,'#66493f',{scale:.45,k:.67,bump:.46}),ash=stone(1,'#c7bca9',{k:.48,bump:.32,flood:.08}),patina=stone(3,'#6a9389',{rough:.55,k:.45,bump:.25,metal:.16}),reveal=plain('#302723'),sash=plain('#434345',.5,.4),umber=plain('#4b4038',.55,.3),white=plain('#c9c8ba'),blind=plain('#c1c1b9'),sill=plain('#bfb6a7',.5,.4),rib=plain('#a59c90',.5,.4);
 // copper roofs in standing seam (the shader Havemeyer's roofs compile), its darker seams, and the bright verdigris of the gutters
 const seam=pmat('hmseam',{params:{color:'#8bb9a6',roughness:.62},body:`
  float u=abs(Nw.x)>abs(Nw.z)?vWP.z:vWP.x;float fx=fwidth(u),f=abs(fract(u/.6)-.5)*.6,sm=smoothstep(.25-fx,.288,f),lod=smoothstep(.4,.1,fx);
@@ -90,6 +90,9 @@ function pupin(){
  block(-61,-45.5,N,-280.5,36,5.68,red);
  for(const [y,h,d,m] of [[40.51,.18,.2,lime],[40.69,.26,.42,copper],[41.68,.09,.09,patina]])block(-61-d,-45.5+d,N-d,-280.5+d,y,h,m);
  block(-60.6,-45.9,N+.5,-281.2,41.77,.03,deckM);
+ // brick parapet above the copper cornice, with piers and a stone coping
+ for(const [a,b,c,d] of [[-60.95,-45.55,-280.85,-280.55],[-60.95,-45.55,N+.05,N+.35],[-60.95,-60.65,N+.35,-280.85],[-45.85,-45.55,N+.35,-280.85]]){block(a,b,c,d,41.77,.82,red);block(a-.04,b+.04,c-.04,d+.04,42.59,.09,lime)}
+ for(const f of [.02,.2,.39,.58,.77,.98]){const x=-60.95+15.4*f;block(x-.24,x+.24,-280.85,-280.5,41.77,.94,red);block(x-.28,x+.28,-280.89,-280.46,42.71,.09,lime)}
  for(const x of range(-59,-47.5,5)){box(1.31,2.16,.1,pane,x,37.49,-280.43);box(1.55,.13,.29,lime,x,37.36,-280.4);box(1.32,.08,.11,sash,x,38.56,-280.35)}
  for(const x of range(-59,-47.5,5))box(1.3,2,.1,pane,x,37.5,N-.08);
  block(-60.9,-57.6,-287.9,-281.1,41.74,2.04,red);block(-61.1,-57.4,-288,-281,43.78,.2,copper);
@@ -105,7 +108,7 @@ function pupin(){
 // Positions are read from the 2024 aerial photo.
 const tri=(m,...F)=>{const v=[];for(const f of F)for(let i=2;i<f.length;i++)v.push(...f[0],...f[i-1],...f[i]);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();add(g,m,0,0,0)};
-const EV=36.55,SL=.66;
+const EV=36.55,SL=.66,skirt=stone(3,'#7f938c',{rough:.6,k:.55,bump:.25,metal:.2});
 function roof(){
  const N=-296.9,S=-276.7;
  for(const [a,b] of [[-81.2,-66.3],[-39.6,-24.6]]){
@@ -122,10 +125,10 @@ function roof(){
  // dormers: x, z of the front, and the way it faces
  for(const [x,z,ry] of [[-73.7,-278.6,0],[-64.9,-281.5,0],[-41.6,-281.5,0],[-32.1,-278.6,0],[-79.3,-290.4,-P/2],[-79.3,-283.6,-P/2],[-26.5,-290.8,P/2],[-26.5,-284.3,P/2],[-72.2,-295,P],[-64,-295,P],[-39.9,-295,P],[-31,-295,P]]){
   const p=M4(x,z,ry),y=EV+.95,q=(u,h,v)=>p(u,y+h,v),k=1.24;
-  tri(seam,[q(-k-.16,1.42,.18),q(0,2.2,.18),q(0,2.2,-3.1),q(-k-.16,1.42,-1.95)].reverse(),[q(k+.16,1.42,.18),q(0,2.2,.18),q(0,2.2,-3.1),q(k+.16,1.42,-1.95)]);
-  tri(rust,[q(-k,0,0),q(k,0,0),q(k,1.5,0),q(0,2.15,0),q(-k,1.5,0)],[q(-k,0,0),q(-k,1.5,0),q(-k,1.5,-2.2)],[q(k,0,0),q(k,1.5,-2.2),q(k,1.5,0)]);
+  tri(seam,[q(-k-.2,1.48,.22),q(0,2.1,-1.05),q(0,2.1,-3),q(-k-.2,1.48,-2.05)].reverse(),[q(k+.2,1.48,.22),q(0,2.1,-1.05),q(0,2.1,-3),q(k+.2,1.48,-2.05)],[q(-k-.2,1.48,.22),q(k+.2,1.48,.22),q(0,2.1,-1.05)]);
+  tri(umber,[q(-k,0,0),q(k,0,0),q(k,1.5,0),q(-k,1.5,0)],[q(-k,0,0),q(-k,1.5,0),q(-k,1.5,-2.2)],[q(k,0,0),q(k,1.5,-2.2),q(k,1.5,0)]);
   for(const s of [-1,1])box(.86,.94,.06,pane,...p(s*.52,y+.38,.03),{ry});
-  box(2.5,.1,.14,verd,...p(0,y+.24,.05),{ry});box(2.5,.1,.16,verd,...p(0,y+1.36,.06),{ry});
+  box(2.5,.1,.14,umber,...p(0,y+.24,.05),{ry});box(2.84,.1,.3,umber,...p(0,y+1.39,.08),{ry});box(.12,1.1,.1,umber,...p(0,y+.3,.05),{ry});
  }
  // chimneys
  for(const [x,z,w,d,h] of [[-78,-293.6,1.5,1.2,6.4],[-68.1,-293.4,1.1,1.1,5.4],[-37,-293.4,1.1,1.1,5.4],[-78.4,-281.6,.9,.9,4]]){
@@ -152,7 +155,7 @@ function bridge(){
 }
 function dome(x,z,r,y,m){
  cyl(r*.95,r*.95,y-41.67,red,x,41.67,z,48);
- cyl(r*1.04,r*1.04,r*.17,m,x,y-.17*r,z,48);
+ cyl(r*1.03,r*1.045,r*.24,m===white?m:skirt,x,y-.24*r,z,48);
  lathe(range(0,P/2,21).map(t=>[r*Math.cos(t),r*Math.sin(t)]),m,x,y,z,64);
  far(310,()=>{for(let i=0;i<28;i++){const a=i*P/14;
   add(new THREE.TorusGeometry(r*1.006,.007*r,5,25,P/2),m===white?rib:rust,x,y,z,{ry:a})}
@@ -166,7 +169,7 @@ function dome(x,z,r,y,m){
 }
 
 // Bronze-framed glazed entrance with a clear central passage and glazed return to the east.
-const brass=plain('#ab9064',.38,.52),mull=plain('#c6cacf',.5,.4),tin=plain('#696466',.53,.28);
+const brass=plain('#ab9064',.38,.52),mull=plain('#c6cacf',.5,.4),tin=plain('#696466',.53,.28),tar=plain('#4a4543',.5,.35),door=plain('#5d4d3d',.45,.4);
 function doors(x,z,r,y,w=2.2,m=mull,open=false,leaf=pane){
  const b=frame(x,z,r);
  for(const s of [-1,1]){
@@ -186,39 +189,39 @@ function vestibule(){
  solid(-55.11,-54.76,-275.3,-274.75,L,7.28);
  box(.32,2.97,.5,ash,-54.94,L,-275);
  for(const [x0,x1,d] of [[-57.5,-48.6,z],[-48.6,-42.1,-275.52]]){
-  block(x0,x1,-280.22,d,7.27,.71,tin);block(x0,x1,-280.24,d,7.98,.1,alu);
+  block(x0,x1,-280.22,d,7.27,.71,tar);block(x0,x1,-280.24,d,7.98,.1,alu);
   block(x0,x1,-280.17,d,8.08,.09,concrete);
   for(const x of range(x0+.8,x1-.8,4))box(.08,.055,2.18,globe,x,7.218,d-1.45);
  }
- block(-57.47,-42.17,-280.17,-280,L,3,ash);
- doors(c,-279.82,0,L,2.15,brass);
+ block(-57.47,-42.17,-280.17,-280,L,3,red);block(-57.47,-42.17,-280,-279.97,L,.3,ash);
+ doors(c,-279.82,0,L,2.15,door);
  for(const x of [-56.3,-49.9,-46.67,-43.74]){
   box(2.13,2.42,.07,pane,x,L+.34,-279.87);
-  box(2.14,.09,.12,tin,x,L+1.43,-279.83);
+  box(2.14,.09,.12,tar,x,L+1.43,-279.83);
   box(2.14,.12,.31,step,x,L+.22,-279.73);
  }
- for(const x of [-57.2,-51.1,-48.65,-42.32])box(.17,2.95,1.56,tin,x,L,-278.96);
+ for(const x of [-57.2,-51.1,-48.65,-42.32])box(.17,2.95,1.56,tar,x,L,-278.96);
  for(const x of [-55.09,-51.1,-48.61,-42.18])box(.078,.7,.12,sash,x,7.28,(x<-48.62?z:-275.52)+.019);
  for(const [a,b,d,n] of [[-57.44,-55.13,z,1],[-51.07,-48.64,z,1],[-48.61,-42.15,-275.52,4]]){
   box(b-a,2.94,.07,clear,(a+b)/2,L,d);solid(a,b,-280,d,L-1,7.98);
-  for(const x of range(a,b,n+1))box(.088,3,.14,tin,x,L,d+.05);
-  for(const h of [0,.99,2.9])box(b-a,.092,.14,tin,(a+b)/2,L+h,d+.05);
+  for(const x of range(a,b,n+1))box(.088,3,.14,tar,x,L,d+.05);
+  for(const h of [0,.99,2.9])box(b-a,.092,.14,tar,(a+b)/2,L+h,d+.05);
  }
  for(const [x,d] of [[-57.46,z],[-48.62,z],[-42.14,-275.52]]){
   block(x-.05,x+.05,-280.2,d,L,2.98,clear);
-  for(const v of range(-280.1,d,4))box(.17,3,.1,tin,x,L,v);
+  for(const v of range(-280.1,d,4))box(.17,3,.1,tar,x,L,v);
  }
  for(const s of [-1,1]){
-  doors(c+s*1.48,z-.24,0,L,1.04,brass);solid(c+s*1.48-.52,c+s*1.48+.52,z-.32,z-.2,L,7.27);
+  doors(c+s*1.48,z-.24,0,L,1.04,door);solid(c+s*1.48-.52,c+s*1.48+.52,z-.32,z-.2,L,7.27);
   box(.16,3,6.13,ash,c+s*2.06,L,-276.95);
  }
- doors(c,z-.24,0,L,1.9,brass,true);
- box(4.04,.39,.36,brass,c,6.89,z-.18);box(4,.32,.06,reveal,c,6.91,z+.025);
- lines(['PUPIN PHYSICS LABORATORIES'],3.77,.26,c,7.07,z+.081,0,104,{color:'#decdb2',shade:'#0007'});
+ doors(c,z-.24,0,L,1.9,door,true);
+ box(4.04,.39,.36,tar,c,6.89,z-.18);box(4,.32,.06,reveal,c,6.91,z+.025);
+ lines(['PUPIN PHYSICS LABORATORIES'],3.77,.26,c,7.07,z+.081,0,104,{color:'#b4aca0',shade:'#0007'});
  block(-55.05,-51.15,-280,z,4.301,.038,step);
  block(-54.16,-51.99,-275.85,z-.1,4.34,.019,sash);
  far(80,()=>{
-  for(const u of range(-54.1,-52.05,33))box(.025,.013,2.16,tin,u,4.359,-274.74);
+  for(const u of range(-54.1,-52.05,33))box(.025,.013,2.16,tar,u,4.359,-274.74);
   for(const s of [-1,1]){
    box(.15,.29,.07,sash,c+2.065*s,5.27,z+.081);
    box(.093,.092,.024,alu,c+2.065*s,5.43,z+.127);
@@ -240,22 +243,25 @@ function vestibule(){
 const TOP=63.3,H=5.98,FP=H/32,B0=TOP-10*H,B=TOP-9*H;
 const screen=pmat('nwcFins',{params:{color:'#9d9c99',metalness:.12,roughness:.5},body:`
  float v=(vWP.y-${B0.toFixed(2)})/${FP.toFixed(6)},fw=fwidth(v);float a=fract(v);
- float l=mix(.72,.42+.62*smoothstep(.14,.94,a),1.-smoothstep(.32,1.,fw));
- gAlb*=l;gN=normalize(Nw+vec3(0.,.24*(a-.5)*(1.-smoothstep(.3,.7,fw)),0.));
- gE=vec3(.012,.013,.015)*uNight;`});
+ float l=mix(.72,.42+.62*smoothstep(.14,.94,a),1.-smoothstep(.16,.46,fw));
+ gAlb*=l;gN=normalize(Nw+vec3(0.,.24*(a-.5)*(1.-smoothstep(.14,.36,fw)),0.));
+ // after dark the lit rooms show warm between the upper blades
+ float bay=floor(Nw.x<-.6?(vWP.z+295.43)/6.32:Nw.x>.6?(vWP.z+296.15)/6.4:Nw.z<0.?(vWP.x+107.63)/6.36:(vWP.x+108.35)/6.6),st=floor(v/32.);
+ float lit=step(.47,h21(vec2(bay+floor(Nw.x*3.)*11.,st+3.)))*step(.45,fract(v/32.));
+ gE=vec3(.012,.013,.015)*uNight+vec3(1.,.6,.26)*uNight*lit*(.09+.55*mix(smoothstep(.45,.1,a),.35,smoothstep(.3,.9,fw)))*(.6+.6*vn(vWP.xz*.6+vWP.y*.2));`});
 // diagonal extrusions: the lean of the fins is carried in the roughness (above .5 they climb to the right)
 const leanBody=`
  float u=abs(Nw.x)>.6?-sign(Nw.x)*vWP.z:sign(Nw.z)*vWP.x,s=roughness>.5?1.:-1.;
  float v=(vWP.y-s*u*.94)/.285,fw=fwidth(v),a=fract(v);
  // each extrusion: a lit upper lip, a rounded face and the dark gap under it
- float near=1.-smoothstep(.24,.7,fw),lip=smoothstep(.86,.92,a),gap=1.-smoothstep(.02,.02+max(.2,fw),a);
+ float near=1.-smoothstep(.15,.45,fw),lip=smoothstep(.86,.92,a),gap=1.-smoothstep(.02,.02+max(.2,fw),a);
  gAlb*=mix(.84,(.72+.24*a+.22*lip)*(1.-.62*gap),near);gR=.55;
  vec3 up=vec3(0.,1.,0.);gN=normalize(Nw+up*(.55*(a-.45)*near));
  gE=vec3(.012,.013,.015)*uNight;`,lean=(c,r)=>pmat('nwcLean',{params:{color:c,metalness:.15,roughness:r},body:leanBody});
 const frost='#d3d6d8',ashen='#9b9a97',LEAN={'/':[1,lean(frost,.6)],d:[-1,lean(frost,.4)],p:[1,lean(ashen,.6)],q:[-1,lean(ashen,.4)]};
 const frameW=plain('#dfe2e3',.5,.1),finW=plain('#e2e4e5',.5,.15),finG=plain('#a5a4a1',.5,.12);
-const curtain=pmat('nwcGlass',{params:{color:'#416173',roughness:.1,metalness:.28},body:`
- vec2 uv=vec2(abs(Nw.x)>.6?-vWP.z:vWP.x,vWP.y);
+const curtain=pmat('nwcGlass',{params:{color:'#416173',roughness:.1,metalness:.2},body:`
+ vec2 uv=vec2(abs(Nw.x)>.6?-vWP.z:vWP.x,vWP.y);vec3 V=normalize(vWP-cameraPosition);
  vec2 q=(uv-vec2(238.55,${B.toFixed(2)}))/vec2(1.6,${(H/2).toFixed(2)}),a=fract(q);float j=h21(floor(q)),k=h21(floor(q*vec2(.25,1.)));
  float top=smoothstep(.16,.75,normalize(vWP-cameraPosition).y);
  float shade=step(.62,j)*step(1.-(j-.55)*2.4,a.y);
@@ -263,11 +269,26 @@ const curtain=pmat('nwcGlass',{params:{color:'#416173',roughness:.1,metalness:.2
  // the white floor edge and hung ceiling behind the head of each pane, columns, blinds and what stands on the benches
  base=mix(base,vec3(.21,.31,.31),smoothstep(.86,.88,a.y)*.75+smoothstep(.78,.86,a.y)*.2);
  base=mix(base,vec3(.24,.32,.32),step(.8,h21(vec2(floor(q.x),3.)))*step(.62,a.x)*step(a.x,.86)*.7);
- gAlb=mix(base,vec3(.34,.45,.44),shade*.6)*(.72+.35*j+.3*vn(uv*.18));
+ base*=1.25;
+ // seen through the plaza glass, a metre behind it: white columns and the long diagonals of the truss
+ float plaza=step(-88.4,vWP.x)*step(.6,Nw.x);
+ vec2 g=(uv+1.1*vec2(-V.z,V.y)/max(.3,abs(V.x))-vec2(238.55,${B.toFixed(2)}))/vec2(6.4,${H.toFixed(2)}),c=floor(g),f=fract(g);
+ float dn=step(abs(c.x+c.y-2.),.1)+step(max(c.x,c.y),.1)*step(-.1,min(c.x,c.y))+step(abs(c.x)+abs(c.y-4.),.1),up=step(abs(c.x-4.)+abs(c.y-1.),.1);
+ float aw=fwidth(g.x)+fwidth(g.y),truss=dn*(1.-smoothstep(.055,.055+aw,abs(f.x+f.y-1.)))+up*(1.-smoothstep(.055,.055+aw,abs(f.x-f.y)));
+ truss=max(truss,1.-smoothstep(.03,.03+aw,abs(f.x-.5)))*plaza*(1.-smoothstep(.035,.11,aw));
+ base=mix(base,vec3(.42,.50,.49),clamp(truss,0.,1.)*.85);
+ gAlb=mix(base,vec3(.36,.50,.49),shade*mix(.6,.5,truss))*(.72+.35*j+.3*vn(uv*.18));
  float desk=step(a.y,.1+.18*h21(floor(uv*vec2(2.4,0.))+floor(q.y)))*step(.35,k);gAlb=mix(gAlb,vec3(.10,.13,.135),desk*.6);
  float light=step(.45,k)*.34+.035+.14*j;light*=1.-desk*.6;
  gE=vec3(.035,.075,.1)*(.35+top)*(1.-uNight)+uNight*mix(vec3(1.,.74,.48),vec3(.75,.88,1.),j*.6)*light*(.44+.6*a.y);
- gE+=vec3(.9,.86,.7)*step(.8,a.y)*step(a.y,.83)*step(.2,a.x)*step(a.x,.75)*(.05+uNight*.5)*step(.41,k);`});
+ gE+=vec3(.9,.86,.7)*step(.8,a.y)*step(a.y,.83)*step(.2,a.x)*step(a.x,.75)*(.05+uNight*.5)*step(.41,k);
+ // the reading room on Broadway: a clear strip at the sill, a band of frosted green, then tall glass on a white ceiling set with lights
+ if(Nw.x<-.6&&vWP.y<9.2&&vWP.z>-276.96&&vWP.z<-244.9){
+  float y=vWP.y-.46,band=step(1.17,y)*step(y,3.7),up=step(3.7,y),t=(8.6-y)/max(.12,V.y);
+  vec2 k=fract(vec2(vWP.z+V.z*t,vWP.x+V.x*t)/vec2(1.9,1.5)),kw=fwidth(vec2(vWP.z+V.z*t,vWP.x+V.x*t))/vec2(1.9,1.5);
+  float dot=(1.-smoothstep(.13,.17+kw.x,abs(k.x-.5)))*(1.-smoothstep(.1,.14+kw.y,abs(k.y-.5)))*(1.-smoothstep(.25,.8,max(kw.x,kw.y)));
+  gAlb=mix(mix(vec3(.05,.07,.065),vec3(.10,.16,.148),band),vec3(.16,.20,.20),up)*(.85+.3*vn(uv*.3));
+  gE=vec3(.02,.035,.045)*(1.-uNight)+up*vec3(1.,.95,.85)*dot*(.12+.9*uNight)+uNight*(up*vec3(.62,.55,.46)*.62+band*vec3(.09,.125,.10)*(.7+.6*vn(uv*.35))+(1.-up-band)*vec3(.34,.25,.14)*(.35+.9*vn(vec2(uv.x*1.3,uv.y*2.))));}`});
 const silver=plain('#b8c0c6',.5,.4),shadow=plain('#505d69',.55,.23),pearl=stone(5,'#a49b99',{k:.35,bump:.16});
 const W=-108.35,E=-88.55,N=-296.15,S=-238.55,M0=.72;
 function northwest(){
@@ -283,8 +304,8 @@ function northwest(){
     // glass runs out to the corner; the plaza bay stands proud of the frame
     const bay=east&&i<5,a=m0+i*w-(i?0:m0),e=m0+(i+1)*w+(i===n-1?m1:0),u=(a+e)/2,W1=e-a,project=bay?.86:.12,k=bay?4:3;
     b(W1,H,project,curtain,u,y,project/2);
-    for(let q=0;q<=(row[i+1]!=='G'?k:k-1);q++)ribs.push([...p(a+q*W1/k,y+H/2,project+.05),r,.075,H,.13]);
-    for(const f of bay?[0,.5]:[0,1/6,2/6,3/6,4/6,5/6])ribs.push([...p(u,y+H*f,project+.06),r,W1,.075,.13]);
+    for(let q=0;q<=(row[i+1]!=='G'?k:k-1);q++)ribs.push([...p(a+q*W1/k,y+H/2,project+.05),r,.052,H,.12]);
+    for(const f of bay?[0,.5]:[0,1/6,2/6,3/6,4/6,5/6])ribs.push([...p(u,y+H*f,project+.06),r,W1,.055,.12]);
     if(jj===rows.length-1||rows[jj+1][i]!=='G')b(W1,.2,project+.12,frameW,u,y+H-.2,project/2);
     if(!jj||rows[jj-1][i]!=='G')b(W1+.1,.42,project+.14,frameW,u,y-.3,project/2);
     continue;
@@ -332,15 +353,31 @@ function northwest(){
  const g=new THREE.BoxGeometry(1,1,1);
  dims(g,finG,fins,40);dims(g,frameW,strips.concat(ribs),500);
  // Skybridges to both adjoining departments
- for(const [a,b,c,d,y,h] of [[-99,-92.8,S,-230.74,15,4.45],[-99,-92.8,S,-230.74,28,4.05],[E,-80.6,-294.25,-287,7.9,24.9]]){
+ for(const [a,b,c,d,y,h] of [[-99,-92.8,S,-230.74,15,4.45],[-99,-92.8,S,-230.74,28,4.05]]){
   block(a,b,c,d,y,h,curtain);
-  for(const t of [y,y+h-.46])block(a-.06,b+.06,c-.06,d+.06,t,.46,silver);
+  for(const t of [y-.05,y+h-.4])block(a-.06,b+.06,c-.06,d+.06,t,.46,silver);
   for(const x of range(a,b,6))for(const z of [c-.08,d+.08])box(.09,h,.15,mull,x,y,z);
   for(const z of range(c,d,6))for(const x of [a-.08,b+.08])box(.15,h,.09,mull,x,y,z);
-  if(h>6)for(let k=1;k<14;k++)block(a-.08,b+.08,c-.11,d+.11,y+k*h/14,.09,silver);
  }
  block(W-.18,E+.18,N-.17,S+.15,63.3,.28,silver);
  lobby();plant();
+}
+
+// The glazed link to Pupin over the outside stair: a deep lower block with a terrace on it and a slimmer one behind.
+// The courses are read off the plaza photograph, bottom to top: m frosted mint glass, g clear.
+const frosted=plain('#92aea6',.26,.08);
+function link(){
+ for(const [c,d,y,h,rows] of [[-290.9,-278.7,10.2,10.9,'gggmmmmmm'],[-290.9,-284.3,21.3,10.1,'mggmggmmm']]){
+  const k=h/rows.length;
+  [...rows].forEach((q,i)=>block(E,-80.6,c,d,y+i*k,k,q==='m'?frosted:curtain));
+  for(const z of [c-.04,d+.04]){
+   for(const x of [E+.05,E+2.7,E+5.35,-80.66])box(.07,h,.12,mull,x,y,z);
+   for(let i=1;i<rows.length;i++)box(7.95,.055,.1,mull,(E-80.6)/2,y+i*k-.03,z);
+  }
+  block(E,-80.6,c-.14,d+.14,y-.62,.64,frameW);block(E,-80.6,c-.12,d+.12,y+h-.02,.22,frameW);
+ }
+ rail(E+.1,-278.85,-80.7,-278.85,21.3,{h:1.05,m:silver,open:true});
+ for(const x of [-86.75,-82.6])for(const z of [-288.7,-281.6])box(.72,.05,.21,globe,x,9.54,z);
 }
 
 // Open the local corner of the continuous campus deck for the two routes up from 120th.
@@ -358,7 +395,7 @@ if(campus){
  for(const f of inside)slabs.push(slab(-108,E,...f));
 }
 const clear=pmat('nwcClear',{params:{color:'#3d5a5f',transparent:true,opacity:.34,depthWrite:false,roughness:.14,metalness:.36},body:'gE=vec3(.008,.02,.024)*(1.-uNight);'});
-const mint=stone(5,'#b1bcb3',{bump:.16,k:.33,flood:.17}),soffit=stone(3,'#d3cfc1',{bump:.08,k:.21,flood:.38});
+const mint=stone(5,'#c0c1ba',{bump:.12,k:.22,flood:.17}),soffit=stone(3,'#d3cfc1',{bump:.08,k:.21,flood:.38});
 function hand(x,a,b,y,Y,m=mull){
  const n=Math.ceil((b-a)/1.64);
  for(let i=0;i<=n;i++)cyl(.032,.032,1.13,m,x,y+(Y-y)*i/n-.12,a+(b-a)*i/n,8);
@@ -429,6 +466,7 @@ function lobby(){
  solid(E-.1,E+.1,-261.1,-258.8,4,8);
  face(E,-258.8,P/2,4.6,7.06,2.09,3,[.06]);
  block(E-.23,E-.09,-277,-263,-6,10.27,mint);
+ face(E+.1,-277,P/2,14,L,4.86,9,[.05,2.73],pane);
  solid(E-.23,E,-277,-263,-6,4.27);
  // Atrium and gym span
  block(-107.81,-97.66,-278.75,-239.05,-7,16.1,mint);
@@ -449,7 +487,7 @@ function lobby(){
   const p=q=>[E+.023,L+u-q,sign<0?S-.04-q:-244.91+q];
   bar(p(v),p(t),.014,bluestone,5);
  }});
- for(const z of [-255.32,-257.33,-265.01])doors(E+.16,z,P/2,L,1.93,mull,false,clear);
+ for(const z of [-267,-273.4])doors(E+.16,z,P/2,L,2.1,mull,false,clear);
  block(-97.64,E,-254.86,-251,L,.031,mint);
  // Reading ledge and stools behind the plaza glass
  block(-89.58,-88.75,-254.2,-251.1,5.14,.075,white);
@@ -470,7 +508,6 @@ function lobby(){
    if(n||run===flights||a===-272.6)for(const x of xs)hand(x,a,b,y,Y);
   }
  }
- for(const x of [-86.75,-82.6])for(const z of [-292.75,-288.7])box(.72,.07,.21,globe,x,5.94,z);
  for(const x of range(-106.1,-89.8,7))for(const z of range(-293.5,-256,11))box(1.28,.065,.18,globe,x,z<-281?3.32:9.09,z);
 }
 // The roof as the 2024 aerial photo shows it: a white rim round a dark plant well, the lift house, fans, a long duct beside a
@@ -496,23 +533,23 @@ function plant(){
 
 // Plaza paving, raised brick beds and pale coping. The shared campus furniture
 // supplies the benches, four eastern trees and the two smaller trees by Pupin.
-const leafy=plain('#1f5a41',.8),deckM=stone(4,'#9c8f7d',{scale:.4,k:.6,bump:.2}),umber=plain('#4b4038',.55,.3);
-const pave=pmat('pupinPavers',{params:{color:'#76675c'},body:`
+const leafy=plain('#1f5a41',.8),deckM=stone(4,'#9c8f7d',{scale:.4,k:.6,bump:.2});
+const pave=pmat('pupinPavers',{params:{color:'#6c5d53'},body:`
  vec2 u=vWP.xz*vec2(5.25,2.62);u.y+=.5*mod(floor(u.x),2.);
  vec2 fw=max(fwidth(vWP.xz)*vec2(5.25,2.62),vec2(.002));
  vec2 d=abs(fract(u+.5)-.5);vec2 edge=(1.-smoothstep(vec2(.004),fw*.76+vec2(.034,.017),d))*(1.-smoothstep(vec2(.14),vec2(.66),fw));
  float joint=max(edge.x,edge.y);
  gAlb*=alb(4,vWP.xz*.56,.42)*(.89+.2*h21(floor(u)))*(.78+.32*vn(vWP.xz*.44))*(1.-.45*joint);
- gR=.87;`}),clinker=stone(0,'#4d3a35',{k:.88,scale:.52}),turf=stone(7,'#50602f',{scale:.5,k:.84,bump:1.1});
+ gR=.87;`}),clinker=stone(0,'#443330',{k:.88,scale:.52}),turf=stone(7,'#50602f',{scale:.5,k:.84,bump:1.1});
 export const trees=[[-71,-261.6,8,1],[-70.5,-241.65,6,1],[-61.8,-241.6,6,1]];
 export function paint(g,{R,Cn,Gn,Br,Gs}){
- R(Cn,-88.55,-277,-27.5,-235.5);R(Cn,-56,-235.5,-35,-225.5);
+ R(Cn,-88.55,-277,-27.5,-235.5);R(Cn,-66.9,-280.2,-39,-277);R(Cn,-56,-235.5,-35,-225.5);
  R(Gn,-88.55,-277,-85.35,-241.8);R(Br,-58.1,-274,-48.2,-270.6);
  R(Gn,-88.55,-296,-80.6,-274.5);R(Gn,-108,-296,-88.55,-251);
  for(const [a,c,b,d] of PLANTERS)R(Gs,a+.4,c+.4,b-.4,d-.4)
 }
 function plaza(){
- block(-85.35,-80.6,-274.4,-235.53,L,.026,pave);block(-80.6,-27.5,-276.95,-235.53,L,.026,pave);
+ block(-85.35,-80.6,-274.4,-235.5,L,.026,pave);block(-80.6,-27.5,-276.95,-235.5,L,.026,pave);block(-66.7,-57.5,-280.05,-276.95,L,.026,pave);block(-42.1,-39.2,-280.05,-276.95,L,.026,pave);
  block(-56,-35.1,-235.5,-225.5,L,.026,pave);
  block(-58.1,-48.2,-273.5,-270.6,L+.027,.026,clinker);
  for(const [a,c,b,d] of PLANTERS){
@@ -526,14 +563,16 @@ function plaza(){
    };
    seat((a+b)/2,s<0?c+.255:d-.255,0,b-a);
    seat(s<0?a+.255:b-.255,(c+d)/2,P/2,d-c-1.04);
+   if(b-a>12&&d-c>12){box((b-a)*.56,.108,.6,step,(a+b)/2,l+.327,s<0?c+.8:d-.8);box(.6,.108,(d-c)*.56,step,s<0?a+.8:b-.8,l+.327,(c+d)/2)}
   }
  }
  // Rectangular post lights cast the long thin shadows south of the two main lawns.
  for(const x of [-71.9,-61.2,-46.65,-36.35]){
   const z=-249.64,y=groundAt(x,z).h;
   box(.15,4.5,.15,umber,x,y,z);box(.3,.05,.3,umber,x,y,z);
-  box(.62,.3,.46,umber,x-.42,y+4.02,z);box(.5,.03,.36,globe,x-.42,y+3.995,z);solid(x-.08,x+.08,z-.08,z+.08,y,7.6);
+  box(.62,.3,.46,umber,x-.42,y+4.02,z);box(.5,.03,.36,globe,x-.42,y+3.995,z);solid(x-.08,x+.08,z-.08,z+.08,y,7.6);LAMPS.push([x-.42,z,y,4]);
  }
+ racks();
  // Areaway with a grille beside the entrance pavilion, and a green cafe umbrella outside the coffee bar
  for(const [a,b,c,d] of [[-65.4,-62.2,-276.3,-276],[-65.4,-62.2,-278.3,-278],[-65.4,-65.1,-278,-276.3],[-62.5,-62.2,-278,-276.3]])block(a,b,c,d,L,.5,step);
  block(-65.1,-62.5,-278,-276.3,L+.02,.12,dark);solid(-65.4,-62.2,-278.3,-276,L-.4,L+.5);
@@ -612,22 +651,44 @@ function gym(){
  }
  for(let i=0;i<25;i++)box(.316,.07,3.27,step,-63.84+i*.32,.34+i*.16,-233.76);
  far(80,()=>{bin(-76.7,-234.56);bin(-76.7,-223.02)});
- // Stone elevator kiosk on the east rim
- const cx=-51.04,cz=-232.1;
- block(cx-1.74,cx+1.74,cz-2,cz+2,L,4.94,gran);solid(cx-1.74,cx+1.74,cz-2,cz+2,L-.4,9.62);
- for(let i=0;i<7;i++)for(const v of [-1,1]){
-  box(3.54,.65,.12,ash,cx,L+.15+i*.67,cz+v*1.996);
-  box(.14,.65,3.98,lime,cx+v*1.74,L+.15+i*.67,cz);
- }
- box(3.86,.25,4.36,step,cx,9.24,cz);box(3.47,.1,3.88,bluestone,cx,9.49,cz);
- box(1.86,2.69,.18,sash,cx,L,cz+2.1);
- for(const s of [-1,1])box(.793,2.49,.11,silver,cx+s*.41,L,cz+2.184);
- box(.15,.31,.09,dkb,cx+1.1,L+1,cz+2.1);box(.054,.054,.031,globe,cx+1.1,L+1.16,cz+2.16);
- box(.41,.14,.09,iron,cx,L+2.84,cz+2.11);
- for(const s of [-1,1])prism([[-.042,0],[.042,0],[0,.062*s]],.022,s>0?globe:tin,cx+s*.08,L+2.9,cz+2.171);
- box(1.78,.048,.36,bluestone,cx,L+.023,cz+2.19);
- for(let i=0;i<8;i++)box(1.32,.056,.1,sash,cx,L+3.45+i*.076,cz+2.09);
 }
+// The lift kiosk: pale block below, a dark metal canopy reaching out over the door on the east, a taller brick box above.
+// Beside it is the triangular bed the aerial photo shows.
+function kiosk(){
+ const x0=-52.6,x1=-49.2,z0=-234.3,z1=-229.9,c=(z0+z1)/2;
+ block(x0,x1,z0,z1,L,2.95,concrete);solid(x0,x1,z0,z1,L-.4,9.62);
+ far(120,()=>{for(let i=1;i<9;i++)block(x0-.006,x1+.006,z0-.006,z1+.006,L+i*.33,.014,rib)});
+ block(x0-.12,-47.7,z0-1.2,z1+.45,L+2.95,.26,tar);block(x0-.08,-47.74,z0-1.16,z1+.41,L+3.21,.05,concrete);
+ block(x0,x1-.1,z0,z1,L+3.21,1.75,red);block(x0-.07,x1-.03,z0-.07,z1+.07,L+4.96,.16,tar);
+ const b=frame(x1,c,P/2),p=M4(x1,c,P/2);
+ b(1.86,2.45,.1,sash,0,L,.03);for(const s of [-1,1])b(.79,2.25,.06,silver,s*.41,L+.03,.09);
+ b(.15,.31,.05,dkb,1.15,L+1,.03);b(.054,.054,.03,globe,1.15,L+1.16,.07);
+ b(.41,.14,.05,iron,0,L+2.5,.06);b(1.7,.03,.4,bluestone,0,L+.027,.26);
+ for(const z of [c-1.2,c+1.2])box(.5,.03,.2,globe,-48.3,L+2.93,z);
+ const bed=[[-52.4,-229.3],[-48.5,-229.3],[-44.4,-225.2],[-44.4,-222.4],[-47.2,-222.4]],mid=[-47.6,-225.6];
+ const flat=(q,y,h,m)=>{const sh=new THREE.Shape(q.map(([x,z])=>new THREE.Vector2(x,-z)));add(new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false}).rotateX(-P/2),m,0,y,0)};
+ flat(bed,L,.2,step);flat(bed.map(([x,z])=>[x+(mid[0]-x)*.1,z+(mid[1]-z)*.1]),L+.2,.03,turf);
+ for(const [x,z,r] of [[-50,-228.2,.6],[-48.6,-227.6,.75],[-47.5,-226.2,.8],[-46.4,-225.1,.65],[-46.2,-223.8,.6]])add(new THREE.IcosahedronGeometry(r,2),hedgeM,x,L+.42,z,{s:[1,.72,1]});
+ addSolid(bed,L-.4,L+.7);
+}
+// Bicycle hoops by Pupin's wall, west of the pavilion, and the three bins outside the lobby glass
+const hoop=(x,z,ry,y)=>{const p=M4(x,z,ry);for(const s of [-1,1])bar(p(s*.28,y,0),p(s*.28,y+.62,0),.025,iron,8);add(new THREE.TorusGeometry(.28,.025,8,14,P),iron,x,y+.62,z,{ry});solid(x-.12,x+.12,z-.12,z+.12,y-.4,y+.9)};
+function racks(){
+ far(130,()=>{for(const x of [-61,-59.7,-58.4])hoop(x,-278.4,P/2,L+.026);
+  for(const z of [-255.2,-256.05,-256.9]){box(.62,.86,.62,iron,-87.6,L+.03,z);box(.66,.12,.66,sash,-87.6,L+.89,z);box(.3,.03,.3,dark,-87.6,L+1.01,z)}});
+ solid(-87.95,-87.25,-257.25,-254.85,L-.4,L+1);
+}
+// Street furniture against the building: the pale service door and roll shutter in the Broadway base, standpipes, hoops,
+// and the small lamps on Pupin's basement by the outside stair
+function broadway(){
+ const g=z=>groundAt(-109.2,z).h,y=g(-281.6);
+ block(W-.05,W,-282.4,-280.8,y,2.4,tin);block(W-.08,W-.05,-282.25,-280.95,y,2.25,silver);box(.05,.12,.04,iron,W-.1,y+1,-281.1);
+ {const q=g(-266);block(W-.05,W,-269.1,-262.9,q,3.5,tin);far(150,()=>{for(let i=0;i<16;i++)block(W-.075,W-.05,-268.95,-263.05,q+.08+i*.21,.19,shadow)})}
+ far(120,()=>{for(const z of [-283.9,-283.1]){const q=g(z);cyl(.07,.07,.75,scarlet,W-.55,q,z,12);cyl(.11,.11,.14,scarlet,W-.55,q+.72,z,12);for(const s of [-1,1])bar([W-.55,q+.62,z],[W-.78,q+.62,z+s*.12],.05,scarlet,8)}
+  for(const z of [-278.4,-277.2,-276])hoop(W-.85,z,0,g(z));
+  for(const x of [-79.3,-76.1,-72.9]){box(.26,.16,.2,tin,x,-6.4,-296.56);box(.2,.03,.14,globe,x,-6.43,-296.57)}});
+}
+const scarlet=plain('#a3201a',.45,.1);
 // Joe Coffee on the intermediate landing, with seating at the street windows
 function coffee(){
  block(-97.5,-90,-282.4,-280.3,-4.493,1.003,wood);

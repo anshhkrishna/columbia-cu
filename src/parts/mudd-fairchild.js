@@ -37,15 +37,15 @@ function south(){const x=0,f=F(0,ZS,0),H=[],K=[];
  // west end and the clipped corner behind it
  {const w=9.15,g=F(50.7,ZS-w/2,-P/2);pw(g,-w/2,w/2,10.3,T,[],tileM);for(const u of[-w/2+.04,-1.55,1.55,w/2-.04])vj(g,u,10.3,T);for(const y of[10.34,...ROW.slice(0,6),T-.04])hj(g,-w/2,w/2,y)}
  for(const[a,b]of[[[54.2,-224.8],[50.7,-224.8]],[[57.3,-221.8],[54.2,-224.8]],[[61.7,-221.8],[57.3,-221.8]]]){const g=F((a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(-(a[0]-b[0])*0+(b[1]-a[1]),-(a[0]-b[0]))),w=Math.hypot(a[0]-b[0],a[1]-b[1]);pw(g,-w/2,w/2,10.3,T,[],tileM);for(const y of[10.34,...ROW.slice(0,6),T-.04])hj(g,-w/2,w/2,y);vj(g,-w/2,10.3,T)}
- block(57.6,61.7,ZM-.2,-221.8,L,T-L,dimG);for(const y of ROW.slice(0,6))block(57.5,61.7,ZM-.2,-221.75,y+2.7,.9,white);
+ block(57.6,61.7,ZM-.2,-221.8,L,3.8,conc);block(57.6,61.7,ZM-.2,-221.8,8.1,T-8.1,dimG);for(const y of ROW.slice(0,6))block(57.5,61.7,ZM-.2,-221.75,y+2.7,.9,white);
  const s=new THREE.Shape([[50.75,ZS],[XE,ZS],[XE,ZM],[57.5,ZM],[57.3,-221.8],[54.2,-224.8],[50.75,-224.8]].map(p=>new THREE.Vector2(p[0],-p[1])));add(new THREE.ShapeGeometry(s).rotateX(-P/2),paleRoof,0,T-.5,0);
- add(new THREE.ShapeGeometry(s).rotateX(P/2).scale(1,1,-1),white,0,10.32,0);
+ {const g=new THREE.ShapeGeometry(s).rotateX(-P/2),q=g.index.array;for(let i=0;i<q.length;i+=3){const t=q[i];q[i]=q[i+1];q[i+1]=t}g.computeVertexNormals();add(g,white,0,10.32,0)}
  for(const[a,b,c,d]of[[50.7,82.8,ZS-.3,ZS-.02],[50.72,51,-224.8,ZS],[82.7,XE,-216,ZS]])block(a,b,c,d,T-.5,.5,white);
  for(const u of[73.5,77.2,80.8])box(2.6,.7,1.7,grey,u,T-.5,-218.4);
  // concrete base with the door, clerestory and name
  f.b(21.6,2.3,.25,conc,72,L,-1);f.b(8,.65,.12,dimG,65,6.6,-.95);f.b(13,1,.25,conc,76.3,6.6,-1);f.b(21.8,.12,1.2,white,72,7.24,-.55);f.b(5.4,1.4,.14,litG,63.7,8.9,-.9);f.b(5.4,.95,.16,conc,63.7,7.95,-.88);for(const u of range(61.1,66,5))f.b(.09,1.5,.2,white,u,8.85,-.85);f.b(5.2,.7,.12,dimG,63.7,7.25,-.95);
  f.b(1.95,2.45,.14,white,67.8,L,-.84);for(const k of S)f.b(.8,2.2,.1,litG,67.8+k*.43,L+.1,-.79);far(60,()=>{for(const k of S)f.b(.03,.5,.06,alu,67.8+k*.08,L+.9,-.7)});
- sig(['THE SHERMAN FAIRCHILD CENTER'],3.1,.22,63.3,L+1.75,ZS-.855,0,62);
+ sig(['THE SHERMAN FAIRCHILD CENTER'],3.1,.22,63.3,L+1.75,ZS-.855,0,118);
  far(140,()=>{for(const u of[65.3,65.95,66.55]){cyl(.24,.2,.72,dark,u,L,ZS-.45,16);cyl(.25,.25,.06,iron,u,L+.7,ZS-.45,16)}});
  glassStair();entry()}
 // the long stair up to the sixth-floor lobby, and the glass lobby under the tile
@@ -71,4 +71,4 @@ function roof(){const y=TT-.4;block(XW+.1,XE-.1,ZN+.1,ZM-.1,y-.2,.2,paleRoof);fo
  far(400,()=>{for(const z of range(-265.4,-223.4,30))for(const x of[68.55,75.85])box(.06,2.3,.08,tin,x,y+1.2,z)});
  for(const z of[-264.2,-259.8,-254.2,-249.7,-243.9,-239.7,-233.9,-229.7,-225.3])fan(71.6,y+3.6,z,1.75,grey,white);
  for(const z of[-263.8,-262.4,-259.2,-257.6,-252.6,-251,-243.4,-239.6,-233.2,-231.8,-227.2])for(const x of[59.7,83.2,...(z<-250?[79.4]:[])])for(let k=0;k<3;k++)many(tin,400,x+k*.36,y+.55,z+k*.2,0,.16,1.1,.16);
- for(const k of[0,.62,1.24])bar([76,y+.7,-226.4+k],[82.4,y+.7,-226.4+k],.24,white,10);for(const k of[0,.6])bar([82.4-k,y+.7,-226],[82.4-k,y+.7,-222.6],.22,white,10);bar([77,y+.5,-262],[77,y+.5,-228],.2,white,10);box(2.2,1.6,1.8,alu,79.6,y,-243);cyl(.5,.5,1.8,alu,79.4,y,-246.6,14)}
+ for(const k of[0,.62,1.24])bar([76,y+.7,-226.4+k],[82.4,y+.7,-226.4+k],.24,white,10);for(const k of[0,.6])bar([82.4-k,y+.7,-226],[82.4-k,y+.7,-222.6],.22,white,10);bar([77,y+.5,-262],[77,y+.5,-228],.2,white,10);box(2.2,1.6,1.8,grey,79.6,y,-243);cyl(.5,.5,1.8,alu,79.4,y,-246.6,14)}

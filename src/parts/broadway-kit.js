@@ -1,10 +1,10 @@
 // Street furniture for broadway.js: one picture sheet holding every sign, the traffic and street-lamp poles, the subway stairs,
 // the bus shelter, news stand, kiosk, letter box, hydrant, bins and the farmers' market tents.
 // The subway stairs follow photographs of the east-side entrances (2008, 2015, 2024); the signal poles a 2024 photograph at 120th Street.
-import {THREE,add,box,cyl,sphere,bar,tube,lathe,solid,put,far,iron,dark,globe,stone,plain,pmat,groundAt} from '../kit.js';
-const P=Math.PI,gy=(x,z)=>groundAt(x,z).h;
+import {THREE,add,box,cyl,bar,tube,lathe,solid,put,far,iron,dark,globe,stone,plain,pmat,groundAt} from '../kit.js';
+const P=Math.PI,BG=new THREE.SphereGeometry(1,8,5),ball=(r,m,x,y,z)=>add(BG,m,x,y,z,{s:[r,r,r]}),gy=(x,z)=>groundAt(x,z).h;
 // ---- materials
-export const steel=plain('#8e9697',.5,.5),steelD=plain('#6a7072',.55,.4),yel=plain('#d79a12',.55,.05),blk=plain('#15171a',.55,.2),mta=plain('#17352b',.5,.4),
+export const steel=plain('#8b8e8c',.6,.15),steelD=plain('#63686a',.65,.1),yel=plain('#d79a12',.55,.05),blk=plain('#15171a',.55,.2),mta=plain('#17352b',.5,.4),
  rim=stone(3,'#5b5e5e',{k:.6,bump:.5}),conc=stone(3,'#9d9786',{k:.6,bump:.5}),kerbM=stone(5,'#9a958a',{scale:.3,k:.5,bump:.3}),woodD=stone(3,'#3f3227',{scale:.9,k:.6}),
  soil=stone(7,'#3a3022',{scale:.9,k:.9,bump:1.2}),blue=plain('#16305f',.45,.3),red=plain('#a02a1c',.6,.05),ply=plain('#1f4a35',.75,0),board=stone(3,'#8b7655',{scale:.8,k:.7,bump:.6}),
  canvasW=plain('#d9d8d2',.85,0),canvasB=plain('#2b4a86',.85,0),canvasY=plain('#c9a93a',.85,0),
@@ -46,8 +46,8 @@ function sheet(){const c=document.createElement('canvas');c.width=c.height=SZ;co
  // shelter and kiosk panels: a street map, a transit notice, plain colour fields where the real advertisement changes weekly
  const map=(W,H,t)=>{F('#efece1',0,0,W,H);F('#bcd7e6',0,60,W*.16,H);F('#cfe0b8',W*.16,60,W*.12,H);F('#cfe0b8',W*.84,60,W*.16,H);F('#b9cbe6',W*.5,H*.35,W*.26,H*.32);for(let i=0;i<13;i++)F('#fff',W*.28,70+i*(H-80)/13,W*.56,5);for(const q of[.36,.49,.77])F('#fff',W*q,60,8,H);F('#ee352e',W*.485,60,5,H);F('#111',0,0,W,54);T(t,W/2,28,`700 28px ${HV}`)};
  cell('map',250,400,(W,H)=>{map(W,H,'You are here');g.fillStyle='#ee352e';g.beginPath();g.arc(W*.49,H*.5,11,0,7);g.fill();T('Broadway',W*.36,H*.8,`600 15px ${HV}`,'#333');T('Columbia University',W*.64,H*.5,`600 13px ${HV}`,'#23407a')});
- cell('ad',300,400,(W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#7fb2d6');q.addColorStop(.55,'#e9c98f');q.addColorStop(1,'#a5552c');F(q,0,0,W,H);g.fillStyle='#5a3320';g.beginPath();g.moveTo(0,H);for(let i=0;i<=20;i++)g.lineTo(W*i/20,H*(.72+.05*Math.sin(i*1.7)+.04*Math.sin(i*.6)));g.lineTo(W,H);g.fill()});
- cell('wide',420,220,(W,H)=>{F('#e4e5e2',0,0,W,H);g.strokeStyle='#d0392b';g.lineWidth=14;g.beginPath();g.arc(W*.5,H*.62,56,P*1.15,P*1.85);g.stroke();T('Subway',W*.28,H*.45,`600 27px ${HV}`,'#333');T('1',W*.72,H*.45,`700 34px ${HV}`,'#333')});
+ cell('ad',300,400,(W,H)=>{const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#7fb2d6');q.addColorStop(.55,'#e9c98f');q.addColorStop(1,'#a5552c');F(q,0,0,W,H);g.fillStyle='#5a3320';g.beginPath();g.moveTo(0,H);for(let i=0;i<=40;i++)g.lineTo(W*i/40,H*(.74+.05*Math.sin(i*.13+1)+.02*Math.sin(i*.31)));g.lineTo(W,H);g.fill()});
+ cell('wide',420,220,(W,H)=>{F('#e4e5e2',0,0,W,H);F('#17325f',0,0,W,54);T('New York City Subway',W/2,28,`700 28px ${HV}`);g.fillStyle='#ee352e';g.beginPath();g.arc(W/2,H*.62,48,0,7);g.fill();T('1',W/2,H*.63,`700 66px ${HV}`)});
  cell('link',240,400,(W,H)=>{const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,'#0f7bc4');q.addColorStop(1,'#25b5a4');F(q,0,0,W,H);T('LinkNYC',W/2,H*.4,`700 46px ${HV}`);T('Free Wi-Fi',W/2,H*.52,`600 30px ${HV}`)});
  cell('shelf',420,240,(W,H)=>{F('#3a3128',0,0,W,H);const C=['#c33','#e2b32a','#2d6fb0','#3f9b52','#d96b1f','#efefe8','#7a3a86','#1d1d1d'];for(let r=0;r<6;r++)for(let i=0;i<24;i++){g.fillStyle=C[(i*7+r*5+((i*r)%3))%8];g.fillRect(6+i*17,8+r*39,14,28)}});
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
@@ -60,31 +60,37 @@ export const pic=(n,w,h,x,y,z,ry=0,o={})=>{atM||(atM=sheet());const k=n+w+','+h;
 export const plate=(n,w,h,x,y,z,ry,n2)=>{const s=Math.sin(ry),c=Math.cos(ry);box(w,h,.02,steelD,x,y-h/2,z,{ry});pic(n,w,h,x+s*.013,y,z+c*.013,ry);pic(n2||n,w,h,x-s*.013,y,z-c*.013,ry+P)};
 
 // ---- traffic signals
-const LG=new THREE.CylinderGeometry(.145,.145,.03,16).rotateX(P/2),VG=new THREE.CylinderGeometry(.165,.165,.24,12,1,true,P*.5,P*1.25).rotateX(P/2).rotateZ(P*.125+P);
+const LG=new THREE.CircleGeometry(.145,14);
 // a three-lamp head facing ry, its middle at y. on: 'r','a' or 'g'
 export const head=(x,y,z,ry,on)=>{const s=Math.sin(ry),c=Math.cos(ry);box(.36,1.08,.2,yel,x,y-.54,z,{ry});
- ['r','a','g'].forEach((k,i)=>{const Y=y+.36-i*.36;add(LG,k===on?lit[k]:lens[k],x+s*.11,Y,z+c*.11,{ry,noShadow:true});far(160,()=>{for(let j=0;j<5;j++){const a=-.35+j*(P+.7)/4,ca=Math.cos(a),sa=Math.sin(a);add(VS,yel,x+s*.21+c*ca*.168,Y+sa*.168,z+c*.21-s*ca*.168,{ry,rz:a+P/2})}})})};
-const VS=new THREE.BoxGeometry(.145,.012,.22);
+ ['r','a','g'].forEach((k,i)=>{const Y=y+.36-i*.36;add(LG,k===on?lit[k]:lens[k],x+s*.11,Y,z+c*.11,{ry,noShadow:true});far(160,()=>{for(let j=0;j<2;j++){const a=P*.28+j*P*.44,ca=Math.cos(a),sa=Math.sin(a);add(VS,yel,x+s*.21+c*ca*.168,Y+sa*.168,z+c*.21-s*ca*.168,{ry,rz:a+P/2})}})})};
+const VS=new THREE.BoxGeometry(.235,.012,.22);
 // pedestrian signal: a square box with the hand or the walking figure
 export const ped=(x,y,z,ry,on)=>{const s=Math.sin(ry),c=Math.cos(ry);box(.46,.5,.2,yel,x,y-.25,z,{ry});pic(on,.36,.36,x+s*.105,y,z+c*.105,ry);box(.46,.02,.14,yel,x+s*.17,y+.23,z+c*.17,{ry})};
-const cobra=(x,y,z,dx,dz)=>{const ry=Math.atan2(dx,dz);add(new THREE.SphereGeometry(.5,12,8),steel,x+dx*.25,y+.02,z+dz*.25,{ry,s:[.36,.2,.8]});add(new THREE.SphereGeometry(.5,10,6),lamp,x+dx*.28,y-.05,z+dz*.28,{ry,s:[.27,.15,.5],noShadow:true})};
-const base=(x,y,z)=>{lathe([[.001,-.2],[.27,-.2],[.27,.1],[.2,.16],[.17,.62],[.19,.68],[.12,.76],[.001,.77]],steel,x,y,z,10);solid(x-.2,x+.2,z-.2,z+.2,y-1,y+4)};
+const CB1=new THREE.SphereGeometry(.5,7,4),CB2=new THREE.SphereGeometry(.5,6,3);
+const cobra=(x,y,z,dx,dz)=>{const ry=Math.atan2(dx,dz);add(CB1,steel,x+dx*.25,y+.02,z+dz*.25,{ry,s:[.36,.2,.8]});add(CB2,lamp,x+dx*.28,y-.05,z+dz*.28,{ry,s:[.27,.15,.5],noShadow:true})};
+const base=(x,y,z)=>{lathe([[.001,-.2],[.27,-.2],[.27,.1],[.2,.16],[.17,.62],[.19,.68],[.12,.76],[.001,.77]],steel,x,y,z,8);solid(x-.2,x+.2,z-.2,z+.2,y-1,y+4)};
 // a signal pole. [dx,dz] the way its arm reaches, len its length, face: the way its heads look (ry), on: their light,
 // o: {big: sheet name of the sign over the road, lampArm:[dx,dz], st: street number for the blades, side: ry of the head for the side street}
-export function mast(x,z,dx,dz,len,face,on,o={}){const y=gy(x,z),H=o.lampArm?8.8:6.4,A=t=>[x+dx*len*t,y+4.7+1.05*Math.sin(t*P/2),z+dz*len*t],top=y+H;base(x,y,z);cyl(.075,.115,H-.7,steel,x,y+.7,z,12);sphere(.09,steel,x,top,z);
- tube([0,.15,.35,.6,.85,1].map(A),.055,steel,8);bar([x,y+Math.min(H,6.3),z],A(.55),.012,steel,4);box(.3,.24,.3,steel,x,y+4.6,z);
+export function mast(x,z,dx,dz,len,face,on,o={}){const y=gy(x,z),H=o.lampArm?8.8:6.4,A=t=>[x+dx*len*t,y+4.7+1.05*Math.sin(t*P/2),z+dz*len*t],top=y+H;base(x,y,z);cyl(.075,.115,H-.7,steel,x,y+.7,z,12);ball(.09,steel,x,top,z);
+ tube([0,.25,.6,1].map(A),.055,steel,6);bar([x,y+Math.min(H,6.3),z],A(.55),.012,steel,4);box(.3,.24,.3,steel,x,y+4.6,z);
  const e=A(1),m=A(.72);head(e[0],e[1]-.1,e[2],face,on);head(m[0],m[1]-.1,m[2],face,on);if(o.side!==undefined)head(e[0]+Math.sin(o.side)*.3,e[1]-.1,e[2]+Math.cos(o.side)*.3,o.side,on==='g'?'r':'g');
  if(o.big){const q=A(.4);plate(o.big,1.5,.44,q[0],q[1]-.42,q[2],0)}
- if(o.lampArm){const[a,b]=o.lampArm;tube([[x,top-.5,z],[x+a*.5,top+.25,z+b*.5],[x+a*1.4,top+.5,z+b*1.4],[x+a*2.3,top+.42,z+b*2.3]],.035,steel,7);cobra(x+a*2.25,top+.38,z+b*2.25,a,b)}
+ if(o.lampArm){const[a,b]=o.lampArm;tube([[x,top-.5,z],[x+a*.5,top+.25,z+b*.5],[x+a*1.4,top+.5,z+b*1.4],[x+a*2.3,top+.42,z+b*2.3]],.035,steel,5);cobra(x+a*2.25,top+.38,z+b*2.25,a,b);pool(x+a*2.6,z+b*2.6)}
  if(o.nou)pic('nou',.6,.76,x+Math.sin(face)*.13,y+3.7,z+Math.cos(face)*.13,face);
  if(o.st)blades(x,y+3.35,z,o.st,o.ow);
  for(const[r,s]of o.ped||[])ped(x+Math.sin(r)*.24+Math.cos(r)*0,y+2.55,z+Math.cos(r)*.24,r,s)}
 // the two name blades and a one-way arrow on a pole
 export function blades(x,y,z,st,ow){plate('bway',.92,.21,x,y+.24,z+.58,P/2);plate('s'+st,.72,.21,x+.48,y,z,0);if(ow)plate('ow'+ow,.76,.26,x+.46,y-.34,z,0,'ow'+(ow==='+'?'-':'+'))}
 // pushbutton post for people crossing
-export const button=(x,z,ry)=>{const y=gy(x,z);cyl(.045,.05,1.12,steel,x,y,z,10);sphere(.05,steel,x,y+1.12,z);box(.14,.28,.05,yel,x+Math.sin(ry)*.06,y+.75,z+Math.cos(ry)*.06,{ry});solid(x-.06,x+.06,z-.06,z+.06,y-1,y+1.1)};
+export const button=(x,z,ry)=>{const y=gy(x,z);cyl(.045,.05,1.12,steel,x,y,z,10);ball(.05,steel,x,y+1.12,z);box(.14,.28,.05,yel,x+Math.sin(ry)*.06,y+.75,z+Math.cos(ry)*.06,{ry});solid(x-.06,x+.06,z-.06,z+.06,y-1,y+1.1)};
 // tall street lamp in the mall with an arm over each roadway
-export const twin=(x,z)=>{const y=gy(x,z)+.3,t=y+8.6;base(x,y,z);cyl(.065,.11,8,steel,x,y+.6,z,12);for(const s of[-1,1]){tube([[x,t-.7,z],[x+s*.5,t-.05,z],[x+s*1.4,t+.22,z],[x+s*2.3,t+.16,z]],.035,steel,7);cobra(x+s*2.25,t+.12,z,s,0)}};
+export const twin=(x,z)=>{const y=gy(x,z)+.3,t=y+8.6;base(x,y,z);cyl(.065,.11,8,steel,x,y+.6,z,12);for(const s of[-1,1]){tube([[x,t-.7,z],[x+s*.5,t-.05,z],[x+s*1.4,t+.22,z],[x+s*2.3,t+.16,z]],.035,steel,5);cobra(x+s*2.25,t+.12,z,s,0);pool(x+s*6,z,10)}};
+// a pool of warm light on the road under a street lamp: adds nothing by day
+let pm=null;export const pool=(x,z,r=11)=>{if(!pm){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#ffff');q.addColorStop(.25,'#ffffffb0');q.addColorStop(.5,'#ffffff50');q.addColorStop(.75,'#ffffff18');q.addColorStop(1,'#ffffff00');g.fillStyle=q;g.fillRect(0,0,64,64);
+  pm=pmat('bwpool',{params:{map:new THREE.CanvasTexture(c),color:'#000000',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-3},body:'gE=vec3(1.,.68,.36)*uNight*.085;gAlb=vec3(0.);'})}
+ const N=6,V=[],W=[],I=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const a=x+(i/N*2-1)*r,b=z+(j/N*2-1)*r;V.push(a,gy(a,b)+.045,b);W.push(i/N,j/N);if(i&&j){const k=j*(N+1)+i;I.push(k-N-2,k-1,k-N-1,k-N-1,k-1,k)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(W,2));g.setIndex(I);g.computeVertexNormals();add(g,pm,0,0,0,{noShadow:true})};
 export const post=(x,z,L,ry)=>{const y=gy(x,z);cyl(.028,.028,2.75,steelD,x,y,z,6);L.forEach(([n,w,h],i)=>plate(n,w,h,x+Math.sin(ry)*.045,y+2.45-i*.5,z+Math.cos(ry)*.045,ry));solid(x-.04,x+.04,z-.04,z+.04,y-1,y+2.7)};
 
 // ---- subway stairs: green railings on a kerb round a stairwell 2.1 by 6 m, two half-green globes at the head, the station sign and a lit panel over the closed end.
@@ -93,11 +99,11 @@ export function subway(SX0,SX1,L){const W=SX1-SX0,xc=(SX0+SX1)/2,SL=L[0][1]-L[0]
  // the well is a flat pane whose shader follows the eye down into it: treads, risers, tiled walls, the passage at the foot (as across the street)
  const well=pmat('bwwell',{vDecl:'attribute vec2 aS;varying vec2 vS;',vMain:'vS=aS;',decl:'varying vec2 vS;',body:`
   {vec3 d=normalize(vWP-cameraPosition);d=vec3(d.x,min(d.y,-.004),d.z*vS.y);vec3 p=vec3(vWP.x-(${SX0.toFixed(2)}),0.,vS.x);float b=1e3;vec3 c=vec3(.05);const float W=${W.toFixed(2)},L=${SL.toFixed(2)};
-  float t=(d.x>0.?W-p.x:-p.x)/(abs(d.x)<1e-4?1e-4:d.x);vec3 q=p+d*t;b=t;vec2 k=abs(fract(vec2(q.z/.15,q.y/.075))-.5);float gr=mix(smoothstep(.44,.5,max(k.x,k.y)),.15,clamp(t*.12,0.,1.));c=q.y>-.3?vec3(.2):vec3(.62,.62,.58)*(1.-.35*gr);
+  float t=(d.x>0.?W-p.x:-p.x)/(abs(d.x)<1e-4?1e-4:d.x);vec3 q=p+d*t;b=t;vec2 k=abs(fract(vec2(q.z/.15,q.y/.075))-.5);float gr=mix(smoothstep(.44,.5,max(k.x,k.y)),.15,clamp(t*.12,0.,1.));c=q.y>-.3?vec3(.2):vec3(.34,.34,.31)*(1.-.35*gr)*mix(1.,.45,clamp(-q.y*.35,0.,1.));
   if(d.z>0.){t=(L-p.z)/d.z;q=p+d*t;if(t<b){b=t;c=q.y>-1.05?vec3(.05,.07,.06):vec3(.05);if(q.y<-1.05&&q.y>-1.2)c=vec3(.6);}}else{t=-p.z/d.z;q=p+d*t;if(t<b){b=t;c=vec3(.2);}}
   for(int i=0;i<19;i++){float f=float(i),y=-.17*(f+1.);t=y/d.y;q=p+d*t;if(t<b&&q.z>=f*.29&&q.z<(f+1.)*.29+(i==18?1.:0.)){b=t;float e=fract(q.z/.29);c=vec3(.36,.35,.33)*(.85+.3*vn(q.xz*9.));if(e>.8)c=i==0?vec3(.55,.42,.05):vec3(.17);}
    if(d.z<0.){t=(f*.29-p.z)/d.z;q=p+d*t;if(t>0.&&t<b&&q.y<y+.17&&q.y>y){b=t;c=vec3(.22);}}}
-  q=p+d*b;float dk=exp(q.y*.62);gAlb=c*(.12+.88*dk);gN=vec3(0.,1.,0.);gR=.95;gE=c*vec3(1.,.93,.8)*(.05*(1.-dk)+uNight*(.05+.22*(1.-dk)));}`});
+  q=p+d*b;float dk=exp(q.y*.62);gAlb=c*(.12+.88*dk);gN=vec3(0.,1.,0.);gR=.95;gE=c*vec3(1.,.93,.8)*(.05*(1.-dk)+uNight*(.03+.1*(1.-dk)));}`});
  const PK=new THREE.BoxGeometry(.022,.74,.022),SP=new THREE.ConeGeometry(.022,.09,4),X0=SX0-.1,X1=SX1+.1;
  for(const[zn,zs,dir]of L){const zh=dir>0?zn:zs,zt=dir>0?zs:zn,yt=gy(xc,zt);
   {const g=new THREE.BufferGeometry(),N=12,V=[],S=[],I=[];for(let i=0;i<=N;i++)for(const x of[SX0,SX1]){const z=zh+(zt-zh)*i/N;V.push(x,gy(x,z)+.03,z);S.push(SL*i/N,dir)}for(let i=0;i<N;i++){const a=i*2;dir>0?I.push(a,a+2,a+1,a+1,a+2,a+3):I.push(a,a+1,a+2,a+1,a+3,a+2)}
@@ -109,11 +115,11 @@ export function subway(SX0,SX1,L){const W=SX1-SX0,xc=(SX0+SX1)/2,SL=L[0][1]-L[0]
    solid(Math.min(a[0],b[0])-.12,Math.max(a[0],b[0])+.12,Math.min(a[1],b[1])-.12,Math.max(a[1],b[1])+.12,m[1]-1,m[1]+1.3)};
   side([X0,zh],[X0,zt],4);side([X1,zh],[X1,zt],4);side([X0,zt],[X1,zt],1,1);{const a=zh+dir*.5;solid(SX0,SX1,Math.min(a,zt),Math.max(a,zt),yt-1,yt+1)}
   for(const x of[X0,X1]){const y=gy(x,zh);box(.3,.24,.3,rim,x,y-.04,zh);box(.2,1.16,.2,mta,x,y+.16,zh);box(.26,.07,.26,mta,x,y+1.3,zh);cyl(.065,.085,1.15,mta,x,y+1.36,zh,14);cyl(.11,.065,.12,mta,x,y+2.48,zh,14);cyl(.06,.08,.1,mta,x,y+2.6,zh,12);
-   add(new THREE.SphereGeometry(.21,18,8,0,P*2,P/2,P/2),half,x,y+2.88,zh);add(new THREE.SphereGeometry(.21,18,8,0,P*2,0,P/2),green,x,y+2.9,zh);cyl(.222,.222,.03,mta,x,y+2.875,zh,20);
+   add(new THREE.SphereGeometry(.21,14,6,0,P*2,P/2,P/2),half,x,y+2.88,zh);add(new THREE.SphereGeometry(.21,14,6,0,P*2,0,P/2),green,x,y+2.9,zh);cyl(.222,.222,.03,mta,x,y+2.875,zh,20);
    const u=x===X0?.16:-.16;far(90,()=>tube([[x+u*.3,y+.98,zh+dir*.12],[x+u,y+.98,zh+dir*.12],[x+u,y+.98,zh+dir*.45],[x+u,y+.05,zh+dir*1.9]],.022,steel,8))}
   // closed end: a solid green board with the station's name, a lit panel standing on it between posts with ball caps
   box(W+.08,1.0,.07,mta,xc,yt+.3,zt);for(const s of[-1,1])pic('stn',1.86,1.86*232/512,xc,yt+.79,zt+s*.04,s>0?0:P);
-  for(const x of[X0,X1]){box(.13,1.1,.13,mta,x,yt+1.28,zt);sphere(.1,mta,x,yt+2.45,zt)}box(W+.1,.98,.13,mta,xc,yt+1.34,zt);for(const s of[-1,1])pic('wide',1.92,.86,xc,yt+1.84,zt+s*.07,s>0?0:P)}}
+  for(const x of[X0,X1]){box(.13,1.1,.13,mta,x,yt+1.28,zt);ball(.1,mta,x,yt+2.45,zt)}box(W+.1,.98,.13,mta,xc,yt+1.34,zt);for(const s of[-1,1])pic('wide',1.92,.86,xc,yt+1.84,zt+s*.07,s>0?0:P)}}
 
 // ---- bus shelter: steel frame, glass roof and back, a lit panel at the end, the bench. It opens to the kerb (toward -x)
 export function shelter(x0,x1,z0,z1){const y=gy((x0+x1)/2,(z0+z1)/2),Y=gy,xm=(x0+x1)/2,zm=(z0+z1)/2,rf=y+2.55;
@@ -133,22 +139,23 @@ export const link=(x,z)=>{const y=gy(x,z);box(.28,.2,.92,steelD,x,y-.1,z);box(.2
 const MB=(()=>{const s=new THREE.Shape();s.moveTo(-.28,0);s.lineTo(-.28,.68);s.absarc(0,.68,.28,P,0,true);s.lineTo(.28,0);return new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false,curveSegments:12}).translate(0,0,-.25)})();
 export const mailbox=(x,z,ry)=>{const y=gy(x,z);add(MB,blue,x,y+.32,z,{ry});for(const a of[-.22,.22])for(const b of[-.2,.2])box(.06,.34,.06,blue,x+a,y,z+b);const s=Math.sin(ry),c=Math.cos(ry);pic('mail',.4,.32,x+s*.255,y+.72,z+c*.255,ry,{back:.51});solid(x-.28,x+.28,z-.28,z+.28,y-1,y+1.2)};
 export const news=(x,z,ry,n)=>{const y=gy(x,z),m=n==='news1'?canvasY:blue,s=Math.sin(ry),c=Math.cos(ry);box(.44,.04,.4,m,x,y,z,{ry});box(.26,.5,.24,m,x,y+.04,z,{ry});box(.46,.62,.42,m,x,y+.52,z,{ry});pic(n,.4,.5,x+s*.213,y+.84,z+c*.213,ry);solid(x-.22,x+.22,z-.22,z+.22,y-1,y+1.1)};
-export const hydrant=(x,z)=>{const y=gy(x,z);far(200,()=>{lathe([[.001,-.05],[.15,-.05],[.15,.05],[.1,.07],[.1,.5],[.13,.52],[.13,.57],[.1,.6],[.09,.68],[.05,.74],[.03,.75],[.03,.8],[.001,.8]],blk,x,y,z,12);for(const s of[-1,1])cyl(.045,.045,.1,plain0,x,y+.38,z+s*.14,8,{rx:P/2});cyl(.06,.06,.12,plain0,x-.14,y+.34,z,8,{rz:P/2})});solid(x-.13,x+.13,z-.13,z+.13,y-1,y+.8)};
+export const hydrant=(x,z)=>{const y=gy(x,z);far(200,()=>{lathe([[.001,-.05],[.15,-.05],[.15,.05],[.1,.07],[.1,.5],[.13,.52],[.13,.57],[.1,.6],[.09,.68],[.05,.74],[.03,.75],[.03,.8],[.001,.8]],blk,x,y,z,8);for(const s of[-1,1])cyl(.045,.045,.1,plain0,x,y+.38,z+s*.14,6,{rx:P/2});cyl(.06,.06,.12,plain0,x-.14,y+.34,z,7,{rz:P/2})});solid(x-.13,x+.13,z-.13,z+.13,y-1,y+.8)};
 const plain0=plain('#8f9391',.5,.5);
 // litter bins: the city's green wire basket (0) or a galvanised barrel (1)
-export const bin=(x,z,k=0)=>{const y=gy(x,z);if(k){lathe([[.001,0],[.27,0],[.28,.02],[.28,.3],[.29,.32],[.28,.34],[.28,.6],[.29,.62],[.28,.64],[.28,.88],[.3,.9],[.26,.9],[.25,.8],[.001,.78]],steel,x,y,z,16)}
- else{cyl(.2,.17,.7,dark,x,y+.03,z,12);far(110,()=>{for(let i=0;i<14;i++){const a=i*P/7;bar([x+Math.cos(a)*.22,y,z+Math.sin(a)*.22],[x+Math.cos(a)*.3,y+.86,z+Math.sin(a)*.3],.008,mta,3)}for(const[r,h]of[[.225,.04],[.26,.45],[.3,.86]])add(new THREE.TorusGeometry(r,.014,4,16).rotateX(P/2),mta,x,y+h,z)})}solid(x-.27,x+.27,z-.27,z+.27,y-1,y+.9)};
+export const bin=(x,z,k=0)=>{const y=gy(x,z);if(k){lathe([[.001,0],[.27,0],[.28,.02],[.28,.3],[.29,.32],[.28,.34],[.28,.6],[.29,.62],[.28,.64],[.28,.88],[.3,.9],[.26,.9],[.25,.8],[.001,.78]],steel,x,y,z,12)}
+ else{cyl(.2,.17,.7,dark,x,y+.03,z,12);far(110,()=>{for(let i=0;i<9;i++){const a=i*P/4.5;bar([x+Math.cos(a)*.22,y,z+Math.sin(a)*.22],[x+Math.cos(a)*.3,y+.86,z+Math.sin(a)*.3],.008,mta,3)}for(const[r,h]of[[.225,.04],[.26,.45],[.3,.86]])add(new THREE.TorusGeometry(r,.014,3,12).rotateX(P/2),mta,x,y+h,z)})}solid(x-.27,x+.27,z-.27,z+.27,y-1,y+.9)};
 // the city's bicycle ring: a post through a hoop
-export const ring=(x,z)=>{const y=gy(x,z);far(160,()=>{cyl(.035,.035,.9,steel,x,y,z,8);sphere(.045,steel,x,y+.9,z);add(new THREE.TorusGeometry(.21,.028,7,20).rotateY(P/2),steel,x,y+.6,z)})};
+export const ring=(x,z)=>{const y=gy(x,z);far(160,()=>{cyl(.035,.035,.9,steel,x,y,z,8);ball(.045,steel,x,y+.9,z);add(new THREE.TorusGeometry(.21,.028,4,14).rotateY(P/2),steel,x,y+.6,z)})};
 // low iron guard round a tree pit against the kerb: three sides, open to the road (sx = +1 when the road is toward -x)
-export const pit=(x,z,sx)=>{const y=gy(x,z),q=(a,b,c,d)=>{const ya=gy(a,b),yb=gy(c,d);for(const h of[.12,.42])bar([a,ya+h,b],[c,yb+h,d],.012,iron,4);const n=Math.round(Math.hypot(c-a,d-b)/.3);for(let i=0;i<=n;i++){const t=i/n;bar([a+(c-a)*t,ya+(yb-ya)*t,b+(d-b)*t],[a+(c-a)*t,ya+(yb-ya)*t+.46,b+(d-b)*t],.01,iron,4)}};
+export const pit=(x,z,sx)=>{const y=gy(x,z),q=(a,b,c,d)=>{const ya=gy(a,b),yb=gy(c,d);for(const h of[.12,.42])bar([a,ya+h,b],[c,yb+h,d],.014,iron,3);const n=Math.round(Math.hypot(c-a,d-b)/.95);for(let i=0;i<=n;i++){const t=i/n;bar([a+(c-a)*t,ya+(yb-ya)*t,b+(d-b)*t],[a+(c-a)*t,ya+(yb-ya)*t+.46,b+(d-b)*t],.012,iron,3)}};
  box(1.3,.05,1.9,soil,x,y-.02,z,{noShadow:true,rx:Math.atan2(gy(x,z-.9)-gy(x,z+.9),1.8)});far(100,()=>{q(x-sx*.7,z-1,x+sx*.7,z-1);q(x-sx*.7,z+1,x+sx*.7,z+1);q(x+sx*.7,z-1,x+sx*.7,z+1)})};
 // farmers' market tent, 3 m square, with a table of crates and produce along the pavement side
-const TG=new THREE.CylinderGeometry(.04,2.13,.95,4,1,true).rotateY(P/4),AP=new THREE.SphereGeometry(.05,6,5),PU=new THREE.SphereGeometry(.16,10,7);
+const TG=new THREE.CylinderGeometry(.04,2.13,.95,4,1,true).rotateY(P/4),AP=new THREE.OctahedronGeometry(.078,0),PU=new THREE.SphereGeometry(.16,8,5);
 const FR=['#9c1f1a','#c9661a','#6f8a2a','#c9b13a','#5a1d2c'].map(c=>plain(c,.55,0)),crate=plain('#1c1d20',.8,0),cloth=plain('#b7a277',.95,0);
 export const tent=(x,z,m,k)=>{const y=gy(x,z);add(TG,m,x,y+2.72,z);for(const[a,b,w,d]of[[0,-1.5,3,.02],[0,1.5,3,.02],[-1.5,0,.02,3],[1.5,0,.02,3]])box(w,.24,d,m,x+a,y+2.02,z+b);for(const a of[-1.46,1.46])for(const b of[-1.46,1.46])box(.04,2.1,.04,canvasW,x+a,gy(x+a,z+b),z+b);
- box(.8,.04,2.7,cloth,x+.9,y+.74,z);box(.02,.55,2.7,cloth,x+1.31,y+.2,z);box(.8,.04,1.9,cloth,x-.6,y+.74,z-.3);
- far(120,()=>{for(let i=0;i<6;i++){const zz=z-1.1+i*.44,f=FR[(i+k)%5];box(.62,.16,.38,crate,x+.9,y+.78,zz);for(let a=0;a<5;a++)for(let b=0;b<3;b++)add(AP,f,x+.66+a*.12,y+.96+.02*((a+b)%2),zz-.11+b*.11)}
+ box(.8,.04,2.7,cloth,x+.9,y+.74,z);box(.02,.55,2.7,cloth,x+1.31,y+.2,z);box(.8,.04,1.9,cloth,x-.6,y+.74,z-.3);box(.02,.55,1.9,cloth,x-.2,y+.2,z-.3);box(.02,.55,1.9,cloth,x-1,y+.2,z-.3);
+ far(120,()=>{for(let i=0;i<6;i++){const zz=z-1.1+i*.44,f=FR[(i+k)%5];box(.62,.16,.38,crate,x+.9,y+.78,zz);for(let a=0;a<4;a++)for(let b=0;b<2;b++)add(AP,f,x+.68+a*.145,y+.97,zz-.08+b*.16)}
+  for(let i=0;i<4;i++)box(.5,.2,.36,[crate,FR[2],FR[(i+k)%5],crate][i],x-.6,y+.78,z-1+i*.46);
   if(k%2)for(let i=0;i<9;i++)add(PU,FR[1],x+1.55-(i%2)*.1,gy(x+1.5,z)+.12,z-1.2+i*.3,{s:[1,.78,1]});else for(let i=0;i<3;i++)box(.4,.3,.6,crate,x-.6,y+.05+(i===2?.3:0),z-.8+(i%2)*.7)});
  solid(x+.5,x+1.3,z-1.35,z+1.35,y-1,y+.9);solid(x-1,x-.2,z-1.25,z+.65,y-1,y+.8)};
 // sidewalk shed from wall x0 to kerb x1: steel posts and braces, a plank deck, green plywood parapet, lamps underneath

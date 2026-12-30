@@ -1,9 +1,9 @@
 // General Grant National Memorial (John H. Duncan, 1897): a granite block 27 m square with a Doric porch, a ring of 24 Ionic columns and a stepped
 // cone. It stands 8 degrees off the street grid. Around it: the plaza, eagles, flagpoles, the mosaic Rolling Bench and the plane trees.
 // The church is in riverside-church.js, Sakura Park in riverside-park.js, shared pieces in riverside-kit.js.
-import {THREE,add,box,cyl,inst,lines,decal,put,far,shaft,solid,addSolid,slabs,groundAt,terrain,bench,step,iron,dark,globe,range,pmat,hedgeM,scene} from '../kit.js';
+import {THREE,add,box,cyl,inst,lines,decal,put,far,solid,addSolid,slabs,groundAt,terrain,bench,step,iron,dark,globe,range,pmat,hedgeM,scene} from '../kit.js';
 import {solids} from '../city.js';
-import {F,grey,greyT,greyD,slate,bz,verd,blackI,octG,cylG,pyrG,robe,ext,parkLamps,bushes} from './riverside-kit.js';
+import {blob,F,grey,greyT,greyD,slate,bz,verd,blackI,octG,cylG,pyrG,robe,ext,parkLamps,bushes} from './riverside-kit.js';
 const PI=Math.PI,E=PI/2,CX=-360.9,CZ=-555.5,RY=.139,G=-3.3,FL=G+2.8;
 const T=F(CX,CZ,RY),P=(x,z)=>{const q=T.p(x,0,z);return[q[0],q[2]]};
 
@@ -52,20 +52,22 @@ const clearOld=()=>{const on=(x,z)=>(x===-376||x===-347)&&(z===-570.5||z===-541.
  for(const s of solids)if(s.r.length===4&&s.r[0][0]===-376&&s.r[0][1]===-570.5)s.y0=s.y1=-99};
 
 // ---- orders. L is a list of [x,z,ry] in the tomb's own frame
-const sph=new THREE.SphereGeometry(1,14,10),sph2=new THREE.SphereGeometry(1,8,6),unit=new THREE.BoxGeometry(1,1,1);
+const sph=new THREE.SphereGeometry(1,12,8),sph2=new THREE.SphereGeometry(1,8,6),unit=new THREE.BoxGeometry(1,1,1);
 const lath=(pts,s=32)=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),s);
-const doric=(L,r,h,y)=>{const Q=(yy)=>L.map(p=>{const q=T.p(p[0],0,p[1]);return[q[0],yy,q[2],RY]});const ch=r*.95;inst(shaft(r,h-ch,20),greyT,Q(y));
+// a Doric shaft: twenty shallow flutes meeting in sharp edges, slightly swelling
+const flute=(r,h)=>{const n=20,R=5,p=[],ix=[];for(let j=0;j<=R;j++){const t=j/R,q=r*(1-.17*t**1.5);for(let i=0;i<=n*3;i++){const a=i/(n*3)*2*PI,d=i%3?.92:1;p.push(Math.cos(a)*q*d,t*h,Math.sin(a)*q*d)}}const w=n*3+1;for(let j=0;j<R;j++)for(let i=0;i<n*3;i++){const a=j*w+i;ix.push(a,a+w,a+1,a+1,a+w,a+w+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);const u=g.toNonIndexed();u.computeVertexNormals();return u};
+const doric=(L,r,h,y)=>{const Q=(yy)=>L.map(p=>{const q=T.p(p[0],0,p[1]);return[q[0],yy,q[2],RY]});const ch=r*.95;inst(flute(r,h-ch),greyT,Q(y));
  inst(lath([[r*.83,0],[r*.86,.04],[r*.84,.08],[r*.9,.12],[r*1.12,r*.34],[r*1.22,r*.46],[r*1.2,r*.52],[.001,r*.52]]),greyT,Q(y+h-ch));inst(new THREE.BoxGeometry(r*2.6,r*.44,r*2.6),greyT,Q(y+h-r*.22));
  for(const p of L){const q=T.p(p[0],0,p[1]);solid(q[0]-r,q[0]+r,q[2]-r,q[2]+r,y-1,y+h)}};
 // triglyphs and wreathed metopes along one face, w wide
-const frieze=(f,w,h,y,z,n)=>{const s=w/n;far(260,()=>{for(let i=0;i<=n;i++){const x=i*s-w/2;for(const d of[-.26,0,.26])f.b(.17,h,.1,greyT,x+d,y,z+.05);f.b(.95,.12,.16,greyT,x,y+h-.12,z+.06);f.b(.85,.1,.12,greyT,x,y-.16,z+.05);if(i<n){f.g(new THREE.TorusGeometry(h*.3,h*.075,5,14),greyD,x+s/2,y+h*.5,z+.04,[1,1,1]);f.g(cylG,greyT,x+s/2,y+h*.5,z+.03,[h*.12,.08,h*.12],{rx:PI/2})}}})};
+const frieze=(f,w,h,y,z,n)=>{const s=w/n;far(260,()=>{for(let i=0;i<=n;i++){const x=i*s-w/2;for(const d of[-.26,0,.26])f.b(.17,h,.1,greyT,x+d,y,z+.05);f.b(.95,.12,.16,greyT,x,y+h-.12,z+.06);f.b(.85,.1,.12,greyT,x,y-.16,z+.05);if(i<n){f.g(new THREE.TorusGeometry(h*.3,h*.075,4,8),greyD,x+s/2,y+h*.5,z+.04,[1,1,1]);f.g(cylG,greyT,x+s/2,y+h*.5,z+.03,[h*.12,.08,h*.12],{rx:PI/2})}}})};
 const eagle=(f,x,y,z,s)=>{const m=greyT;
  f.g(sph2,greyD,x,y+.2,z,[1,.42,.85]);f.g(sph2,greyD,x+.2,y+.45,z-.1,[.72,.36,.6]);
  for(const d of[-.2,.2]){f.g(sph,m,x+d,y+.95,z-.02,[.17,.34,.2]);f.g(cylG,m,x+d,y+.66,z+.06,[.07,.3,.07])}
- f.g(sph,m,x,y+1.45,z+.02,[.42,.66,.46],{rx:-.35});f.g(sph,m,x,y+1.95,z+.26,[.25,.42,.26],{rx:.45});f.g(sph,m,x,y+2.28,z+.44,[.2,.2,.25]);f.g(pyrG,greyD,x,y+2.2,z+.74,[.17,.34,.15],{rx:PI/2+.45});
+ f.g(sph,m,x,y+1.4,z+.05,[.36,.68,.36],{rx:.42});f.g(sph,m,x,y+1.95,z+.38,[.2,.36,.22],{rx:.6});f.g(sph,m,x,y+2.2,z+.62,[.145,.13,.22]);f.g(pyrG,greyD,x,y+2.14,z+.87,[.13,.26,.12],{rx:PI/2+.55});for(const d of[-1,1])f.g(sph,m,x+d*.3,y+1.8,z+.02,[.24,.34,.2],{rz:d*.5});
  f.g(sph2,m,x,y+.8,z-.5,[.3,.6,.12],{rx:.5});
  // raised wings: three overlapping rows of feathers with a serrated edge, swept up and back
- for(const d of[-1,1])for(const[k,g]of WINGS.entries())f.g(g,k===1?greyD:m,x+d*.3,y+1.75,z-.18+k*.07,[d,1,1],{ry:d*-.45,rz:d*.05})};
+ for(const d of[-1,1])for(const[k,g]of WINGS.entries())f.g(g,k===1?greyD:m,x+d*.3,y+1.75,z-.18+k*.07,[d*1.12,1.12,1],{ry:d*-.45,rz:d*.05})};
 // wing outlines, right-hand side, root at the origin: tips fan from straight up to nearly level
 const WINGS=[[1,10],[.72,9],[.46,8]].map(([k,n])=>{const L=[[0,-.35],[.1,.35],[.35,.95*k+.2],[.6,1.35*k+.25]];for(let i=0;i<n;i++){const t=i/(n-1),a=.42+t*1.5,r=(2.55-1.35*t**.8)*k+.12,b=a+1.5/(n-1)*.5;L.push([.05+Math.sin(a)*r,.1+Math.cos(a)*r]);L.push([.05+Math.sin(b)*r*.9,.1+Math.cos(b)*r*.9])}L.push([.2,-.4]);return ext(L,[],.09)});
 
@@ -101,10 +103,10 @@ const tomb=()=>{const H=13.4;clearOld();
   eagle(T,s*10.2,G+3.5,28,1);T.solid(s*9.4-1.05,s*9.4+1.05,17,26.5,G-2,FL+.4,addSolid);T.solid(s*10.2-1.6,s*10.2+1.6,26.1,30,G-2,G+5,addSolid);far(80,()=>{T.b(.07,.07,3.6,blackI,s*9.9,FL+1,15.6);for(const z of[14,17.2])T.b(.07,1,.07,blackI,s*9.9,FL,z)})}
  T.solid(-H-.7,H+.7,-H-.7,H+.3,G-3,G+18,addSolid);
  // ---- drum: plain base, 24 smooth Ionic columns, screened windows, palmette cornice, panelled attic, stepped cone
- const D=(pts,m,s=72)=>add(lath(pts,s),m,CX,0,CZ);const b=y+21.7;
+ const D=(pts,m,s=44)=>add(lath(pts,s),m,CX,0,CZ);const b=y+21.7;
  D([[11.35,14],[11.35,17.6],[11.15,17.7],[11.15,20],[11.3,20.1],[11.3,20.55],[8,20.55],[8,29]],grey);
  {const N=24,R=10.3,h=8.1,r=.47,C=[],W=[],A=[];for(let i=0;i<N;i++){const a=RY+(i+.5)/N*2*PI;C.push([CX+R*Math.sin(a),20.55,CZ+R*Math.cos(a),a]);const c=RY+i/N*2*PI;W.push([CX+7.98*Math.sin(c),26.3,CZ+7.98*Math.cos(c),c]);A.push([CX+8.05*Math.sin(a),24.6,CZ+8.05*Math.cos(a),a])}
-  inst(lath([[r*1.5,0],[r*1.5,.16],[r*1.35,.2],[r*1.4,.32],[r*1.12,.4],[r*1.18,.5],[r,.56],[r*.98,3],[r*.85,h-.55],[r*.95,h-.5],[r*.95,h-.3],[.001,h-.3]],18),greyT,C);inst(new THREE.BoxGeometry(r*2.7,.16,r*2.4),greyT,C.map(c=>[c[0],20.55+h-.08,c[2],c[3]]));
+  inst(lath([[r*1.5,0],[r*1.5,.16],[r*1.35,.2],[r*1.4,.32],[r*1.12,.4],[r*1.18,.5],[r,.56],[r*.98,3],[r*.85,h-.55],[r*.95,h-.5],[r*.95,h-.3],[.001,h-.3]],12),greyT,C);inst(new THREE.BoxGeometry(r*2.7,.16,r*2.4),greyT,C.map(c=>[c[0],20.55+h-.08,c[2],c[3]]));
   const vol=new THREE.CylinderGeometry(.25,.25,1.05,12).rotateX(PI/2);for(const s of[-1,1])inst(vol,greyT,C.map(c=>[c[0]+s*.47*Math.cos(c[3]),20.55+h-.36,c[2]-s*.47*Math.sin(c[3]),c[3]]));inst(new THREE.BoxGeometry(1,.3,.85),greyT,C.map(c=>[c[0],20.55+h-.3,c[2],c[3]]));
   inst(new THREE.BoxGeometry(1.45,2.2,.06),dark,W);inst(new THREE.BoxGeometry(.62,8.1,.3),greyT,A);
   far(320,()=>{const bars=new THREE.BoxGeometry(.07,2.2,.1),L=[];for(const w of W)for(const d of[-.48,-.16,.16,.48])L.push([w[0]+d*Math.cos(w[3]),w[1],w[2]-d*Math.sin(w[3]),w[3]]);inst(bars,greyD,L);const hb=new THREE.BoxGeometry(1.45,.07,.1);inst(hb,greyD,W.flatMap(w=>[-.8,-.4,0,.4,.8].map(d=>[w[0]+.02*Math.sin(w[3]),w[1]+d,w[2]+.02*Math.cos(w[3]),w[3]])));inst(new THREE.BoxGeometry(.28,.45,2),greyT,C.map(c=>[CX+9.1*Math.sin(c[3]),28.4,CZ+9.1*Math.cos(c[3]),c[3]]))});
@@ -121,7 +123,7 @@ const mosaic=pmat('rvmosaic',{params:{color:'#ffffff',roughness:.45},body:`vec3 
  float r=fract(sin(dot(id,vec3(12.9,78.2,37.7)))*437.5);gAlb=p*(.6+.6*r);gR=.35+.3*r;`});
 const rolling=()=>{
  // one bench: a seat and a back that swells into arches and dips, swept along its length and bent like a ribbon
- const make=(A,B,k,side)=>{const n=30,pos=[],ix=[],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz*side,nz=ux*side;
+ const make=(A,B,k,side)=>{const n=18,pos=[],ix=[],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz*side,nz=ux*side;
   for(let i=0;i<=n;i++){const t=i/n,s=t*2*PI,e=Math.min(1,Math.sin(t*PI)*5),wob=.3*Math.sin(s*1.5+k),bh=.62+(.42+.22*Math.sin(s+k*1.7)+.2*Math.sin(s*2+k))*e,sh=.42+.05*Math.sin(s*2+k),x=A[0]+dx*t,z=A[1]+dz*t,y=terrain(x,z);
    const pr=[[.42,-.3],[.45,sh-.06],[.4,sh],[-.05,sh],[-.13,sh+.12],[-.2,bh],[-.3,bh+.05],[-.4,bh-.03],[-.44,sh],[-.42,-.3]];for(const[o,h]of pr)pos.push(x+nx*(o+wob),y+h,z+nz*(o+wob));}
   const m=10;for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=i*m+j,b=a+m;if(side>0)ix.push(a,b,a+1,a+1,b,b+1);else ix.push(a,a+1,b,a+1,b+1,b)}
@@ -138,11 +140,11 @@ const plaza=()=>{
  for(const s of[-1,1]){for(const[a,b,c,d]of[[12.8,29.3,24,29.3],[24.2,29.3,24.2,32.9],[24.2,33,31,33]])T.b(Math.max(.35,Math.abs(c-a)),.42,Math.max(.35,Math.abs(d-b)),greyT,s*(a+c)/2,G-.05,(b+d)/2);T.b(.3,.3,16,greyT,s*12.7,G-.05,21.3)}
  parkLamps([[-20,37],[20,37],[-31,44],[31,44],[-24,10],[24,10],[-24,-14],[24,-14],[-10,-24],[10,-24]].map(p=>P(...p)).concat([[W1,2],[W3,-2]].flatMap(([w,o])=>[.15,.4,.65,.9].map(t=>mid(...w,t,o)))));
  // evergreen beds on the corners of the plaza
- const B=[];for(const[a,b,n]of[[[32,36],[32,39],3],[[33,59],[46,57],8],[[-32,34],[-32,48],8],[[-16,60.5],[-29,60.5],6]])for(let i=0;i<n;i++){const p=P(a[0]+(b[0]-a[0])*i/n+rnd()*.6,a[1]+(b[1]-a[1])*i/n+rnd()*.8),r=.95+rnd()*.35,y=groundAt(...p).h;add(sph,hedgeM,p[0],y+r*.45,p[1],{s:[r,r*.75,r]});B.push([p[0],y+r*.55,p[1],r*1.08,r*.85,r*1.08,170])}bushes(B);
+ const B=[];for(const[a,b,n]of[[[32,36],[32,39],3],[[33,59],[46,57],8],[[-32,34],[-32,48],8],[[-16,60.5],[-29,60.5],6]])for(let i=0;i<n;i++){const p=P(a[0]+(b[0]-a[0])*i/n+rnd()*.6,a[1]+(b[1]-a[1])*i/n+rnd()*.8),r=.95+rnd()*.35,y=groundAt(...p).h;add(blob,hedgeM,p[0],y+r*.45,p[1],{s:[r,r*.75,r]});B.push([p[0],y+r*.55,p[1],r*1.08,r*.85,r*1.08,170])}bushes(B);
  // slatted benches down the middle walk, the Parks sign on the Drive
  for(const t of[.12,.3,.48,.66,.84])for(const o of[-2.2,2.2]){const p=mid(...W2,t,o),a=Math.atan2(W2[1][0]-W2[0][0],W2[1][1]-W2[0][1]);far(200,()=>bench(p[0],p[1],a+(o<0?-E:E)))}
  {const x=-328,z=-575,y=groundAt(x,z).h;for(const d of[-.55,.55])box(.09,2.6,.09,blackI,x,y,z+d);box(.08,.95,1.5,stoneB,x+.02,y+1.6,z);decal((c,W,H)=>{c.fillStyle='#5a2a22';c.fillRect(0,0,W,H);c.strokeStyle='#e9e2d2';c.lineWidth=6;c.strokeRect(10,10,W-20,H-20);c.fillStyle='#efe8d8';c.font='600 56px Georgia';c.fillText('MANHATTAN SITES',34,86);c.font='600 40px Georgia';['GENERAL','GRANT','NATIONAL MEMORIAL'].forEach((t,i)=>c.fillText(t,34,160+i*56))},600,380,1.5,.95,x+.07,y+2.075,z,E,{opaque:true})}
  // the round garden north of the tomb, inside its ring path
- for(let i=0;i<22;i++){const a=i/22*2*PI,r=5.4+rnd()*.5,x=-368.2+r*Math.cos(a),z=-602.4+r*Math.sin(a),y=groundAt(x,z).h;add(sph,hedgeM,x,y+.25,z,{s:[.75,.5,.75]})}};
+ for(let i=0;i<22;i++){const a=i/22*2*PI,r=5.4+rnd()*.5,x=-368.2+r*Math.cos(a),z=-602.4+r*Math.sin(a),y=groundAt(x,z).h;add(blob,hedgeM,x,y+.25,z,{s:[.75,.5,.75]})}};
 const stoneB=slate;
 export default function build(){tomb();rolling();plaza()}

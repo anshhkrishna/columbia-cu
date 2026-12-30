@@ -2,10 +2,10 @@
 // The masonry mass is the survey's own shape with its generic windows turned off (photo, below); everything carved, glazed or roofed is added here.
 // The crossing, choir and chapels are in st-john-east.js, the Close in st-john-close.js.
 import {THREE,add,box,cyl,bar,tube,sphere,solid,inst,range,far,put,decal,lines,terrain,iron,dark,step,globe} from '../kit.js';
-import {ash,pale,carve,soot,band,fresh,recess,hollow,lead,leadN,seam,bronzeD,teak,rise,og,solidG,ring,circle,face,win,spire,saint,shrine,gallery,leaves,course,parapet} from './st-john-kit.js';
+import {ash,pale,carve,soot,band,fresh,recess,hollow,lead,leadN,seam,bronzeD,teak,rise,og,solidG,ring,circle,face,win,spire,saint,shrine,gallery,leaves,course,parapet,bud} from './st-john-kit.js';
 const PI=Math.PI,T=-4.6;                                   // T: the floor at the doors
 // bays 900 m wide: no windows from the shader. The Cathedral School is dark schist with limestone trim.
-export const photo=[[/^Cathedral of Saint John the Divine/,3,[.385,.335,.25],1,0,-1,900],[/^The Cathedral School/,4,[.15,.145,.13],4,0,-1,3.4]];
+export const photo=[[/^Cathedral of Saint John the Divine/,3,[.405,.36,.275],1,0,-1,900],[/^The Cathedral School/,4,[.15,.145,.13],4,0,-1,3.4]];
 // the ground of the Close. The survey terrain falls into the cellars here, so it is set from the wall feet of the surveyed buildings.
 const lerp=(P,x)=>{let i=0;while(i<P.length-2&&P[i+1][0]<x)i++;const[a,p]=P[i],[b,q]=P[i+1];return p+(q-p)*Math.max(0,Math.min(1,(x-a)/(b-a)))};
 export const level=(()=>{const L=[],S=(x,z,y)=>L.push([x,z,x,z,+y.toFixed(2)]);
@@ -16,7 +16,7 @@ export const level=(()=>{const L=[],S=(x,z,y)=>L.push([x,z,x,z,+y.toFixed(2)]);
  return L})();
 // the broad flight up from the avenue, and the platform before the doors
 export const slabs=[{x0:159.8,x1:168.6,z0:303.4,z1:360.8,y0:-10.2,y1:T,ax:'x',steps:33},{x0:168.6,x1:176,z0:303.4,z1:360.8,y0:T}];
-export const places=[['The west front of St. John the Divine',168,332,26,'Five portals and a rose window forty feet across. The bronze doors in the middle were cast in Paris by Barbedienne, who also cast the Statue of Liberty.'],['The nave of St. John the Divine',225,332,34,'601 feet from the front doors to the last chapel. The roof ridge is 177 feet up.']];
+export const places=[['The west front of St. John the Divine',168,332,26,'Five portals and a rose window forty feet across. The bronze doors in the middle were cast in Paris by the Barbedienne foundry.'],['The nave of St. John the Divine',225,332,34,'601 feet from the front doors to the last chapel. The roof ridge is 177 feet up.']];
 export const stops=[['Cathedral steps',156,326,-1.57]];
 export function paint(g,{R,Cn,Gn,As}){R(Cn,151.5,296,160.5,372);R(Gn,159.8,303.4,176,360.8);R(As,176,285.5,264,300.5);R(Cn,160,262,176,301)}
 
@@ -29,7 +29,7 @@ function portal(F,c,w,hs,k,out,zf,zb,ei,n){F.ex(ring(out,og(w,hs,k)),zf-zb,ash,c
   for(const q of[-1,1]){const p=F.p(c+q*(w/2-(i+.4)*s),T,z1+.1);cyl(.13,.13,hs,pale,p[0],T,p[2],7);cyl(.24,.13,.35,carve,p[0],T+hs-.3,p[2],7)}}
  // moulded plinth of the splay
  for(const q of[-1,1])for(let i=0;i<n;i++)F.b(s+.25,1.5,.5,pale,c+q*(w/2-(i+.5)*s),T,zf-.35-i*dz)}
-const leavesOn=(F,c,P,z,s,m=soot)=>far(180,()=>{const L=[];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[d,e]=P[i],l=Math.hypot(d-a,e-b),n=Math.max(1,Math.round(l/s));for(let j=0;j<n;j++)L.push([...F.p(c+a+(d-a)*j/n,T+b+(e-b)*j/n,z),F.ry,s*.3,s*.3,.12])}inst(new THREE.OctahedronGeometry(1,0),m,L)});
+const leavesOn=(F,c,P,z,s,m=soot)=>far(180,()=>{const L=[];for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[d,e]=P[i],l=Math.hypot(d-a,e-b),n=Math.max(1,Math.round(l/s));for(let j=0;j<n;j++)L.push([...F.p(c+a+(d-a)*j/n,T+b+(e-b)*j/n,z),F.ry,s*.3,s*.3,.12])}inst(bud,m,L)});
 // steep gable over a portal: crockets up the slopes, coping, medallion
 function gable(F,c,hw,y0,y1,z,d){for(const s of[-1,1]){const l=Math.hypot(hw,y1-y0),a=Math.atan2(y1-y0,hw);F.g(new THREE.BoxGeometry(l+.3,.42,d+.3).rotateZ(-s*a),band,c+s*hw/2,(y0+y1)/2+.12,z+d/2);
   far(260,()=>{const n=Math.round(l/.95);for(let i=1;i<n;i++){const t=i/n;F.g(new THREE.OctahedronGeometry(1,0),soot,c+s*hw*(1-t),y0+(y1-y0)*t+.42,z+d*.8,{s:[.24,.34,.24]})}})}}
@@ -47,13 +47,13 @@ const cloth=(g,W,H)=>{g.fillStyle='#b22234';for(let i=0;i<13;i++){g.fillStyle=i%
 function westFront(){const F=face(175.4,332.3,-PI/2),U=p=>(p-523)/13.8,Y=p=>T+(836-p)*.0816; // U, Y: read off a square-on photograph
  // --- piers: [middle, width, height of the lower block, z of the wall behind]
  const P=[[-26.2,2.7,.1],[-15.1,2.6,.1],[-8,2.4,0],[8,2.4,0],[15.1,2.6,.3],[26.2,2.7,.9]];
- for(const[u,w,zb]of P){const hi=Y(604),ce=Math.abs(u)<9;F.b(w,hi-T+3,3.3,ash,u,T-3,1.65);F.b(w+.35,.8,3.5,soot,u,T-.1,1.7);F.b(w+.4,.38,3.6,soot,u,Y(768),1.75);F.b(w+.25,.3,3.5,band,u,Y(796),1.7);leaves(F,u-w/2,u+w/2,Y(790),3.4,.3);F.b(w+.3,.35,3.5,band,u,Y(668),1.7);
-  F.b(w+.4,.45,3.7,soot,u,hi-.1,1.7);leaves(F,u-w/2,u+w/2,hi-.25,3.45);
-  shrine(F,u,hi+.3,2.25,1.7,4.1,7.4,soot,u<-10);
+ for(const[u,w,zb]of P){const hi=Y(604),ce=Math.abs(u)<9,k=u>10?1.7:0;F.b(w,hi-T+3,3.3+k,ash,u,T-3,1.65+k/2);F.b(w+.35,.7,3.5+k,band,u,T-.1,1.7+k/2);F.b(w+.4,.38,3.6+k,soot,u,Y(768),1.75+k/2);F.b(w+.25,.3,3.5+k,band,u,Y(796),1.7+k/2);leaves(F,u-w/2,u+w/2,Y(790),3.4+k,.3);F.b(w+.3,.35,3.5+k,band,u,Y(668),1.7+k/2);
+  F.b(w+.4,.45,3.7+k,soot,u,hi-.1,1.7+k/2);leaves(F,u-w/2,u+w/2,hi-.25,3.45+k);if(k)F.g(new THREE.BoxGeometry(w+.2,.4,2.4).rotateX(.7),band,u,21.9,2.6);
+  shrine(F,u,hi+.3,2.25+k,1.7,4.1,7.4,soot,u<-10);
   F.b(w-.3,Y(262)-hi,1.7,ash,u,hi,.85);for(const y of[Y(505),Y(340)])F.b(w-.05,.3,1.9,band,u,y,.88);F.b(w+.25,.75,2.1,soot,u,Y(266),.95);leaves(F,u-w/2,u+w/2,Y(274),1.9);
   // small canopied niche high on the two middle piers
   if(ce){shrine(F,u,Y(385),2.05,1.15,2.7,3.6,band)}
-  const a=F.p(u-w/2,0,0),b=F.p(u+w/2,0,3.3);solid(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[2],b[2]),T-3,hi)}
+  const a=F.p(u-w/2,0,0),b=F.p(u+w/2,0,3.3+k);solid(Math.min(a[0],b[0]),Math.max(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[2],b[2]),T-3,hi)}
  // --- middle portal
  {const w=12.6,k=.85,hs=8.0,top=hs+rise(w,k),hw=6.8,yb=Y(668)-T,ya=Y(518)-T;portal(F,0,w,hs,k,[[-hw,0],[-hw,yb],[-6.6,yb],[0,ya],[6.6,yb],[hw,yb],[hw,0]],3.05,.2,2.1,6);gable(F,0,6.9,T+yb,T+ya,2.7,.5);
   const iw=w-4.2,ih=og(w,hs,k,-2.1);F.ex(ih,.3,pale,0,T,.1);
@@ -87,20 +87,20 @@ function westFront(){const F=face(175.4,332.3,-PI/2),U=p=>(p-523)/13.8,Y=p=>T+(8
   far(300,()=>{for(const s of[-1,1]){const q=ring(og(w,hs,.8,.3),og(w,hs,.8));star(F,s*4.75,Y(316),1.05,1.42)}});leavesTop(F,og(w,hs,.8,.15).slice(1,-1),y0,1.64)}
  gallery(F,-6.7,6.7,Y(605),4.6,.1,6);course(F,-6.8,6.8,Y(540),.1,.5);F.b(13.4,.5,2.8,band,0,Y(609),1.4);
  // --- tower bays: gabled portals with two doors, gallery, lancets
- for(const s of[-1,1]){const c=s*20.65,zb=s>0?.9:.1,w=8.6,k=.8,hs=7.6,hw=4.35,yb=Y(668)-T,ya=Y(583)-T;portal(F,c,w,hs,k,[[-hw,0],[-hw,yb],[0,ya],[hw,yb],[hw,0]],2.9,zb,1.5,4);gable(F,c,4.5,T+yb,T+ya,2.5,.5);F.ex(og(w,hs,k,-1.5),.25,pale,c,T,zb);
-  star(F,c,Y(628),.7,2.93);{const t=Y(583);F.b(.8,.9,.8,soot,c,t-.1,2.7);saint(...F.p(c,t+.8,2.7),2.2,s<0?soot:pale,F.ry)}
+ for(const s of[-1,1]){const c=s*20.65,zb=s>0?.9:.1,dz=s>0?1:0,w=8.6,k=.8,hs=7.6,hw=4.35,yb=Y(668)-T,ya=Y(583)-T;portal(F,c,w,hs,k,[[-hw,0],[-hw,yb],[0,ya],[hw,yb],[hw,0]],2.9+dz,zb,1.5,4);gable(F,c,4.5,T+yb,T+ya,2.5+dz,.5);F.ex(og(w,hs,k,-1.5),.25,pale,c,T,zb);
+  star(F,c,Y(628),.7,2.93+dz);{const t=Y(583);F.b(.8,.9,.8,soot,c,t-.1,2.7+dz);saint(...F.p(c,t+.8,2.7+dz),2.2,s<0?soot:pale,F.ry)}
   const ry=Y(706);F.g(new THREE.CircleGeometry(1.35,20),hollow,c,ry,zb+.28);F.g(new THREE.TorusGeometry(1.4,.17,5,22),carve,c,ry,zb+.36);for(let i=0;i<6;i++){const a=i*PI/3;F.g(new THREE.TorusGeometry(.4,.07,4,10),pale,c+Math.cos(a)*.85,ry+Math.sin(a)*.85,zb+.36)}
   for(const q of[-1,1]){const x=c+q*1.35;F.ex(ring(og(2.2,5.3,.8,.22),og(2.2,5.3,.8)),.5,carve,x,T,zb+.2);F.fl(og(2.2,5.3,.8),recess,x,T,zb+.27);F.b(2,4.7,.14,teak,x,T+.05,zb+.36);F.b(2.2,.5,.25,pale,x,T+4.75,zb+.4);far(140,()=>{F.b(.06,4.7,.05,dark,x,T,zb+.46);for(const y of[.8,2.2,3.6])for(const e of[-.5,.5])F.b(.8,.09,.05,iron,x+e,T+y,zb+.45);saint(...F.p(x,T+5.3,zb+.4),1.3,pale,F.ry)});
    // figures carved on the north; the south portal still has its uncut blocks
-   for(let i=0;i<3;i++){const p=F.p(c+q*(4.05-i*.4),T+2.2,2.55-i*.45);if(s<0)saint(...p,2.4,pale,F.ry-q*.6);else F.b(.5,2,.45,pale,c+q*(4.05-i*.4),T+2.5,2.5-i*.45);F.b(.42,.6,.42,carve,c+q*(4.05-i*.4),T+1.6,2.5-i*.45)}}
+   for(let i=0;i<3;i++){const p=F.p(c+q*(4.05-i*.4),T+2.2,2.55+dz-i*.45);if(s<0)saint(...p,2.4,pale,F.ry-q*.6);else F.b(.5,2,.45,pale,c+q*(4.05-i*.4),T+2.5,2.5+dz-i*.45);F.b(.42,.6,.42,carve,c+q*(4.05-i*.4),T+1.6,2.5+dz-i*.45)}}
   F.b(.5,5.6,.5,pale,c,T,zb+.5);F.b(.75,1.4,.75,pale,c,T,zb+.55);saint(...F.p(c,T+2.6,zb+.95),1.9,pale,F.ry);
-  F.b(9.4,.5,2.7-zb,band,c,Y(609),(2.7+zb)/2);gallery(F,c-4.6,c+4.6,Y(605),4.6,zb,5);course(F,c-4.6,c+4.6,Y(540),zb,.5);towerStage(F,zb,c,s>0)}
+  F.b(9.4,.5,2.7+dz-zb,band,c,Y(609),(2.7+dz+zb)/2);gallery(F,c-4.6,c+4.6,Y(605),4.6,zb,5);course(F,c-4.6,c+4.6,Y(540),zb,.5);towerStage(F,zb,c,s>0)}
  // --- cornice along the top, and the stepped gable of the nave behind it
  for(const[a,b,z]of[[-24.9,-16.4,.1],[-13.8,13.8,1],[16.4,24.9,.9]]){F.b(b-a,1.2,.7,ash,(a+b)/2,Y(282),z);course(F,a,b,Y(274),z,.55,soot)}
  {const G=face(177.45,332.4,-PI/2),y0=40.8,st=[[-9.6,0],[-9.6,2.1]];for(let i=0;i<5;i++){const x=-9.6+i*.95,y=2.1+i*.95;st.push([x+.0,y],[x+.95,y+.0],[x+.95,y+.95])}st.push([-4.85,7]);for(let i=0;i<0;i++);const pr=[[-9.7,0],[-9.7,1.6]];for(let i=0;i<8;i++){const x=-9.7+i*.72,y=1.6+i*.78;pr.push([x+.72,y],[x+.72,y+.78])}pr.push([-3.9,8.0],[0,11.6]);const full=[...pr,...pr.slice(0,-1).reverse().map(p=>[-p[0],p[1]])];G.ex(full,.75,ash,0,y0,.05);
   for(const x of[-1.35,1.35])win(G,x,y0+2.3,.6,2.2,{type:1,e:.15,d:.25,z:.8});G.b(11,.25,.3,band,0,y0+5.4,.9);star(G,0,y0+9.2,.8,.82)}}
-const leavesRound=(F,y,r)=>far(260,()=>{const L=[];for(let i=0;i<72;i++){const a=i*PI/36;L.push([...F.p(Math.cos(a)*r,y+Math.sin(a)*r,.62),F.ry,.15,.15,.12])}inst(new THREE.OctahedronGeometry(1,0),soot,L)});
-const leavesTop=(F,P,y,z)=>far(260,()=>{const L=[];for(let i=2;i<P.length-1;i++){const[a,b]=P[i-1],[d,e]=P[i],n=Math.round(Math.hypot(d-a,e-b)/.5);for(let j=0;j<n;j++)L.push([...F.p(a+(d-a)*j/n,y+b+(e-b)*j/n,z),F.ry,.16,.16,.12])}inst(new THREE.OctahedronGeometry(1,0),soot,L)});
+const leavesRound=(F,y,r)=>far(260,()=>{const L=[];for(let i=0;i<72;i++){const a=i*PI/36;L.push([...F.p(Math.cos(a)*r,y+Math.sin(a)*r,.62),F.ry,.15,.15,.12])}inst(bud,soot,L)});
+const leavesTop=(F,P,y,z)=>far(260,()=>{const L=[];for(let i=2;i<P.length-1;i++){const[a,b]=P[i-1],[d,e]=P[i],n=Math.round(Math.hypot(d-a,e-b)/.5);for(let j=0;j<n;j++)L.push([...F.p(a+(d-a)*j/n,y+b+(e-b)*j/n,z),F.ry,.16,.16,.12])}inst(bud,soot,L)});
 // six-pointed star carved in a roundel; lit = glazed
 const star=(F,x,y,r,z,lit)=>{F.g(new THREE.CircleGeometry(r*.62,12),lit?lead:hollow,x,y,z+.05);const P=[];for(let i=0;i<12;i++){const a=PI/2+i*PI/6,q=i%2?r*.72:r*1.15;P.push([Math.cos(a)*q,Math.sin(a)*q])}F.ex(P,.16,carve,x,y,z,[circle(r*.5,12)]);};
 
@@ -109,8 +109,6 @@ function towers(){for(const[F,z,so]of[[face(183.4,362.15,0),0,1],[face(183.0,304
   course(F,-4.4,4.4,14.6,z,.45);gallery(F,-4.3,4.3,14.9,4.4,z,4);course(F,-4.4,4.4,19.7,z,.45);towerStage(F,z,c,so);win(F,0,-.5,5.2,12.4,{k:.9,z,d:.6});course(F,-4.4,4.4,40.4,z,.5,soot);F.b(9.4,1,.5,soot,0,T-.6,z+.25);
   for(const s of[-1,1]){F.b(2.4,20,2.6,ash,s*5.6,T-6,z+1.3);F.b(2.6,.4,2.9,soot,s*5.6,14,z+1.4);shrine(F,s*5.6,14.4,z+1.5,1.6,3.9,7,soot,1);F.b(2.7,.35,2.9,soot,s*5.6,T+5.4,z+1.35);F.b(2.7,.5,2.8,soot,s*5.6,40.7,z+.6)}
   const a=F.p(-6.8,0,0),b=F.p(6.8,0,2.6);solid(a[0]<b[0]?a[0]:b[0],a[0]<b[0]?b[0]:a[0],Math.min(a[2],b[2]),Math.max(a[2],b[2]),-14,14)}
- // corner pinnacles where the front turns
- for(const z of[303.2,362.8])spire(172.6,15,z,1.3,6.5);
  // east faces, above the nave aisles
  for(const[z,so]of[[353.2,1],[311.5,0]]){const F=face(189.6,z,PI/2);course(F,-3.6,3.6,35.6,.05,.3);course(F,-4,4,40.4,.05,.45,soot);for(const s of[-1,1])win(F,s*1.7,26.6,.7,4.4,{type:1,e:.2,d:.3,z:.05})}
  // south tower above the cornice: twin belfry openings under gables, then the stumps where work stopped in 1992
@@ -125,9 +123,10 @@ function towers(){for(const[F,z,so]of[[face(183.4,362.15,0),0,1],[face(183.0,304
 const stoneRoof=seam;
 
 // ---- the nave: eight narrow bays a side in four pairs. Chapel windows below, clerestory above, flying buttresses with spires between
-function nave(){const E=[[189.8,196.4],[197.8,204],[208,214.7],[216.1,222.4],[226.3,232.9],[234.2,240.7],[244.6,251.2]],major=[205.9,224.4,242.5],minor=[197.1,215.4,233.5,252];
- for(const s of[1,-1]){const zc=s>0?354.35:309.75,zu=s>0?348.5:317.2,ry=s>0?0:PI,C=face(220,zc,ry),K=face(220,zu,ry),R=face(220,s>0?341.7:323.35,ry),lx=x=>s>0?x-220:220-x;
-  E.forEach(([a,b],i)=>{const c=lx((a+b)/2),w=b-a,x0=c-w/2,x1=c+w/2;
+function nave(){const zC=(s,x)=>s>0?354.61-(x-190)*.0112:310.21-(x-190)*.0115,zK=(s,x)=>s>0?348.63-(x-192)*.009:317.46-(x-192)*.009;
+ const E=[[189.8,196.4],[197.8,204],[208,214.7],[216.1,222.4],[226.3,232.9],[234.2,240.7],[244.6,251.2]],major=[205.9,224.4,242.5],minor=[197.1,215.4,233.5,252];
+ for(const s of[1,-1]){const ry=s>0?0:PI,R=face(220,s>0?341.7:323.35,ry),lx=x=>s>0?x-220:220-x;
+  E.forEach(([a,b],i)=>{const C=face(220,zC(s,(a+b)/2)+s*.075,ry),K=face(220,zK(s,(a+b)/2)+s*.075,ry),c=lx((a+b)/2),w=b-a,x0=c-w/2,x1=c+w/2;
    if(!(s>0&&i===0))win(C,c,i===6?-1.5:.2,w*.66,i===6?12:10.6,{k:.85,d:.7,e:.32});
    else win(C,c,.2,w*.55,10.6,{k:.85,d:.7,e:.3});
    course(C,x0,x1,13.1,0,.4);parapet(C,x0,x1,13.75,.05,1.2);C.b(w,.5,.4,soot,c,-4.8,.2);far(300,()=>{C.fl(og(1.5,1.2,.8),hollow,c,-7.6,.04);C.ex(ring(og(1.5,1.2,.8,.2),og(1.5,1.2,.8)),.25,pale,c,-7.6,0)});
@@ -136,7 +135,7 @@ function nave(){const E=[[189.8,196.4],[197.8,204],[208,214.7],[216.1,222.4],[22
    // gabled dormer behind the parapet
    {const zz=s>0?339.6:325.4,yy=43.4;add(solidG([[-.75,0],[.75,0],[.75,1],[0,2.1],[-.75,1]],1.8),leadN,(a+b)/2,yy,s>0?zz:zz-1.8+0,{});}});
   // buttress fronts: set-offs, gabled caps, spires
-  for(const x of[...major.map(v=>[v,3.7,1]),...minor.map(v=>[v,1.25,0])]){const[c,w,M]=x,u=lx(c);for(const[y,d]of[[5.6,.3],[13.3,.35],[22.5,.2]])C.b(w+.2,.32,d+.6,band,u,y,-.2);C.b(w+.25,1.4,.5,soot,u,-5,.1);
+  for(const x of[...major.map(v=>[v,3.7,1]),...minor.map(v=>[v,1.25,0])]){const[c,w,M]=x,u=lx(c),C=face(220,zC(s,c),ry),K=face(220,zK(s,c),ry);for(const[y,d]of[[5.6,.3],[13.3,.35],[22.5,.2]])C.b(w+.2,.32,d+.6,band,u,y,-.2);C.b(w+.25,1.4,.5,soot,u,-5,.1);
    for(const q of M?[-1.5,1.5]:[0]){const cw=M?.85:1.25;C.g(solidG([[-cw/2-.12,0],[cw/2+.12,0],[0,1.9]],4.2),band,u+q,32.4,-3.9);far(300,()=>spire(...C.p(u+q,34.2,-.1),.35,.9));
     const g=1.9;K.g(solidG([[-cw/2-.12,0],[cw/2+.12,0],[0,1.7]],5),band,u+q,38.9,-4.7);
     // carved gablet and niche on the face of each buttress
@@ -151,5 +150,5 @@ function nave(){const E=[[189.8,196.4],[197.8,204],[208,214.7],[216.1,222.4],[22
 // ---- rails on the steps, lamps by the doors, the notice boards
 function steps(){const R=[307,316.6,323.6,341,348,357.4];far(220,()=>{for(const z of R){const y=x=>T+(x-168.6)*(10.2+T)/8.8;const x0=(()=>{let x=167.6;while(x>160.4&&y(x)>terrain(x,z)+.1)x-=.4;return x})();if(167.8-x0<1)continue;for(const s of[-.32,.32]){tube([[x0-.3,y(x0)+.92,z+s],[x0,y(x0)+1,z+s],[168.4,y(168.4)+1,z+s],[168.8,T+1,z+s]],.028,dkRail,6);for(let x=x0;x<168.7;x+=1.7)cyl(.03,.03,1,vPost,x,y(x),z+s,6)}}});
  far(200,()=>{for(const z of[317.2,347.4]){box(.1,1.5,1.1,dark,171.98,T+1.6,z);lines(['CATHEDRAL','CHURCH OF','SAINT JOHN','THE DIVINE'],1,1.35,171.92,T+2.35,z,-PI/2,260,{color:'#efe9da',shade:'#0000'})}})}
-const dkRail=iron,vPost=stoneV();function stoneV(){return bronzeD}
+const dkRail=iron,vPost=bronzeD;
 export default function build(){westFront();towers();nave();steps()}

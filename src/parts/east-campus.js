@@ -1,5 +1,5 @@
 // East of Amsterdam. Survey roof lines, the bridge and the two courts measured against the 2024 ortho.
-import {THREE,scene,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,entab,lines,rail,fence,lamps,hedge,far,fblock,lime,gran,smooth,step,brick,glass,dkb,copper,bronze,iron,dark,wood,globe,alu,concrete,hedgeM,bluestone,stone,plain,groundAt,pmat,water} from '../kit.js';
+import {THREE,scene,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,entab,lines,rail,fence,lamps,hedge,far,fblock,lime,gran,smooth,step,brick,glass,dkb,copper,bronze,iron,dark,wood,globe,alu,concrete,hedgeM,bluestone,stone,plain,groundAt,pmat,water,slabs as GS} from '../kit.js';
 import {solids} from '../city.js';
 const P=Math.PI,W=-P/2,E=P/2,B=4.3,C=6.43;
 const fin=stone(3,'#d2cbba',{k:.5,bump:.2,flood:.09}),conc=stone(3,'#9d9888',{k:.65,bump:.45,flood:.04}),blade=stone(3,'#b4aa98',{k:.5,bump:.3,flood:.05}),cas=stone(1,'#bdb2a0',{scale:.6,k:.4,bump:.25,flood:.12}),cas2=stone(3,'#b1a592',{k:.5,bump:.2,flood:.12}),tilr=stone(0,'#6e4a3b',{scale:.9,k:.7,bump:.9}),pink=stone(5,'#93806f',{scale:.16,k:.4,bump:.3}),slate=plain('#45525c',.37,.32),zinc=plain('#989da0',.48,.52),sea=pmat('ec-sea',{params:{color:'#5f7f7a',roughness:.16,metalness:.3},body:'gE=vec3(.75,.95,.8)*uNight*(.1+.16*vn(floor(vec2(vWP.x+vWP.z,vWP.y)*vec2(.25,.27))*3.7));'}),joint=plain('#4a3f36',.9),seaL=plain('#86a19a',.2,.15),shade=plain('#94a6a6',.68),clay=stone(0,'#6f483d',{scale:.42}),soil=plain('#3f3329'),leaf=stone(7,'#395124',{scale:.9,k:.9,bump:1.2});
@@ -15,12 +15,14 @@ const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]],blk=(a,b,c,d,y,t,m)=>box(b-a,t-y
 export const photo=[[/School of International/,2,[.33,.31,.265],14,0,-1,1.66]];
 export const drop=[[185,-30],/^Jerome Greene Hall$/,/^Casa Italiana$/,/^Faculty House$/,/^President's House$/];
 export const slabs=[
- S(128,158.75,-38,-29.2,B,B,0,'z',{bridge:1}),S(158.75,162,-38,-29.2,B),
+ S(128,158.75,-38,-29.2,B,B,0,'z',{bridge:1,look:1}),S(158.75,162,-38,-29.2,B),
  S(162,165,-75.2,-29.2,B),S(165,168,-38.9,-29.2,B,5.58,8,'x'),S(168,172,-38.9,-29.2,5.58),
  S(154.12,158.7,-83.33,-75.2,B,C,13,'x'),S(158.7,171.2,-83.33,-75.2,C,C,0,'x',{look:1}),
  S(155,158.55,-29.2,-19.4,B,-1.18,32),
  S(171.88,218.65,-75.2,-30.5,C,C,0,'x',{look:1})
 ];
+// the deck is modelled in revson(): the plain bridge slab in ground.js is kept for walking on, not drawn
+for(const s of GS)if(s.bridge&&s.x0===128&&s.z0===-84)s.look=1;
 export const level=[[290,-135,300,-65,-1.32],[290,-60,300,-35,-1.56],[290,-30,300,-5,-1.94],[275,0,300,20,-2.9],[280,25,300,60,-3.7],
  [160,-115,165,-95,.33],[160,-25,165,-15,-1.1]];
 export function paint(g,{R,Br,Gn,Gs,Cn,As,Wt}){
@@ -137,16 +139,16 @@ function glassRail(x0,z0,x1,z1,y){
  for(let i=0;i<=n;i++)for(const k of i===0?[.05]:i===n?[-.05]:[-.12,.12])b(.05,1.02,.06,iron,i*s-len/2+k,0);
  for(let i=0;i<n;i++)b(s-.46,.6,.016,sheet,(i+.5)*s-len/2,.2);
  solid(Math.min(x0,x1)-.08,Math.max(x0,x1)+.08,Math.min(z0,z1)-.08,Math.max(z0,z1)+.08,y-.4,y+1.05)}
-const redpave=stone(0,'#7d4a40',{scale:.62,k:.75,bump:.7}),band=stone(5,'#b9ab95',{scale:.3,k:.4,bump:.3}),blades=plain('#5c7a31',.9),
+const redpave=stone(0,'#7d4a40',{scale:1.1,k:.75,bump:.7}),band=stone(5,'#b9ab95',{scale:.3,k:.4,bump:.3}),blades=plain('#4d6b28',.9),
  bin=(x,z,y)=>{cyl(.31,.28,.84,iron,x,y,z,16);cyl(.34,.33,.07,dkb,x,y+.84,z,16);cyl(.2,.2,.02,dark,x,y+.91,z,14);solid(x-.3,x+.3,z-.3,z+.3,y-.2,y+.9)};
 function revson(){
  // deck surface: red brick squares between pale stone bands
- blk(128,154.92,-84,-29.2,B-.02,B+.02,redpave);
+ blk(128,158.75,-84,-29.2,3.3,B-.05,conc);blk(128,154.92,-84,-29.2,B-.06,B,redpave);blk(154.92,162,-75.2,-29.2,B-.06,B-.004,redpave);
  for(const x of[129.86,137.15,147.15,153.5])blk(x,x+.52,-84,-29.2,B,B+.032,band);
  for(const z of[-83.6,-77.5,-67.4,-57.4,-47.4,-37.4,-30])blk(128,153.5,z,z+.46,B,B+.03,band);
  // lawn in a low double kerb
  blk(138.3,146.4,-76.4,-38.1,B,B+.14,grass);
- {const L=[];for(let i=0;i<7000;i++){const a=i*.754877%1,b=i*.569840%1;L.push([138.6+a*7.5,B+.17,-76+b*37.6,i*2.4,1,.6+.8*(i*.381%1),1])}far(38,()=>{const o=inst(new THREE.ConeGeometry(.011,.09,3,1,true),blades,L);o.castShadow=false})}
+ {const L=[];for(let i=0;i<7000;i++){const a=i*.754877%1,b=i*.569840%1;L.push([138.6+a*7.5,B+.155,-76+b*37.6,i*2.4,1,.6+.8*(i*.381%1),1])}far(38,()=>{const o=inst(new THREE.ConeGeometry(.012,.05,3,1,true),blades,L);o.castShadow=false})}
  for(const x of[137.9,146.8]){box(.86,.2,39.3,step,x,B,-57.25);box(.5,.3,38.6,step,x+(x<140?.18:-.18),B,-57.25);solid(x-.43,x+.43,-76.9,-37.6,B-.3,B+.3)}
  for(const z of[-76.75,-37.75]){box(9.7,.2,.86,step,142.35,B,z);box(8.9,.3,.5,step,142.35,B,z+(z<-60?.18:-.18));solid(138,146.7,z-.43,z+.43,B-.3,B+.3)}
  // parapets on both street sides and along Philosophy Hall, open where the two link bridges join
@@ -195,8 +197,9 @@ function landing(){
  blk(204,216.4,-75.45,-75.05,C,C+.9,conc);solid(204,216.4,-75.45,-75.05,C,C+.9)}
 // These two survey envelopes cross 118th. Keep their roofs and the original northern
 // portions of their colliders, breaking out only the accessible podiums on this side.
+slabs.push(S(218.65,223.7,-75.2,-69.2,C,C,0,'z',{look:1}),S(222.6,225.5,-70.3,-67.4,C,C,0,'z',{look:1}));
 const court=[[158.7,171.2,-83.33,-75.2],[159.9,171.2,-87.32,-83.33],[171.2,242.63,-125.05,-75.2],[227.6,242.63,-134.9,-125.05]],
- pavers=stone(0,'#7d5a4e',{scale:.62,k:.7,bump:.6}),grass=stone(7,'#5c732e',{scale:.48,k:.9,bump:.72});
+ pavers=stone(0,'#7d5a4e',{scale:1.1,k:.7,bump:.6}),grass=stone(7,'#5c732e',{scale:.48,k:.9,bump:.72});
 slabs.push(...court.slice(1).map(a=>S(...a,C,C,0,'z',{look:1})),
  S(190.36,208.25,-119.84,-117.1,7.11),S(190.36,208.25,-117.1,-115.55,7.11,C,4),
  S(257.32,277,-134.66,-84.31,8.04,8.04,0,'z',{look:1}));
