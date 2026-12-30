@@ -17,6 +17,8 @@ export const lime=stone(1,'#b5a78e',{flood:.12,k:.5,bump:.4}),gran=stone(5,'#b3a
  globe=pmat('globe',{params:{color:'#e9e4d6',roughness:.35},body:'gE=vec3(1.,.74,.42)*uNight*3.2;'}),alu=plain('#c8ccd0',.3,.8,'alu'),concrete=stone(3,'#a8a297',{k:.6,bump:.5}),hedgeM=stone(7,'#59682c',{scale:.9,k:.9,bump:1.2}),bluestone=stone(5,'#6f7478',{scale:.3,k:.5,bump:.3});
 
 // ---- batching
+// Lite mode (phones, small machines): close-up detail, everything that would vanish by 140 m anyway, is never built
+let LITE=false;export const setLite=v=>{LITE=!!v};
 export let scene=null;let cur=null,curFar=Infinity;const lod=[];export const stats={};
 const CELL=64,BIG=256,FOLD=3000;
 // the scene root never moves: without this three.js re-multiplies every object's world matrix on every render of every pass
@@ -66,6 +68,7 @@ export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S
   scene.remove(o);const k=lod.findIndex(l=>l.o===o);if(k>=0)lod.splice(k,1);o.dispose();c.inst--;folded++}
  for(const e of E)e.f=FB(sized(e.f,rad(e.g,e.mx)));
  for(const o of c.insts)if(o.parent===scene&&o.count){o.getMatrixAt(0,m4);const f0=o.userData.far??Infinity,f=FB(sized(f0,rad(o.geometry,m4)));if(f<f0){o.userData.far=f;const l=lod.find(l=>l.o===o);if(l){l.f=f;if(f<=SH)o.castShadow=false}else track(o,f)}}
+ if(LITE){let w=0;for(const e of E)if(e.f>140)E[w++]=e;E.length=w;for(const o of c.insts)if(o.parent===scene&&(o.userData.far??Infinity)<=140){scene.remove(o);const k=lod.findIndex(l=>l.o===o);if(k>=0)lod.splice(k,1);c.inst--}}
  const F=new Map(),B=new Map(),fm=m=>{let f=F.get(m);if(f===undefined)F.set(m,f=fam(m));return f};
  for(const e of E){const f=fm(e.m);e.row=-1;if(f){col.copy(e.m.color);if(e.ic)col.multiply(e.ic);e.row=krow(col,f.S,f.R)}
   e.fb=FB(e.f);e.k0=(e.row>=0?'U'+f.v:sg(e.m))+'|'+e.fb+'|'+(e.sh?1:0);let b=B.get(e.k0);if(!b)B.set(e.k0,b=[1e9,1e9]);if(e.x<b[0])b[0]=e.x;if(e.z<b[1])b[1]=e.z}

@@ -1,7 +1,8 @@
 // The hand-built landmarks now live in src/parts/, one file per place (low.js, butler.js, barnard-hall.js ...).
 // This file only starts them. See src/parts/README.md.
-import {loadParts,buildParts} from './parts/index.js';
-export {loadParts};
+import {loadParts as load,buildParts} from './parts/index.js';import {setLite} from './kit.js';
+// lite: build the places without their close-up detail
+export const loadParts=lite=>{setLite(lite);return load()};
 // builds every part; returns a function to call each frame (it hides far-off detail)
 export function buildLandmarks(scene,cam){const up=buildParts(scene);return cam?()=>up(cam):up}
 // where the lift to the top of Riverside Church's tower lets you out

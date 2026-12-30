@@ -52,6 +52,8 @@ Parts paint in file-name order, after the built-in ground. Paint only inside you
 - Reuse the materials the kit exports. Make a new one (`stone`, `plain`, `pmat`) once at the top of the file, never inside a loop.
 - `stone(...)` and `plain(...)` materials are free: however many colours and settings you use, they are all drawn as one material. A `pmat(...)` with its own shader code is not, and each one costs the renderer a material switch every frame, so write one only for something the stone shader cannot do (glass, water, a lit sign).
 - A piece smaller than 2 m is also hidden by its size (about 300 times its radius), whatever `far` says, and detail drawn only within 140 m casts no shadow.
+- In Lite mode (phones and small machines, or `?quality=lite`) that same close-up detail, everything drawn only within 140 m, is never built at all. Anything a place needs in order to read from a distance must be bigger than about half a metre or carry a `far` above 140.
+- Never move a merged piece after `end()`; the scene root and the merged meshes do not recompute their matrices each frame.
 - `lines`, `sign` and `decal` each make a texture. Use them for real inscriptions and signs, not for texture.
 - Things the player should bump into need `solid(...)` or `addSolid(outline, y0, y1)`. `fring` and `fblock` do it for you. Leave doorways you want people to walk through open.
 
