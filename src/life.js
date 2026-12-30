@@ -1,4 +1,5 @@
 // Everyday campus life: which people are where, and what they are doing.
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {AV} from './crowd.js';import {slabs} from './ground.js';import {makeMoments} from './moments.js';
 export function populate(c){
  const {crowd:A,T,scene,groundAt,solidAt,tick,P,coarse,stone,plain,pmat,U,lerp}=c;let sd=4242;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,pick=a=>a[rnd()*a.length|0],HU=[0,0,0,0,.5,-.5,1.2,2.2,3.4,4.2,-1.1];c.rnd=rnd;c.pick=pick;
@@ -67,7 +68,7 @@ export function populate(c){
  for(let k=0;k<6*K;k++)put({x:40+(k%3)*1.8,y:.4,z:-27+(k/3|0)*1.8,ry:Math.PI,clip:pick(['dance1','dance2']),ph:0,sp:1});
  // ---- walkers
  const R0=[[[-108,6],[128,6],3],[[-95,-7],[128,-7],2.2],[[-95,18.5],[126,18.5],2.2],[[2.4,26],[2.4,108],1.6],[[16,108],[16,26],1.6],[[-38,28],[-38,160],2],[[56.5,160],[56.5,28],2],[[10,9],[10,-9],[-3,-18],[-3,-36],[-3,-55],[-3,-64],2],[[10,9],[22,-18],[22,-36],[22,-55],[22,-63],2],[[-36,-55],[58,-55],2],[[-37,-56],[-37,-142],[55,-142],[55,-57],2],[[-114,-290],[-114,400],2],[[133,400],[133,-290],2],[[150.5,-290],[150.5,270],1.6],[[-148,-290],[-148,300],1.6],[[-30,-22],[46,-30],4],[[-40,-33],[56,-22],4],[[-56,-166],[-56,-112],[-38,-112],1.5],[[-40,-166],[60,-166],1.5],[[88,-168],[88,-116],1.5],[[64,48],[106,48],1.5],[[-70,45],[-42,45],1.5],[[60,110],[104,110],1.5],[[130,-60],[160,-60],3],[[-5,24],[-5,18],2],[[0,104],[22,104],3],[[-12,-40],[-12,-50],1],[[-160,-280],[-160,-30],3],[[170,324],[134,324],3]];
- const RT=R0.map(a=>{const r=a.slice(0,-1),w=a[a.length-1];let len=0;const sg=r.slice(1).map((b,k)=>{const l=Math.hypot(b[0]-r[k][0],b[1]-r[k][1]);len+=l;return l});return{r,sg,len,w}});const tot=RT.reduce((s,r)=>s+r.len,0);
+ const route=a=>{const r=a.slice(0,-1),w=a[a.length-1];let len=0;const sg=r.slice(1).map((b,k)=>{const l=Math.hypot(b[0]-r[k][0],b[1]-r[k][1]);len+=l;return l});return{r,sg,len,w}},RT=R0.map(route);const tot=RT.reduce((s,r)=>s+r.len,0);
  const at=(r,t)=>{let k=0,u=t;while(k<r.sg.length-1&&u>r.sg[k])u-=r.sg[k++];const a=r.r[k],b=r.r[k+1],f=u/r.sg[k];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,(b[0]-a[0])/r.sg[k],(b[1]-a[1])/r.sg[k]]};
  const W=[];const NW=coarse?70:330;for(let i=0;i<NW;i++){let q=rnd()*tot,r=RT[0];for(const e of RT){if(q<e.len){r=e;break}q-=e.len}const run=rnd()<.035,s=run?3:1.1+rnd()*.5,m=rnd();const a=put({x:0,y:0,z:0,clip:run?'run':'walk',sp:run?.95:s/1.3,pr:m<.5?[packBack]:m<.6?[['cup',.26,1.0,-.2]]:[]});W.push({a,R:r,t:rnd()*r.len,s,d:rnd()<.5?-1:1,o:(rnd()-.5)*2*r.w,y:null,f:0,av:0});
   if(rnd()<.28&&i<NW-1){const w=W[W.length-1];const a2=put({x:0,y:0,z:0,clip:'walk',sp:s/1.3,pr:rnd()<.5?[packBack]:[]});W.push({...w,a:a2,o:w.o+.75,y:null});i++}}
@@ -102,4 +103,84 @@ export function populate(c){
   flag(-39.5,18.2,-15,g=>{for(let i=0;i<13;i++){g.fillStyle=i%2?'#f2efe8':'#a8202c';g.fillRect(0,i*220/13,380,220/13+1)}g.fillStyle='#22305e';g.fillRect(0,0,152,118);g.fillStyle='#fff';for(let r=0;r<9;r++)for(let k=0;k<(r%2?5:6);k++){g.beginPath();g.arc(14+k*25+(r%2?12:0),9+r*12.5,3.4,0,7);g.fill()}});flag(56.5,18.2,-15,g=>{g.fillStyle='#8fb8de';g.fillRect(0,0,380,220);g.fillStyle='#f4f6f8';g.font='700 64px Georgia';g.textAlign='center';g.fillText('COLUMBIA',190,132)})}
  // ---- food carts and vendors
  {const cart=(x,z,ry)=>{const y=groundAt(x,z).h,g=new G.Group();const st=plain('#b9bcbf',.28,.85,'ct'),aw=pmat('aw',{params:{color:'#fff'},body:'gAlb=mix(vec3(.75,.16,.08),vec3(.85,.7,.15),step(.5,fract((vWP.z+vWP.x)*1.6)));'}),gl=plain('#1a2024',.1,0,'cg2'),si=pmat('csg',{params:{color:'#c9a227'},body:'gE=gAlb*(.15+uNight*1.6);'});for(const m of[st,aw,gl,si])c.shade(m);const b=(w,h,d,m,px,py,pz)=>{const e=new G.Mesh(new G.BoxGeometry(w,h,d),m);e.position.set(px,py,pz);e.castShadow=e.receiveShadow=true;g.add(e)};b(2.6,1,1.4,st,0,.85,0);b(2.6,.9,.1,gl,0,1.8,-.62);b(2.7,.08,1.6,st,0,2.3,0);b(2.9,.06,1.1,aw,0,2.35,.95);b(2.5,.35,.06,si,0,2.5,.7);for(const s of[-1,1]){b(.06,1.3,.06,st,s*1.2,1.7,.6);const w=new G.Mesh(new G.CylinderGeometry(.3,.3,.14,18).rotateX(Math.PI/2),plain('#101010',.8,0,'ty'));w.position.set(s*.8,.3,.6);g.add(w)}g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);const cs=Math.cos(ry),sn=Math.sin(ry);put({av:AV.prof,h:0,x:x-sn*.3,y:y+.1,z:z-cs*.3,ry:ry+Math.PI,clip:'talk2'});for(let k=0;k<5;k++){const ox=-.4+rnd()*.3,oz=1.5+k*.85;put({x:x+ox*cs+oz*sn,y:groundAt(x,z).h,z:z-ox*sn+oz*cs,ry:ry,clip:pick(['idle','text','look','listen']),pr:rnd()<.5?[packBack]:[]})}};cart(-116.8,24,Math.PI/2);cart(-116.8,-24,Math.PI/2);cart(135.5,26,-Math.PI/2);cart(135.5,-18,-Math.PI/2);cart(-116.6,96,Math.PI/2)}
+ // ---- Barnard: walkers on the brick walks and through the gates, chairs, lawn, steps, courtyards, and a tour at the main gate.
+ // It keeps its own random numbers, so nothing on the Columbia side moves when this list changes.
+ {let s2=1889;const rn=()=>(s2=(s2*16807)%2147483647)/2147483647,pk=a=>a[rn()*a.length|0],PI=Math.PI,face=(x,z,tx,tz)=>Math.atan2(x-tx,z-tz),gy=(x,z,y)=>groundAt(x,z,y).h;
+  // mostly women, dealt from a shuffled hand so that neighbours are never the same person
+  let hand=[];const DEAL=[...AV.women,...AV.women,...AV.women,...AV.men].filter((a,i)=>a!==2||i<9),who=()=>{if(!hand.length)hand=DEAL.map(a=>[rn(),a]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);let k=hand.findIndex(a=>!last.includes(a));const a=hand.splice(Math.max(0,k),1)[0];last.push(a);if(last.length>5)last.shift();return a},last=[];
+  const ROBE=[null,[.03,.045,.09,1],[.16,.035,.05,1],[.12,.12,.125,1],[.02,.02,.022,1]];
+  const B=o=>{o.av??=who();if(o.av===2)o.col??=pk(ROBE);o.h??=pk(HU);o.sp??=.85+rn()*.3;o.ph=rn()*300;const a=A.add(o);base.push(a);return a},on=(p=1)=>rn()<p*Math.min(1,K+.05);
+  // backpacks: a soft tapered bag with a pocket and a carrying loop in three colours, and the shoulder straps, worn only
+  const flat=g=>g.index?g.toNonIndexed():g,RB=(w,h,d,r,n)=>new RoundedBoxGeometry(w,h,d,n,r),V3=(...p)=>new G.Vector3(...p);
+  {const b=RB(.29,.43,.16,.06,2),p=b.attributes.position;for(let i=0;i<p.count;i++){const k=(p.getY(i)+.215)/.43;p.setX(i,p.getX(i)*(1-.16*k*k));p.setZ(i,-.08+(p.getZ(i)+.08)*(1.08-.28*k))}b.computeVertexNormals();
+   const g=mergeGeometries([b,RB(.225,.19,.07,.03,1).translate(0,-.085,.085),new G.TorusGeometry(.034,.008,4,8,Math.PI).translate(0,.205,-.02)].map(flat));
+   [['bagK','#17191d'],['bagN','#22365a'],['bagR','#6a2a24']].forEach(([n,c2])=>A.prop(n,g,plain(c2,.9,0,'bbag'),90));
+   A.prop('strap',mergeGeometries([-1,1].map(s=>new G.TubeGeometry(new G.CatmullRomCurve3([V3(s*.09,.17,-.07),V3(s*.105,.245,-.14),V3(s*.115,.2,-.25),V3(s*.125,.04,-.3),V3(s*.15,-.1,-.22),V3(s*.13,-.16,-.06)]),12,.016,4))),plain('#17191d',.9,0,'bbag'),180).castShadow=false}
+  const BAGS=['bagK','bagK','bagN','bagR'],worn=()=>[[pk(BAGS),0,1.2,.18],['strap',0,1.2,.18]];
+  const bag=(p,x=.42,z=.1,y=.21)=>rn()<p?[[pk(BAGS),x,y,z,rn()*6]]:[],LAP=[['lap',0,.56,-.3],['screen',0,.665,-.42,0,1,-.25]],BK=[['book',0,.57,-.3]];
+  const say=()=>pk(['talk1','talk2','talk3']),hear=()=>pk(['listen','nod','laugh','idle','drink','look']);
+  // n people in a ring, one of them talking
+  const ring=(x,z,n,o={})=>{if(!on())return;const y=o.y??gy(x,z),a0=rn()*6.28,r=n>3?.95:.72;for(let k=0;k<n;k++){const a=a0+k/n*6.283+(rn()-.5)*.25,px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;B({x:px,y:gy(px,pz,y+.3),z:pz,ry:a,clip:k?hear():say(),pr:rn()<.5?worn():[]})}};
+  // on a seat. ry is the way the seat faces (0 = south), h its height, d how far back from its middle
+  const seat=(x,z,ry,o={})=>{const d=o.d??.06;B({x:x-Math.sin(ry)*d,y:(o.y??gy(x,z))+(o.h??.46)-.46,z:z-Math.cos(ry)*d,ry:ry+PI,rx:o.rx,clip:o.c||pk(['sit','sitlook','sitthink','sitlook']),pr:o.pr||(rn()<.3?LAP:rn()<.35?BK:[])})};
+  const pew=(x,z,ry,p=.6,o={})=>{for(const s of[-.45,.42])if(on(p))seat(x+Math.cos(ry)*s,z-Math.sin(ry)*s,ry,o)};
+  // round a cafe table: [x, z, angles of its chairs]
+  const table=(x,z,as,p,o={})=>{for(const a of as)if(on(p))seat(x+Math.sin(a)*.66,z+Math.cos(a)*.66,a+PI,{d:0,h:.45,...o})},evenly=(a0,n)=>Array.from({length:n},(_,i)=>a0+i*6.283/n);
+
+  // the lawn: rings on the grass (some round a blanket), readers, people lying in the sun, and the blue chairs
+  for(const[x,z,n,b]of[[-177.2,-133.4,4,1],[-171.3,-138.6,3],[-171.2,-153.6,5,1],[-178.2,-159.6,3],[-173.6,-168.4,4,1],[-178.2,-174.2,2],[-179,-141.4,2]]){if(!on())continue;const r=.8+n*.12,a0=rn()*6;for(let i=0;i<n;i++){const a=a0+i/n*6.283,px=x+Math.sin(a)*r,pz=z+Math.cos(a)*r;B({x:px,y:gy(px,pz),z:pz,ry:a,clip:pk(['sitlawn','sitlawnlook','sitlawnlook','sitlawnthink']),pr:i===0&&b?[['blanket',0,.005,-r]]:bag(.4)})}}
+  for(const[x,z,ry]of[[-179.4,-146.4,1.4],[-172.2,-146.3,-2.6],[-170.6,-171,2.9],[-179.8,-169.6,-1.3],[-168.9,-134.6,.8]])if(on())B({x,y:gy(x,z),z,ry,clip:'sitlawnthink',pr:[...lap,...bag(.5,.45,.1)]});
+  for(const[x,z,ry]of[[-173,-142.6,.3],[-175.2,-155.8,2.2],[-167.4,-157.2,-1]])if(on())B({x,y:gy(x,z)+.1,z,ry,rx:PI/2,clip:'idle',sp:.4,pr:[['blanket',0,.9,.1,0,.9,-PI/2]]});
+  for(const[x,z,ry]of[[-176.4,-151.2,2.5],[-174.9,-151.6,3.6],[-174.2,-150,4.6],[-169.8,-162.4,1.9],[-168.4,-161.7,4.2],[-174.8,-137.6,1.5],[-165.3,-146.9,1.6],[-165.1,-148.4,1.9],[-178.2,-166.8,1.57]])if(on(.85))B({x:x-Math.sin(ry)*.1,y:gy(x,z)+.15,z:z-Math.cos(ry)*.1,ry:ry+PI,clip:pk(['sitstep','sitsteplook','sitstepthink']),pr:bag(.5,.62,-.05,.06)});
+  for(const z of[-155.6,-154.2,-152.4])if(on(.7))seat(-187.23,z,PI/2,{y:-1.1,h:.44,d:.02});                       // the long bench by Milstein
+
+  // cafe tables: the Diana's two terraces, and the reading terrace on Milstein's third floor
+  for(const[x,z,n,a]of[[-164.9,-174.6,3,.4],[-163,-175.3,2,1.2],[-161.2,-176.6,2,2.6],[-158.7,-176.8,3,0],[-166.6,-176.4,2,.9]])table(x,z,evenly(a,n),.62);
+  for(const[x,z,r]of[[-168,-180.9,.3],[-168.4,-183.9,1.2],[-168.9,-187.1,-.4]])table(x,z,[r,r+2.1,r+4.2],.62);
+  for(const[x,z,ry]of[[-200.55,-155.7,-PI/2],[-202.25,-154.6,PI/2],[-200.55,-153.5,-PI/2],[-201.55,-149.2,-PI/2],[-203.25,-150.3,PI/2],[-201,-145.4,.5]])if(on(.8))seat(x,z,ry,{y:12.87,h:.47,d:0,rx:1e-9});   // the hair of tilt spares them the inside-a-wall check below: the solid under the roof reaches rail height
+  // talk outside the Diana's lobby, by Milstein's doors, on the court and at the top of the stepped lawns
+  for(const[x,z,n]of[[-176.6,-199,4],[-177.8,-203.6,3],[-174.9,-194.6,2],[-180.4,-190.4,3],[-186.1,-161.8,2],[-177.2,-126.4,3],[-187.6,-128.6,2],[-168.6,-126.2,2],[-190.2,-199.6,3],[-193,-237.4,2]])ring(x,z,n);
+  for(const[x,i]of[[-181.3,-212.38],[-180.5,-212.38],[-178,-220.68],[-177.1,-220.68],[-180.2,-229.48],[-177.6,-237.18]])if(on(.9))B({x,y:gy(x,i+.8)+.15,z:i+.02,ry:PI,clip:pk(['sitstep','sitsteplook','sitstepthink']),pr:bag(.4,.45,.05,.18)});   // on the low concrete walls, feet on the grass
+
+  // Barnard Hall: the granite steps, sat on from the outer bays so the doors stay clear, and talk at their foot and under the columns
+  {const st=(z,i)=>B({x:-172.85+1.75*(i+.35)/6-.08,y:.76-.96*(i+.5)/6-.1,z,ry:-PI/2+(rn()-.5)*.4,clip:pk(['sitstep','sitsteplook','sitsteplook','sitstepthink']),pr:rn()<.25?[...lap]:rn()<.4?[['cup',-.3,.155,-.02]]:bag(.4,.44,.02,.32)});
+   for(const[z,i]of[[-107.3,2],[-104.6,1],[-103.9,1],[-102.6,3],[-94,2],[-93.3,2],[-91.9,1]])if(on(.95))st(z,i);
+   ring(-174.3,-105.2,2,{y:.76});ring(-174.3,-94.2,2,{y:.76});ring(-168.6,-91,3);ring(-168.6,-105.8,2);ring(-168.9,-74.6,2)}
+  if(on())seat(-167.7,-77.8,PI,{h:.48,d:0});if(on())seat(-165.2,-74.1,-PI/2,{h:.48,d:0});
+  // the tour: a guide in Barnard blue with their back to the hall and visitors in an arc, on the north side of the court so the way through the gate is free
+  {const gx=-168,gz=-101.6;B({x:gx,y:gy(gx,gz),z:gz,ry:face(gx,gz,gx+3,gz),clip:'present',av:8,h:-1.9,sp:.9});
+   for(let k=0;k<13*Math.max(K,.5);k++){const row=k<5?0:k<9?1:2,i=k<5?k-2:k<9?k-6.5:k-10.5,a=i*(row?.3:.36)+(rn()-.5)*.08,r=2.5+row*.95+rn()*.25,x=gx+Math.cos(a)*r,z=gz+Math.sin(a)*r;B({x,y:gy(x,z),z,ry:face(x,z,gx,gz)+(rn()-.5)*.25,clip:pk(['listen','listen','nod','look','idle','photo']),pr:rn()<.35?worn():[],av:k%6===3?AV.prof:k%3===1?pk(AV.men):undefined})}}
+  B({av:AV.guard,h:0,x:-156.3,y:gy(-156.3,-101.5),z:-101.5,ry:-PI/2,clip:'look'});
+  // a picture with the Greek Games torch-bearer
+  if(on()){B({x:-168.3,y:gy(-168.3,-116.2),z:-116.2,ry:face(-168.3,-116.2,-165,-116),clip:'photo',pr:worn()});B({x:-165.5,y:gy(-165.5,-115.3),z:-115.3,ry:face(-165.5,-115.3,-168.3,-116.2),clip:'wave'})}
+
+  // the Milbank courtyard: benches, the loggia, the brick walk in from 119th Street
+  for(const s of[-1,1]){pew(-184.25+s*10,-271.75,0,.6);pew(-184.25+s*9,-261.95,PI,.6);pew(-184.25+s*12.6,-261.95,PI,.4)}
+  for(const[x,z,n]of[[-184.3,-274.2,3],[-194,-274.4,2],[-179.4,-245,3],[-191.6,-245.2,2],[-168.2,-240.3,2],[-179.1,-262.6,2]])ring(x,z,n);
+  // the Quad: teak benches, tables on the brick, the terraces and steps of Brooks and Hewitt
+  for(const z of[-51.4,-46.6,-33.6,-30.6])pew(-196.9,z,PI/2,.5);for(const x of[-191.6,-177.2,-174.6])pew(x,-28.2,PI,.5);
+  for(const[x,z,a,n]of[[-194.9,-49,.4,2],[-192.8,-51.8,1.2,3],[-193.2,-47.2,2,2],[-187.2,-50.6,.3,4],[-183,-48.4,1,3],[-180.8,-51.2,.8,3]])table(x,z,evenly(a,n),.6);
+  for(const[x,z,n]of[[-184.8,-31.4,3],[-175.6,-50.2,3],[-184.9,-40.4,2],[-172,-55.4,2],[-200.2,-44.6,2],[-176.4,-23.6,2]])ring(x,z,n);
+  for(const[x,z,ry]of[[-190.9,-37.6,1.3],[-189.9,-36.2,.2],[-179.4,-43.6,-2]])if(on())B({x,y:gy(x,z),z,ry,clip:pk(['sitlawnlook','sitlawnthink']),pr:rn()<.5?[...lap]:bag(.6)});
+  for(const[z,i]of[[-41.4,2],[-40.7,2],[-38,1]])if(on(.9))B({x:-199.1+1.6*(i+.35)/5-.08,y:.9-.6*(i+.5)/5-.08,z,ry:-PI/2,clip:pk(['sitstep','sitsteplook']),pr:bag(.4,.44,.02,.3)});
+  // waiting for the bus by Milbank
+  if(on())seat(-148.73,-268.9,PI/2,{h:.5,d:0});if(on())seat(-148.73,-267.9,PI/2,{h:.5,d:0});for(const[x,z,c2]of[[-148,-272.3,'text'],[-147.9,-265.8,'look'],[-148.4,-264.9,'idle']])if(on())B({x,y:gy(x,z),z,ry:-PI/2+(rn()-.5)*.6,clip:c2,pr:worn()});
+
+  // walkers: [points, half width, how many]. The old straight line up x=-160 ran through the Diana; its walkers now use these too
+  const BR=[[[-150.5,-97.2],[-157,-97.2],[-169.8,-98.2],[-173.9,-98.2],.9,9],                                                    // main gate to the doors of Barnard Hall
+   [[-150.5,-97.2],[-157,-97],[-167.5,-96.4],[-170.3,-100],[-170.3,-109],[-171,-111],[-171,-124.8],[-174,-126],[-184.3,-127.6],[-184.3,-160.6],[-188.4,-160.7],.8,10],   // gate, along the front of the hall, up the walk to Milstein
+   [[-184.3,-126.6],[-184.3,-196],[-184.9,-206.8],[-184.9,-238.6],[-184.2,-243.4],[-151,-242.4],1,14],                               // the whole brick walk, down the stepped path and out to 119th Street
+   [[-184.3,-150],[-184.3,-198],[-178.5,-200.9],[-173.4,-200.9],1,6],                                                              // to the Diana's lobby
+   [[-151,-242.4],[-184.2,-244.4],[-184.2,-251],[-189.4,-256],[-189.4,-270.5],[-184.25,-270.5],[-184.25,-275],.35,5],               // 119th Street gate, round the garden to the loggia
+   [[-170.3,-98],[-170.3,-88],[-171.9,-84.5],[-171.9,-71.4],[-179.3,-69],[-179.3,-55.6],[-186,-54.9],.6,6],                                         // Barnard Hall to the Quad through the low wing
+   [[-179.3,-55.6],[-193.8,-55.4],[-194.4,-40.3],[-197,-39.7],[-200,-39.7],.45,4],                                                 // to Hewitt's door
+   [[-152.5,-39.7],[-168.8,-39.7],[-171,-38.4],[-173.2,-35.6],[-176,-34.6],[-184,-31.6],[-184,-22.8],.5,4],                                        // from Broadway through the gate passage to Brooks' porch
+   [[-218.3,-290],[-218.3,-6],[-215.4,-4],[-158,-4],[-151.4,-4],.6,9]].map(a=>[route(a.slice(0,-1)),a.at(-1)]);                       // round by Claremont Avenue and 116th Street
+  const ln=BR.reduce((s,b)=>s+b[1],0),deal=q=>{q*=ln;for(const[r,n]of BR){if(q<n)return r;q-=n}return BR[0][0]};
+  // the Broadway pavement: one lane between the fence and booth on one side and trees, stairs and bus shelter on the other
+  const bw=route([[-151.4,-290],[-151.4,-6],[-148,8],[-148,300],.85]);
+  for(const w of W){const p=w.R.r[0];if(p[0]===-160){w.R=deal(rn());w.t=rn()*w.R.len;w.o=(rn()-.5)*2*w.R.w}else if(p[0]===-148){w.R=bw;w.t=Math.min(w.t,bw.len);w.o=Math.max(-.85,Math.min(.85,w.o*.55))}}
+  for(const[R,n]of BR)for(let i=0;i<Math.max(1,Math.round(n*(coarse?.25:1)));i++){const s=1.1+rn()*.45,m=rn(),d=rn()<.5?-1:1,t=rn()*R.len,o=(rn()-.5)*2*R.w,mk=(o,pr)=>W.push({a:B({x:0,y:0,z:0,clip:pr[0]?.[0]==='cup'?'torch':'walk',sp:s/1.3,pr}),R,t,s,d,o,y:null,f:0,av:0});
+   mk(o,m<.55?worn():m<.68?[['cup',.27,1.38,-.4]]:[]);if(!coarse&&R.w>=.8&&rn()<.3)mk(o>0?o-.75:o+.75,rn()<.5?worn():[])}
+ }
  {const ws=new Set(W.map(w=>w.a)),bad=A.ag.filter(a=>!ws.has(a)&&!a.rx&&solidAt(a.x,a.y+.9,a.z));A.remove(bad)}const moments=makeMoments(c);return{base,walkers:W,moments,api:c.api,count:()=>A.ag.length}}
