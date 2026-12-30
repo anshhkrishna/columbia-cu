@@ -2,7 +2,7 @@
 import {THREE,scene,add,box,cyl,lathe,prism,tube,bar,solid,inst,range,M4,entab,lines,rail,fence,lamps,hedge,far,fblock,lime,gran,smooth,step,brick,glass,dkb,copper,bronze,iron,dark,wood,globe,alu,concrete,hedgeM,bluestone,stone,plain,groundAt,pmat,water} from '../kit.js';
 import {solids} from '../city.js';
 const P=Math.PI,W=-P/2,E=P/2,B=4.3,C=6.43;
-const fin=stone(3,'#d2cbba',{k:.5,bump:.2,flood:.09}),conc=stone(3,'#9d9888',{k:.65,bump:.45,flood:.04}),blade=stone(3,'#b4aa98',{k:.5,bump:.3,flood:.05}),cas=stone(1,'#bdb2a0',{scale:.6,k:.4,bump:.25,flood:.12}),cas2=stone(3,'#b1a592',{k:.5,bump:.2,flood:.12}),tilr=stone(0,'#6e4a3b',{scale:.9,k:.7,bump:.9}),pink=stone(5,'#93806f',{scale:.16,k:.4,bump:.3}),slate=plain('#45525c',.37,.32),zinc=plain('#989da0',.48,.52),sea=plain('#5f7f7a',.16,.3),joint=plain('#4a3f36',.9),seaL=plain('#86a19a',.2,.15),shade=plain('#94a6a6',.68),clay=stone(0,'#6f483d',{scale:.42}),soil=plain('#3f3329'),leaf=stone(7,'#395124',{scale:.9,k:.9,bump:1.2});
+const fin=stone(3,'#d2cbba',{k:.5,bump:.2,flood:.09}),conc=stone(3,'#9d9888',{k:.65,bump:.45,flood:.04}),blade=stone(3,'#b4aa98',{k:.5,bump:.3,flood:.05}),cas=stone(1,'#bdb2a0',{scale:.6,k:.4,bump:.25,flood:.12}),cas2=stone(3,'#b1a592',{k:.5,bump:.2,flood:.12}),tilr=stone(0,'#6e4a3b',{scale:.9,k:.7,bump:.9}),pink=stone(5,'#93806f',{scale:.16,k:.4,bump:.3}),slate=plain('#45525c',.37,.32),zinc=plain('#989da0',.48,.52),sea=pmat('ec-sea',{params:{color:'#5f7f7a',roughness:.16,metalness:.3},body:'gE=vec3(.75,.95,.8)*uNight*(.1+.16*vn(floor(vec2(vWP.x+vWP.z,vWP.y)*vec2(.25,.27))*3.7));'}),joint=plain('#4a3f36',.9),seaL=plain('#86a19a',.2,.15),shade=plain('#94a6a6',.68),clay=stone(0,'#6f483d',{scale:.42}),soil=plain('#3f3329'),leaf=stone(7,'#395124',{scale:.9,k:.9,bump:1.2});
 const pane=pmat('east-glass',{params:{color:'#5d696d',roughness:.14,metalness:.22},body:`
  vec2 q=vec2(vWP.x+vWP.z,vWP.y);
  float a=vn(floor(q*vec2(.72,.26))*4.25);
@@ -368,12 +368,15 @@ function casaEnd(){
   for(const s of[-1,1])for(let j=0;j<34;j++)b(s*6.08,6.04+j*.526,.1,.98,.481,.24,cas)}
  const f=face(164.5,-87.32,0),{b,p}=f;
  lines(['CHE LVME FIA TRA L VERO E L INTELLETTO \u00b7 DANTE'],10.6,.36,...p(0,11.55,.06),0,66,{color:'#6b6050'});
+ const flank=f=>{const{b,p}=f;
  for(const s of[-1,1]){const u=s*3.75;
   b(u,8.95,.1,1.75,1.7,.2,cas2);sash(f,u,9.2,1.25,1.2,dkb,3,.18);
   b(u,12.9,.09,1.95,3.15,.2,cas2);sash(f,u,13.05,1.5,2.8,dkb,4,.2);b(u,15.95,.2,2.15,.17,.36,cas);
   b(u,18.6,.09,1.75,2.4,.2,cas2);sash(f,u,18.72,1.35,2.1,dkb,4,.2);b(u,21,.2,2,.16,.34,cas);
   sash(f,u,22.45,1.25,1.35,dkb,3);
-  b(s*1.95,22.42,.09,1.6,1.32,.2,cas2);prism([[0,-.16],[.36,0],[0,.16],[-.36,0]],.08,cas,...p(s*1.95,23.08,.23));b(s*5.05,22.42,.08,.62,1.32,.18,cas2)}
+  b(s*1.95,22.42,.09,1.6,1.32,.2,cas2);prism([[0,-.16],[.36,0],[0,.16],[-.36,0]],.08,cas,...p(s*1.95,23.08,.23));b(s*5.05,22.42,.08,.62,1.32,.18,cas2)}};
+ flank(f);
+ {const n=face(164.5,-117.42,P);flank(n);for(const[y,h]of[[13.05,2.8],[18.72,2.1]]){n.b(0,y-.14,.09,1.9,h+.28,.2,cas2);sash(n,0,y,1.45,h,dkb,4,.2);n.b(0,y+h+.1,.2,2.1,.17,.35,cas)}sash(n,0,22.45,1.25,1.35,dkb,3)}
  // arched window and its balcony, pedimented window above
  sash(f,0,13.1,1.9,2.6,dkb,5);arch(f,0,15.7,.95,.21,dkb);balcony(f,0,12.42,2.1,.2,cas);
  b(0,18.5,.09,1.72,2.5,.21,cas2);sash(f,0,18.72,1.35,2.1,dkb,4,.2);prism([[-1.05,0],[1.05,0],[0,.5]],.34,cas,...p(0,21,.26));balcony(f,0,17.6,2.2,.78,cas);for(const s of[-1,1])b(s*.9,17.2,.31,.21,.42,.68,cas2);

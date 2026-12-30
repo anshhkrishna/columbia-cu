@@ -2,7 +2,7 @@
 // and the skin is pulled off the resulting solid. Positions from the 2024 ortho, forms from photographs.
 import {THREE,add,box,cyl,lathe,solid,gran,step,dkb,stone,plain} from '../kit.js';
 const B=4.33,W=-Math.PI/2;
-const verd=stone(3,'#646b62',{k:.7,bump:.7,rough:.58,metal:.15,flood:.06}),moss=stone(3,'#76877a',{k:.45,bump:.35,rough:.5,metal:.15,flood:.04}),
+const verd=stone(3,'#646b62',{k:.7,bump:.7,rough:.58,metal:.15,flood:.06}),moss=stone(3,'#7f8871',{k:.45,bump:.35,rough:.5,metal:.15,flood:.04}),
  black=stone(3,'#4c5450',{k:.5,bump:.7,rough:.55,metal:.2,flood:.05}),polished=plain('#3a2c1f',.24,.72);
 // L: [ax,ay,az,ra, bx,by,bz,rb, k?] capsules. A negative ra carves. h grid step, K blend width, ro surface lump height.
 function blob(L,h,K,ro=0){

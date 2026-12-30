@@ -2,7 +2,7 @@
 // arcade at the foot and a loggia at the top, under a green standing-seam hip roof that hides the plant; lower wings with brick panels
 // either side, and a steel bridge from each wing to its neighbour.
 import {THREE,add,box,cyl,bar,solid,range,rail,far,copper,iron,dark,globe,alu,addSolid,lines} from '../kit.js';
-import {L,P,S,F,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
+import {L,P,S,F,sig,pw,win,block,many,hand,brk,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
 export const CX=10.15;const HW=20.45,Z0=-292.2,Z1=-257.8,G=3.718,E=37.9,FL=[9.05,13.05,17.05,21.05,25.05],WT=36;
 const pale=lime;
 function front(f,north){const H=[],bay=i=>(i-5)*G;
@@ -19,14 +19,14 @@ function front(f,north){const H=[],bay=i=>(i-5)*G;
   for(const s of S){f.b(G-.55,3.95,1.1,pale,s*(HW-(G-.55)/2),L,-.55);f.b(1.2,1.9,.1,dimG,s*(HW-1.9),L+1.2,.02);const q=f.p(s*(HW-(G-.55)/2),0,-.55);solid(q[0]-1.6,q[0]+1.6,q[2]-.6,q[2]+.6,L-1,8.2)}
   f.b(G*9+1.3,.42,1.7,pale,0,8.1,.0);f.b(G*9+1.3,.16,3.3,white,0,8.12,-1.6);
   f.b(HW*2-1,3.9,.12,litG,0,L,-3.2);for(const u of range(-G*4.5,G*4.5,28))f.b(.08,3.9,.18,tin,u,L,-3.14);for(const y of[L+.1,L+2.4])f.b(G*9,.1,.18,tin,0,y,-3.14);for(let i=1;i<=10;i++)f.b(.9,3.9,.3,pale,(i-5.5)*G,L,-3.1);
-  f.b(2.9,2.5,.2,tin,0,L,-3.08);for(const s of S)f.b(1.25,2.3,.24,dimG,s*.68,L+.08,-3.06);f.b(2.2,.5,.1,white,0,L+2.75,-3);lines(['SCHAPIRO CENTER'],2.1,.3,...f.p(0,L+3,-2.93),f.ry,180);
+  f.b(2.9,2.5,.2,tin,0,L,-3.08);for(const s of S)f.b(1.25,2.3,.24,dimG,s*.68,L+.08,-3.06);f.b(2.2,.5,.1,white,0,L+2.75,-3);sig(['SCHAPIRO CENTER'],2.1,.3,...f.p(0,L+3,-2.93),f.ry,180);
   for(let i=1;i<10;i+=2)f.b(.9,.05,.25,globe,bay(i),8.04,-1.5);far(60,()=>{for(const s of S)f.b(.03,.6,.06,alu,s*.12,L+.9,-2.9)});
  }else{
   // the street side: the same bays, a plain storey over the stairs, and the 120th Street door
   for(let i=0;i<11;i++){const u=bay(i);H.push([u-.62,L+.9,1.24,2.2]);win(f,u,L+.9,1.24,2.2,{d:.2,rev:pale,fr:white,mull:1,sill:pale})}
   pw(f,-HW,HW,-9,E,H,pale);f.b(HW*2+.2,.4,.3,pale,0,8.3,.05);
-  const y=-6.75;f.b(9.6,4.5,.3,pale,0,y,.1);f.b(8.2,3.6,.1,litG,0,y,.26);for(const u of range(-4.1,4.1,7))f.b(.11,3.6,.2,tin,u,y,.34);f.b(8.2,.12,.2,tin,0,y+2.4,.34);f.b(9.8,.3,2.2,pale,0,y+4.3,1);for(const u of[-2.7,0,2.7])f.b(.9,.05,.25,globe,u,y+4.24,1);
-  lines(['SCHAPIRO CENTER'],4.4,.5,...f.p(0,y+4.02,.33),f.ry,170);far(60,()=>{for(const u of[-.9,-.4,.4,.9])f.b(.03,.6,.06,alu,u,y+.8,.46)})}
+  const y=-7.12;f.b(9.6,4.5,.3,pale,0,y,.1);f.b(8.2,3.6,.1,litG,0,y,.26);for(const u of range(-4.1,4.1,7))f.b(.11,3.6,.2,tin,u,y,.34);f.b(8.2,.12,.2,tin,0,y+2.4,.34);f.b(9.8,.3,2.2,pale,0,y+4.3,1);for(const u of[-2.7,0,2.7])f.b(.9,.05,.25,globe,u,y+4.24,1);
+  sig(['SCHAPIRO CENTER'],4.4,.5,...f.p(0,y+4.02,.33),f.ry,170);far(60,()=>{for(const u of[-.9,-.4,.4,.9])f.b(.03,.6,.06,alu,u,y+.8,.46)})}
  // courses and cornice
  f.b(HW*2+.1,.22,.16,pale,0,29.75,.04);f.b(HW*2+.2,.35,.35,pale,0,35.3,.05)}
 function side(s){const f=F(CX+s*HW,(Z0+Z1)/2,s*P/2),w=Z1-Z0,H=[],c=(z)=>s>0?-(z-(Z0+Z1)/2):z-(Z0+Z1)/2;

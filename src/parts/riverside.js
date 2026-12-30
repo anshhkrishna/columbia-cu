@@ -117,8 +117,8 @@ const tomb=()=>{const H=13.4;clearOld();
  T.b(25.2,.2,25.2,greyD,0,G+20.2,0)};
 
 // ---- the plaza: flagpoles, granite kerbs round the lawns, bollard lights, planting; the Rolling Bench along both walks and the back
-const mosaic=pmat('rvmosaic',{params:{color:'#ffffff',roughness:.45},body:`vec2 q=vWP.xz*1.1+vWP.y*vec2(.9,1.3);float a=vn(q*1.3),b=vn(q*2.1+7.);vec3 p=mix(vec3(.05,.16,.42),vec3(.75,.42,.05),smoothstep(.42,.5,a));p=mix(p,vec3(.55,.06,.04),smoothstep(.6,.66,b));p=mix(p,vec3(.62,.58,.48),smoothstep(.72,.78,a));p=mix(p,vec3(.05,.33,.2),smoothstep(.3,.24,b));
- vec3 c=vWP*17.;vec3 id=floor(c);float r=fract(sin(dot(id,vec3(12.9,78.2,37.7)))*437.5);gAlb=p*(.72+.55*r);gR=.35+.3*r;`});
+const mosaic=pmat('rvmosaic',{params:{color:'#ffffff',roughness:.45},body:`vec3 tc=vWP*24.,id=floor(tc),g3=abs(fract(tc)-.5);vec3 w=(id+.5)/24.;vec2 q=w.xz*2.3+w.y*vec2(1.9,2.7);float a=vn(q*1.3),b=vn(q*2.1+7.);vec3 p=mix(vec3(.05,.16,.42),vec3(.75,.42,.05),smoothstep(.42,.5,a));p=mix(p,vec3(.55,.06,.04),smoothstep(.6,.66,b));p=mix(p,vec3(.62,.58,.48),smoothstep(.72,.78,a));p=mix(p,vec3(.05,.33,.2),smoothstep(.3,.24,b));
+ float r=fract(sin(dot(id,vec3(12.9,78.2,37.7)))*437.5);gAlb=p*(.6+.6*r);gR=.35+.3*r;`});
 const rolling=()=>{
  // one bench: a seat and a back that swells into arches and dips, swept along its length and bent like a ribbon
  const make=(A,B,k,side)=>{const n=30,pos=[],ix=[],dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),ux=dx/L,uz=dz/L,nx=-uz*side,nz=ux*side;

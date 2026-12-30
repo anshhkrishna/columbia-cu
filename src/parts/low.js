@@ -1,7 +1,7 @@
 // Low Memorial Library (McKim, Mead & White, 1897): the building itself. Its plaza, steps and fountains are in low-plaza.js.
 // Plan and heights follow the city survey (cornice line, arm roofs 25.5, drum 35.1, dome 45.7); the orders, windows and
 // inscriptions follow photographs. The granite base is 12 ft high, so the portico floor is at y = 8.
-import {THREE,hedge,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,lines,decal,put,far,gran,smooth,step,dkb,copper,bronze,iron,dark,globe,hedgeM,stone,plain,pmat,addSolid,groundAt,scene} from '../kit.js';import {leafMat} from '../mats.js';
+import {THREE,hedge,add,box,cyl,sphere,lathe,prism,tube,bar,solid,inst,range,M4,cols,lines,decal,put,far,gran,smooth,step,dkb,copper,bronze,iron,dark,globe,hedgeM,stone,plain,pmat,addSolid,groundAt} from '../kit.js';import {leafMat} from '../mats.js';
 export const CX=10,CZ=-97.4,B=8,CT=18.7,ET=21.8,AT=24.6,RT=25.45,T0=4.3;
 // ---- outlines. ring(d): the cross-shaped plan with its four chamfered corners, d metres inside the surveyed cornice line (clockwise from the NW corner of the north arm)
 export const ring=(d,zs)=>{const a=17.3-d,b=17.15-d,k=38.5-d*1.4142,rx=29.85-d,rn=30.1-d,rs=zs??29.7-d;return[[-a,-rn],[a,-rn],[a,-(k-a)],[k-b,-b],[rx,-b],[rx,b],[k-b,b],[a,k-a],[a,rs],[-a,rs],[-a,k-a],[-(k-b),b],[-rx,b],[-rx,-b],[-(k-b),-b],[-a,-(k-a)]].map(p=>[CX+p[0],CZ+p[1]])};

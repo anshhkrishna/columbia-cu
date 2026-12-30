@@ -24,7 +24,7 @@ const nave=(f,west)=>{const L=5*BAY;
   far(320,()=>{for(const v of[-1.3,0,1.3])f.col(x+v,10,.02,.11,1.7);f.hood(3.9,7.8,'p',.12,.3,lsD,x,1.3,.2,0);f.b(5.3,.14,.2,lsT,x,9.72,.08);f.b(.09,7,.1,lsT,x,1.3,-.55);for(const y of[3.4,5.6])f.b(3,.07,.1,lsT,x,y,-.55)});
   f.b(BAY,.4,.5,lsT,x,13,.05);f.wedge(BAY,1.5,2.6,terne,x,13.4,-2.5);
   // clerestory: a round-headed recess holding two lancets and a rose
-  const c=-2.6;f.wall(BAY,EV-13.4,[{x:0,y:1.5,w:5.2,h:10.3,k:'r'}],ls,x,13.4,c,.7);f.wall(5.4,10.5,[{x:-1.22,y:.6,w:1.85,h:5.5,k:'p'},{x:1.22,y:.6,w:1.85,h:5.5,k:'p'}],ls,x,14.8,c-.65,.3,stained);
+  const c=-2.6;f.wall(BAY,EV-13.4,[{x:0,y:1.5,w:5.2,h:10.3,k:'r'}],ls,x,13.4,c,.7);f.wall(5.4,10.5,[{x:-1.22,y:.6,w:1.85,h:5.5,k:'p'},{x:1.22,y:.6,w:1.85,h:5.5,k:'p'},{x:0,y:7.8,w:3.2,k:'c'}],ls,x,14.8,c-.65,.3,stained);
   rose(f,1.72,x,22.6,c-.6,lsT);f.hood(5.2,10.3,'r',.3,.18,lsT,x,14.9,c+.14);f.wedge(5.4,.9,.8,lsT,x,14.5,c-.1);
   far(320,()=>{f.hood(5.9,10.65,'r',.14,.3,lsD,x,14.9,c+.2,0);for(const v of[-2.4,0,2.4])f.col(x+v,15,c-.5,.12,4.2);for(let k=0;k<12;k++)f.b(.24,.32,.3,lsT,x+(k-5.5)*.6,EV-.65,c+.1)});
   f.b(BAY,.34,.6,lsT,x,EV-.32,c+.1);openRail(f,BAY,1.45,lsT,x,EV,c+.2)}
@@ -44,7 +44,7 @@ const chancel=()=>{const cx=-284.4,cz=-453.4;
  const w0=[rx-e,y0,cz],e0=[rx+e,y0,cz],w1=[rx-e,y0,z1],e1=[rx+e,y0,z1],a=[rx,yr,cz],b=[rx,yr,z1];q(w0,w1,b,w0,b,a,e0,a,b,e0,b,e1);
  const vv=[w0];for(let i=0;i<=5;i++){const t=PI+(i-2.5)*36*PI/180;vv.push([cx+R*Math.sin(t),y0,cz+R*Math.cos(t)])}vv.push(e0);vv.sort((u,v)=>u[0]-v[0]);for(let i=0;i<vv.length-1;i++)q(vv[i],a,vv[i+1]);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P.flat(),3));g.computeVertexNormals();add(g,terne,0,0,0);
- const sl=Math.hypot(e,yr-y0),an=Math.atan2(yr-y0,e);far(420,()=>{const S=[];for(let z=cz;z<z1-1;z+=.75)S.push(z);for(const s of[-1,1])for(const z of S)add(new THREE.BoxGeometry(sl,.07,.05),seam,rx+s*e/2,(y0+yr)/2+.02,z,{rz:s*-an})});
+ const sl=Math.hypot(e,yr-y0),an=Math.atan2(yr-y0,e);far(420,()=>{const S=[];for(let z=cz;z<z1-1;z+=.75)S.push(z);for(const s of[-1,1])for(const z of S)add(new THREE.BoxGeometry(sl,.07,.05),seam,rx+s*e/2,(y0+yr)/2+.06,z,{rz:s*-an})});
  box(.35,.35,z1-cz,terne,rx,yr-.1,(cz+z1)/2);
  // the Angel of the Resurrection, trumpet up, on the north end of the ridge
  {const f=F(rx,cz+.3,PI);f.b(1,1.3,1,verd,0,yr-.4,0);f.fig(0,yr+.9,0,2.4,verd);for(const s of[-1,1])f.g(pyrG,verd,s*.45,yr+2.4,-.3,[.8,1.9,.14],{rz:s*-.35});f.b(.07,.07,1.5,verd,.1,yr+3,.6,{rx:-.5})}
@@ -69,12 +69,12 @@ const westPortal=f=>{const y=FL,z=3,N=5;
  for(let i=0;i<N;i++){const w=9.1-i*.98,h=11.75-i*.62,zz=z-.55-i*.42;f.hood(w,h,'p',.6,.5,i%2?lsT:ls,0,y,zz);
   // carved figures on each order: voussoir figures round the arch, a prophet on a column in each jamb
   far(170,()=>{const n=9,R=w*.86+.28;for(const s of[-1,1]){const tm=Math.acos((R-w/2)/R),sp=h-Math.sqrt(Math.max(0,(w*.86)**2-(w*.86-w/2)**2));for(let k=1;k<n;k++){const t=tm*k/n;f.fig(s*(w/2+.28-R+R*Math.cos(t)),y+sp+R*Math.sin(t)-.3,zz+.12,.62,lsD,{rz:s*t*.8})}
-    const px=s*(w/2+.12);f.g(octG,lsT,px,y+.45,zz+.1,[.36,.9,.36]);f.col(px,y+.9,zz+.1,.17,1.5);f.fig(px,y+2.4,zz+.22,2.5,lsT);f.g(octG,lsD,px,y+5.35,zz+.15,[.3,.5,.3])}})}
+    const px=s*(w/2+.12);f.g(octG,lsT,px,y+.45,zz+.1,[.36,.9,.36]);f.col(px,y+.9,zz+.1,.17,1.5);f.g(robe,lsT,px,y+2.4,zz+.24,[1.55,2.45,1.7]);f.b(.26,.36,.12,lsD,px-s*.03,y+3.75,zz+.55);for(const q of[-.2,.2])f.b(.09,.6,.16,lsT,px+q,y+3.75,zz+.42,{rz:q*1.6});f.g(octG,lsD,px,y+5.35,zz+.15,[.3,.5,.3])}})}
  // tympanum: Christ in a mandorla over two carved lintels
  const zt=z-3.1;f.cut([[-2.75,4.7],[2.75,4.7],[2.75,5.6],[2.3,7],[1.4,8.2],[0,9.3],[-1.4,8.2],[-2.3,7],[-2.75,5.6]],[],.3,lsT,0,y,zt+.1);f.b(5.4,.16,.3,lsT,0,y+5.75,zt+.3);f.b(5.4,.16,.3,lsT,0,y+4.65,zt+.3);
  far(150,()=>{for(let i=0;i<14;i++){f.fig(-2.4+i*.37,y+4.8,zt+.2,.85,lsD);if(i>1&&i<12)f.fig(-2.4+i*.37,y+5.9,zt+.2,.8,lsD)}f.g(cylG,lsD,0,y+7.6,zt+.13,[.62,.12,1.05],{rx:PI/2});f.fig(0,y+6.95,zt+.3,1.35);for(const s of[-1,1])f.fig(s*1.15,y+6.9,zt+.25,.9,lsD,{rz:s*.5})});
  for(const s of[-1,1]){f.b(2.35,4.65,.12,oak,s*1.35,y,zt-.15);far(120,()=>{f.b(2.1,1.85,.05,lsA,s*1.35,y+2.7,zt-.06);for(let i=0;i<4;i++)for(let j=0;j<4;j++)f.b(.36,.42,.03,j>1?stained:blackI,s*1.35-.78+i*.52,y+.35+j*.56,zt-.07);f.b(.18,.5,.18,globe,s*1.35,y+3.5,zt+.05);f.b(.05,1,.06,bz,s*1.35+.05,y+.9,zt-.04)})}
- f.b(.42,4.65,.4,lsT,0,y,zt+.05);f.fig(0,y+1.7,zt+.32,2);
+ f.b(.42,4.65,.4,lsT,0,y,zt+.05);f.g(robe,lsT,0,y+1.7,zt+.36,[1.3,2.1,1.4]);
  // steps up from the pavement, with a rail down the middle
  for(let i=0;i<9;i++)f.b(12.2-(i>6?1.6:0),.2,.36*(9-i)+.4,step,0,-2.38+.187*i,3.05+.18*(9-i));f.b(10.3,.5,3.4,step,0,FL-.52,1.5);for(const d of[3.6,6.2])f.b(.06,1,.06,iron,0,d<4?FL-.1:-2.2,d)};
 // ---- tower base, up to the arcaded railing at the ridge of the nave
@@ -86,11 +86,11 @@ const base=()=>{const T=43.5;box(21.6,T+8,21.6,ls,X,-8,Z);
   for(const s of[-1,1]){f.hood(5,2.6,'r',.3,.25,lsT,s*3.3,40.1,z0+.05,0);f.b(1.4,3.6,.6,ls,s*7.4,39.6,z0)}f.b(1.3,3.6,.7,ls,0,39.6,z0);f.b(15,.35,.8,lsT,0,39.3,z0);
   const wn=(west||east)?14.9:20;if(west||east||a===3)f.wall(wn,5.2,[-4.2,-1.4,1.4,4.2].map(x=>({x,y:.4,w:1.5,h:3.8,k:'r'})),ls,0,34.1,z0+.5,.75,stained);far(320,()=>{if(west||east||a===3)for(const x of[-5.4,-2.8,0,2.8,5.4])f.col(x,34.5,z0+.55,.17,3);for(let i=0;i<18;i++)f.b(.3,.4,.45,lsT,(i-8.5)*.82,33.5,z0+.5)});
   if(west){f.wall(14.9,42,[{x:0,y:24.8,w:9.2,h:16.6,k:'r'}],ls,0,-8,z0+.4,.9);
-   f.wall(9.4,17,[{x:-1.6,y:1.5,w:1.1,h:2.7,k:'p'},{x:1.6,y:1.5,w:1.1,h:2.7,k:'p'}],ls,0,16.6,z0-.45,.35,stained);
+   f.wall(9.4,17,[{x:-1.6,y:1.5,w:1.1,h:2.7,k:'p'},{x:1.6,y:1.5,w:1.1,h:2.7,k:'p'},{x:0,y:12.3,w:6,k:'c'}],ls,0,16.6,z0-.45,.35,stained);
    // the gallery of seven kings
    for(let i=0;i<7;i++){const x=(i-3)*1.16;f.b(.9,2.6,.06,lsA,x,21.8,z0-.38);f.hood(.86,2.6,'r',.16,.45,lsT,x,21.8,z0+.12,0);f.fig(x,21.9,z0-.12,2,lsT)}far(320,()=>{for(let i=0;i<8;i++)f.col((i-3.5)*1.16,21.8,z0+.05,.09,1.9)});f.b(8.8,.3,.7,lsT,0,21.5,z0-.1);f.b(8.8,.25,.6,lsT,0,24.7,z0-.1);
    rose(f,3.1,0,28.9,z0-.2,lsT);f.hood(6.2,6.2,'r',.3,.2,lsT,0,25.8,z0-.02,0);f.hood(9.2,16.6,'r',.45,.3,lsT,0,16.8,z0+.6);f.b(14.9,.4,.6,lsT,0,15.8,z0+.55);westPortal(F(-297,Z,ry))}
-  if(east){f.wall(14.9,42,[{x:0,y:31.6,w:7.4,h:9,k:'r'}],ls,0,-8,z0+.4,.8);f.b(7.4,9,.2,ls,0,23.6,z0-.5);rose(f,2.8,0,27.9,z0-.2,lsT);f.hood(7.4,9,'r',.4,.25,lsT,0,23.6,z0+.6)}}
+  if(east){f.wall(14.9,42,[{x:0,y:31.6,w:7.4,h:9,k:'r'}],ls,0,-8,z0+.4,.8);f.b(7.4,9,.2,ls,0,23.6,z0-.5);rose(f,2.8,0,27.9,z0-.05,lsT);f.hood(7.4,9,'r',.4,.25,lsT,0,23.6,z0+.6)}}
  addSolid([[-301,-413.5],[-272,-413.5],[-272,-389.5],[-301,-389.5],[-301,-395.4],[-299.4,-395.4],[-299.4,-407.6],[-301,-407.6]],-10,34);addSolid([[-296.5,-413.5],[-272,-413.5],[-272,-389.5],[-296.5,-389.5]],30,45)};
 // ---- the tower proper: five stages, each a little smaller, with clasping corner piers
 const tower=()=>{
@@ -115,7 +115,7 @@ const tower=()=>{
    for(const[ry,on]of[[a>0?E:W,1],[b>0?0:PI,1]]){const h=F(x,z,ry),q=pw*.44;h.gable(pw*.8,2.6,.5,lsT,0,top-2.2,q+.32);far(420,()=>{h.b(.42,1.7,.06,blackI,0,s.y0+H*.33,pw/2+.02);if(n===2||n===3){h.hood(.95,4.2,'r',.22,.2,lsT,0,s.y0+1.6,pw/2+.14);h.b(.95,3.8,.06,blackI,0,s.y0+1.6,pw/2+.02);for(const v of[-.7,.7])h.col(v,s.y0+1.6,pw/2+.12,.12,3.4)}h.pin(.4,1.8,lsT,0,top+.4,q+.1)})}
    // canopied statue on the outer angle, and a crouching gargoyle above
    if(n===0||n===1)far(420,()=>{const h=F(x,z,Math.atan2(a,b)),r=pw*.7;for(const v of[-.5,.5])h.col(v,s.y0+2,r+.45,.12,3.6);h.b(1.5,.5,1.1,lsT,0,s.y0+1.6,r+.1);h.fig(0,s.y0+2.1,r+.2,2.6);h.pin(1.3,4.4,lsT,0,s.y0+5.6,r)});
-   far(320,()=>{const h=F(x,z,Math.atan2(a,b));h.b(.35,.4,1.5,lsD,0,s.y1-.4,pw*.7+.2,{rx:.15})})}});
+   if(n<3)far(320,()=>{const h=F(x,z,Math.atan2(a,b));h.b(.3,.35,1.3,lsD,0,s.y1-.5,pw*.62+.2,{rx:.15})})}});
  // ---- crown: an octagon of five small arches a side, corner turrets, openwork parapet with gables
  const c=7.75,y0=105,yP=LOOK;box(14.8,yP-.05-y0,14.8,lsA,X,y0,Z);{const q=[[-c,-5],[-5,-c],[5,-c],[c,-5],[c,5],[5,c],[-5,c],[-c,5]].map(p=>[p[0],-p[1]]);const g=ext(q,[],.3);g.rotateX(-PI/2);add(g,lsD,X,yP,Z)}
  for(let a=0;a<4;a++){const f=F(X,Z,a*E);f.wall(10.4,7.6,[-3.7,-1.85,0,1.85,3.7].map(x=>({x,y:1,w:1,h:4.6,k:'r'})),ls,0,y0,c,.6,lsA);far(420,()=>{for(const x of[-4.6,-2.78,-.93,.93,2.78,4.6])f.col(x,y0+1,c+.1,.14,4);for(const x of[-3.7,-1.85,0,1.85,3.7])f.hood(1,4.6,'r',.22,.18,lsT,x,y0+1,c+.14,0)});

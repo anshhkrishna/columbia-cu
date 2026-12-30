@@ -4,7 +4,7 @@ import {THREE,add,box,M4,far,put,stone,plain,pmat,globe,iron,inst,solid,groundAt
 const PI=Math.PI;
 // ---- materials. Indiana limestone for the church, Maine granite for the tomb, terne roof, schist for McGiffert Hall
 const O={k:.5,bump:.3,flood:.13};
-export const ls=stone(1,'#bdb19a',{k:.5,bump:.4,flood:.13}),lsT=stone(3,'#c6bba5',O),lsD=stone(3,'#98907f',O),lsA=stone(3,'#7d766a',O),
+export const ls=stone(1,'#bab5a4',{k:.5,bump:.4,flood:.13}),lsT=stone(3,'#c3bcab',O),lsD=stone(3,'#98907f',O),lsA=stone(3,'#7d766a',O),
  terne=stone(3,'#a2a7a6',{k:.4,bump:.15,rough:.6}),seam=stone(3,'#878d8d',{k:.4,bump:.15,rough:.6}),slate=stone(3,'#4c5256',{k:.6,bump:.4,rough:.75}),clay=stone(3,'#8e4632',{k:.6,bump:.4}),
  grey=stone(5,'#b7b3a8',{scale:.16,k:.4,bump:.25,flood:.16}),greyT=stone(3,'#bdb9ae',{k:.45,bump:.2,flood:.16}),greyD=stone(3,'#8c8980',{k:.45,bump:.2,flood:.1}),
  bz=stone(3,'#3c4038',{k:.4,bump:.15,rough:.45,metal:.5}),verd=stone(3,'#5f8f7c',{k:.5,bump:.2,rough:.6}),oak=stone(3,'#4a2f1d',{scale:.9,k:.6}),blackI=plain('#15181a',.5,.4),
@@ -47,7 +47,7 @@ export const F=(cx,cz,ry=0)=>{const p=M4(cx,cz,ry),f={p,ry,
  // pinnacle: square shaft, gablets, crocketed spire and a finial
  pin:(w,h,m,x,y,z,o={})=>{const sh=h*.34;f.g(unitB,m,x,y+sh/2,z,[w,sh,w],o);f.g(pyrG,m,x,y+sh+h*.31,z,[w*.98,h*.62,w*.98],o);far(260,()=>{f.g(octG,m,x,y+h*.95,z,[w*.2,h*.05,w*.2]);f.g(octG,m,x,y+h,z,[w*.11,h*.1,w*.11]);for(let i=1;i<3;i++){const q=w*.5*(1-i/3.2),yy=y+sh+h*.62*i/3.2;for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])f.b(w*.17,w*.17,w*.17,m,x+a*q,yy,z+b*q)}})},
  // a small carved figure in a robe
- fig:(x,y,z,h,m=lsT,o)=>f.g(robe,m,x,y,z,[h,h,h],o),
+ fig:(x,y,z,h,m=lsT,o)=>f.g(robe,m,x,y,z,[h*.78,h,h*.78],o),
  solid:(x0,x1,z0,z1,y0,y1,add)=>add([[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(q=>{const a=p(q[0],0,q[1]);return[a[0],a[2]]}),y0,y1)};return f};
 const unitB=new THREE.BoxGeometry(1,1,1);
 // openwork railing: a row of small pointed arches under a rail, L long and h high, standing on y

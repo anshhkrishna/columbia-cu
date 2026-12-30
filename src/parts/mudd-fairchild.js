@@ -2,7 +2,7 @@
 // Architecture, March 1978: panels of red quarry tile in white metal frames, hung a metre in front of the real walls and windows,
 // over a concrete podium. The south front is wider than the laboratories behind it and ends in a glass stair.
 import {THREE,add,box,cyl,bar,solid,range,rail,far,iron,dark,globe,alu,concrete,addSolid,lines,fwall,step} from '../kit.js';
-import {L,P,S,F,pw,pwp,win,block,many,hand,conc,white,tin,grey,roofM,paleRoof,dimG,litG,tileM,fan} from './mudd-kit.js';
+import {L,P,S,F,sig,pw,pwp,win,block,many,hand,conc,white,tin,grey,roofM,paleRoof,dimG,litG,tileM,fan} from './mudd-kit.js';
 const ROW=[11.35,15.1,18.9,22.65,26.4,30.2,34],T=35.4,TT=42.35,ZS=-215.65,XE=86.9,XW=57.55,ZN=-264.9,ZM=-224.4,MOD=3.66;
 const back=[.85,grey];
 // white joint strips on the tile: a horizontal or a vertical
@@ -45,7 +45,7 @@ function south(){const x=0,f=F(0,ZS,0),H=[],K=[];
  // concrete base with the door, clerestory and name
  f.b(21.6,2.3,.25,conc,72,L,-1);f.b(8,.65,.12,dimG,65,6.6,-.95);f.b(13,1,.25,conc,76.3,6.6,-1);f.b(21.8,.12,1.2,white,72,7.24,-.55);f.b(5.4,1.4,.14,litG,63.7,8.9,-.9);f.b(5.4,.95,.16,conc,63.7,7.95,-.88);for(const u of range(61.1,66,5))f.b(.09,1.5,.2,white,u,8.85,-.85);f.b(5.2,.7,.12,dimG,63.7,7.25,-.95);
  f.b(1.95,2.45,.14,white,67.8,L,-.84);for(const k of S)f.b(.8,2.2,.1,litG,67.8+k*.43,L+.1,-.79);far(60,()=>{for(const k of S)f.b(.03,.5,.06,alu,67.8+k*.08,L+.9,-.7)});
- lines(['THE SHERMAN FAIRCHILD CENTER'],3.1,.22,63.3,L+1.75,ZS-.855,0,62,{color:'#4a4640',shade:'#fff0'});
+ sig(['THE SHERMAN FAIRCHILD CENTER'],3.1,.22,63.3,L+1.75,ZS-.855,0,62);
  far(140,()=>{for(const u of[65.3,65.95,66.55]){cyl(.24,.2,.72,dark,u,L,ZS-.45,16);cyl(.25,.25,.06,iron,u,L+.7,ZS-.45,16)}});
  glassStair();entry()}
 // the long stair up to the sixth-floor lobby, and the glass lobby under the tile
@@ -64,7 +64,7 @@ function glassStair(){const a=82.85,b=XE,c=-219.7,d=ZS,t=33.4;block(a,b,c,d,t,2,
  block(a,b-.6,ZM,c,-9,T+9,conc);for(const y of ROW.slice(0,6))F(b-.6,-222,P/2).b(2.6,1.9,.08,dimG,0,y+.4,.02)}
 const pane=new THREE.MeshStandardMaterial({color:'#8fa6b0',transparent:true,opacity:.22,roughness:.08,metalness:.2,depthWrite:false});
 // five storeys of older laboratories underneath, seen from the court on the east
-function podium(){const f=F(XE-1,(ZN+ZM)/2+4,P/2);fwall([XE-1,ZM+4.7],[XE-1,-244.3],-9,L+.1,{L:-5.6,kind:2,color:[.33,.31,.28],fh:3.3,bay:3.66,seed:4});pw(F(72,-216.7,0),10.8,14.9,-9,L,[],conc);block(XE-1.05,XE,ZM+4.6,-244.2,L-.2,.3,conc)}
+function podium(){const f=F(XE-1,(ZN+ZM)/2+4,P/2);fwall([XE-1,-244.3],[XE-1,ZM+4.7],-9,L+.1,{L:-5.6,kind:2,color:[.33,.31,.28],fh:3.3,bay:3.66,seed:4});pw(F(72,-216.7,0),10.8,14.9,-9,L,[],conc);block(XE-1.05,XE,ZM+4.6,-244.2,L-.2,.3,conc)}
 // roof: nine fans down the middle, rows of little exhaust stacks, white pipework at the south end
 function roof(){const y=TT-.4;block(XW+.1,XE-.1,ZN+.1,ZM-.1,y-.2,.2,paleRoof);for(const[a,b,c,d]of[[XW,XW+.3,ZN,ZM],[XE-.3,XE,ZN,ZM],[XW,XE,ZN,ZN+.3]])block(a,b,c,d,y,.42,white);
  block(68.6,75.8,-266,-222.8,y+1.1,2.5,grey);for(const z of range(-265.6,-223.2,11))for(const x of[68.8,75.6])box(.2,1.2,.2,iron,x,y,z);block(64.6,79.8,-271.2,ZN,41.3,.3,paleRoof);

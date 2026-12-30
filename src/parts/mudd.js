@@ -4,7 +4,7 @@
 // CEPSR is in mudd-cepsr.js, Fairchild in mudd-fairchild.js, shared walls and windows in mudd-kit.js; this file has the rest,
 // the ground between them and the stairs down to 120th Street.
 import {THREE,add,box,cyl,sphere,lathe,prism,bar,solid,inst,range,rail,lamps,far,fwall,froof,gran,step,concrete,copper,bronze,iron,dark,hedgeM,globe,alu,addSolid,slabs as deck,terrain,groundAt,lines,decal,stone,plain} from '../kit.js';
-import {L,P,S,F,pw,win,block,many,flush,hand,brk,pink,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
+import {L,P,S,F,sig,pw,win,block,many,flush,hand,brk,pink,lime,conc,white,tin,grey,roofM,paleRoof,dimG,litG,seam,fan} from './mudd-kit.js';
 import {cepsr,CX} from './mudd-cepsr.js';import {fairchild} from './mudd-fairchild.js';
 
 export const drop=[[77.3,-281.7],[6,-272.7],[70,-243],[107.5,-254.2],[115.5,-211.2],[-21.1,-285.8],[41,-285.7]];
@@ -13,7 +13,7 @@ export const stops=[['Engineering Terrace',44,-236,0]];
 
 // ---- levels. The campus deck is one slab at 4.3; open it where the real ground is lower: the stairs to 120th Street,
 // the court behind Fairchild, and under the buildings that stand on Amsterdam Avenue. Runs after every part has loaded.
-const Y0=-6.75,Y1=-1.15,OUT=[[-20.4,40.7,-296.2,-292.25],[-20.4,-17.15,-292.25,-277.4],[37.45,40.7,-292.25,-279.1],[108.4,128.2,-271.1,-200.1],[87,108.4,-271.1,-206.5],[82.7,87,-215.6,-206.5],[66.2,73,-296.2,-293.7]];
+const Y0=-7.12,Y1=-1.15,OUT=[[-20.4,40.7,-296.2,-292.05],[-20.4,-17.15,-292.25,-277.4],[37.45,40.7,-292.25,-279.1],[108.4,128.2,-271.1,-200.1],[87,108.4,-271.1,-206.5],[82.7,87,-215.6,-206.5],[66.2,73,-296.2,-293.7]];
 const cut=([a,b,c,d])=>{for(let i=deck.length-1;i>=0;i--){const s=deck[i];if(s.y0!==L||s.y1!==L||s.look||s.bridge||s.steps||s.x1<=a||s.x0>=b||s.z1<=c||s.z0>=d)continue;const o=[],m=Math.max(s.z0,c),n=Math.min(s.z1,d);
  if(s.z0<c)o.push({...s,z1:c});if(s.z1>d)o.push({...s,z0:d});if(s.x0<a)o.push({...s,x1:a,z0:m,z1:n});if(s.x1>b)o.push({...s,x0:b,z0:m,z1:n});deck.splice(i,1,...o)}};
 export const slabs=surfaces();
@@ -44,7 +44,7 @@ export function paint(g,{R,poly,Gs,Br,Gn,As,Cn}){
  g.fillStyle=Cn;g.beginPath();g.arc(45.9,-250.9,3.2,0,7);g.fill();
  // the walk behind Mudd's parapet and its corner on Amsterdam
  R(Cn,46,-296,128,-293.6);R(Cn,121.4,-296,128,-271);for(let z=-294.6;z<-272;z+=3.3)R(Br,121.4,z,128,z+.8);for(const x of[123.2,126.4])R(Br,x-.4,-296,x+.4,-271);
- R(Gn,-27,-296,46,-292);R(Gn,40.7,-292,46,-279);
+ R(Cn,-27,-298,128,-296);R(Gn,-27,-296,46,-292);R(Gn,40.7,-292,46,-279);
  // brick court south of Fairchild with thin granite lines
  R(Br,53.6,-215.6,82.7,-200);for(const z of[-213.9,-206.4])R(Gn,53.6,z-.2,82.7,z+.2);for(const x of[64,72.4])R(Gn,x-.2,-215.6,x+.2,-200);
  // the sunken court: asphalt drive from the Amsterdam gate, planting along the sides
@@ -88,15 +88,15 @@ function plantM(t){const y=t-.6;
 
 // ---- the wall of the deck along 120th Street and Amsterdam Avenue: coursed granite with a plinth and a coped parapet
 function streetWalls(){const g=(x,z)=>terrain(x,z);
- const run=(a,b,z,dz)=>{for(let x=a;x<b-.01;){const e=Math.min(b,x+8),y=Math.min(g(x,z+dz),g(e,z+dz))-.6;block(x,e,z-.12,z+.12,y,L+1.05-y,pink);block(x,e,z-.24,z+.1,y,1.45,gran);x=e}block(a-.05,b+.05,z-.24,z+.24,L+1.03,.2,smoothG);solid(a,b,z-.15,z+.15,-11,L+1.1)};
+ const run=(a,b,z,dz)=>{for(let x=a;x<b-.01;){const e=Math.min(b,x+8),y=Math.min(g(x,z+dz),g(e,z+dz))-.6;block(x,e,z-.12,z+.12,y,L+1.05-y,pink);block(x,e,z-.24,z+.1,y,1.45,plinth);x=e}block(a-.05,b+.05,z-.24,z+.24,L+1.03,.2,smoothG);solid(a,b,z-.15,z+.15,-11,L+1.1)};
  run(-24.5,-20.4,-296.05,-1);run(40.7,66.2,-296.05,-1);run(73,128.05,-296.05,-1);
- {for(let z=-296;z<-271.3;){const e=Math.min(-271.2,z+8),y=Math.min(g(129,z),g(129,e))-.6;block(127.95,128.17,z,e,y,L+1.05-y,pink);block(127.95,128.3,z,e,y,1.45,gran);z=e}block(127.8,128.3,-296.2,-271.2,L+1.03,.2,smoothG);solid(127.9,128.2,-296.2,-271.2,-11,L+1.1)}
+ {for(let z=-296;z<-271.3;){const e=Math.min(-271.2,z+8),y=Math.min(g(129,z),g(129,e))-.6;block(127.95,128.17,z,e,y,L+1.05-y,pink);block(127.95,128.3,z,e,y,1.45,plinth);z=e}block(127.8,128.3,-296.2,-271.2,L+1.03,.2,smoothG);solid(127.9,128.2,-296.2,-271.2,-11,L+1.1)}
  // the street door of Mudd: a deep opening in the wall, glass doors at the back
  {const y=-8.1,x=69.6,f=F(x,-293.72,P);block(66.2,73,-296.1,-293.7,-4.4,8.65,pink);block(66.1,73.1,-296.3,-296,-4.5,.5,smoothG);block(66.2,73,-296.18,-296,L+1.03,.2,smoothG);block(66.2,73,-296.17,-295.93,L,1.05,pink);solid(66.2,73,-296.2,-295.9,-4.4,L+1.1);
   f.b(6.8,3.7,.1,litG,0,y,0);for(const u of range(-3.3,3.3,7))f.b(.1,3.7,.16,tin,u,y,.05);f.b(6.8,.12,.16,tin,0,y+2.35,.05);solid(66.2,73,-293.75,-293.5,-9,-4);
   far(60,()=>{for(const u of[-.9,-.2,.2,.9])f.b(.03,.5,.06,alu,u,y+.8,.16)});for(const u of[-1.7,1.7])f.b(1.1,.05,.2,globe,u,-4.45,1.2);
-  lines(['SEELEY W. MUDD BUILDING'],5.4,.42,x,-3.55,-296.34,P,130);lines(['500 WEST 120TH STREET'],2.6,.2,x,-4.28,-296.34,P,120)}}
-const smoothG=stone(5,'#c2b7aa',{scale:.2,k:.4,bump:.2});
+  sig(['SEELEY W. MUDD BUILDING'],5.4,.42,x,-3.55,-296.34,P,130);sig(['500 WEST 120TH STREET'],2.6,.2,x,-4.28,-296.34,P,120)}}
+const plinth=stone(5,'#968e86',{scale:.2,k:.5,bump:.3}),smoothG=stone(5,'#c2b7aa',{scale:.2,k:.4,bump:.2});
 
 // ---- the stairs from 120th Street up either side of CEPSR
 function stairs(){const z=-295.85,w=(pts)=>prism(pts,.3,pink,0,0,z);
@@ -113,10 +113,10 @@ function beds(){BEDS.forEach((b,i)=>{const h=.5;for(let k=0;k<b.length;k++){cons
   const s=new THREE.Shape(b.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(s).rotateX(-P/2);add(g,i===3||i===4||i>4?soil:turf,0,L+h-.06,0,{noShadow:true});addSolid(b,L-1,L+h);
   if(i>2)shrub(b)});
  for(const[x,z,l,ry]of[[52,-257.65,0,0]])0;marteleur(52.9,-251.1)}
-const concG=stone(5,'#aaa093',{scale:.2,k:.45,bump:.3}),turf=stone(7,'#66752f',{scale:.5,k:1,bump:1}),soil=stone(7,'#4c4526',{scale:.6,k:1,bump:1.2}),leafA=stone(7,'#3f5426',{scale:.9,k:.9,bump:1.4});
+const concG=stone(5,'#aaa093',{scale:.2,k:.45,bump:.3}),turf=stone(7,'#66752f',{scale:.5,k:1,bump:1}),soil=stone(7,'#4c4526',{scale:.6,k:1,bump:1.2}),leafA=stone(7,'#5a6d33',{scale:.9,k:.9,bump:1.4});
 function shrub(b){let a=1e9,c=-1e9,d=1e9,e=-1e9;for(const p of b){a=Math.min(a,p[0]);c=Math.max(c,p[0]);d=Math.min(d,p[1]);e=Math.max(e,p[1])}const L1=[];let s=7;const r=()=>(s=s*16807%2147483647)/2147483647,ins=(x,z)=>{let k=false;for(let i=0,j=b.length-1;i<b.length;j=i++){const p=b[i],q=b[j];if((p[1]>z)!==(q[1]>z)&&x<(q[0]-p[0])*(z-p[1])/(q[1]-p[1])+p[0])k=!k}return k};
  for(let x=a+.7;x<c;x+=.85)for(let z=d+.7;z<e;z+=.85){const u=x+r()*.4-.2,v=z+r()*.4-.2,k=.36+r()*.3;if(ins(u+.5,v)&&ins(u-.5,v)&&ins(u,v+.5)&&ins(u,v-.5))L1.push([u,L+.45+k*.5,v,r()*6,k,k*.95,k])}
- const g=new THREE.IcosahedronGeometry(1,1),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),f=.86+.24*Math.sin(x*5+y*7)*Math.cos(z*6+y*3);q.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals();far(250,()=>inst(g,leafA,L1))}
+ const g=new THREE.SphereGeometry(1,11,8),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),f=.86+.24*Math.sin(x*5+y*7)*Math.cos(z*6+y*3);q.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals();far(250,()=>inst(g,leafA,L1))}
 // Le Marteleur (Constantin Meunier, cast given in 1914): a smelter in leather apron and visor, left hand on his hip, resting on his tongs. Faces west.
 function marteleur(x,z){const bz=bronze,y=L+.45,T=y+1.35;box(1.5,.22,1.5,gran,x,y,z);box(1.12,1.05,1.12,gran,x,y+.2,z);box(1.24,.12,1.24,gran,x,T-.12,z);box(.86,.08,.8,bz,x,T,z);solid(x-.75,x+.75,z-.75,z+.75,L,T+2);
  const q=(u,h,v)=>[x-v,T+.08+h,z+u],b=(a,c,r,r2=r)=>{const A=new THREE.Vector3(...q(...a)),B=new THREE.Vector3(...q(...c)),d=B.clone().sub(A),e=add(new THREE.CylinderGeometry(r2,r,d.length(),12),bz,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2);e.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());sphere(r2,bz,B.x,B.y,B.z)};
@@ -148,7 +148,7 @@ function terrace(){const{x0,x1,z0,z1,t}=ET,bk=[.20,.10,.072],o={kind:0,color:bk,
  block(111.6,112,-271,-247,t-.3,.4,conc);for(const[x,z]of[[117.9,-249.5],[118.7,-243.3]]){box(2.1,1.5,1.7,alu,x,t,z);cyl(.5,.5,.2,dark,x-.3,t+1.5,z,16);cyl(.28,.28,1.3,alu,x-1.8,t-.3,z-1.8,12)}box(6,.25,5.5,roofM,118,t-.35,-236.6);
  // Computer Science: the ring of roofs, the garden and the curved bay looking into it
  {const{x0:a,x1:b,z0:c,z1:d,t:h}=CS,g=GD,col=[.40,.39,.36];rf([[a,c],[g.x0,c],[g.x0,d],[a,d]],h-.3,col);rf([[g.x0,g.z1],[b,g.z1],[b,d],[g.x0,d]],h-.3,col);rf([[g.x1,c],[b,c],[b,g.z1],[g.x1,g.z1]],h-.3,col);rf([[g.x0,c],[g.x1,c],[g.x1,g.z0],[g.x0,g.z0]],h-.3,col);
-  fwall([a,d],[b,d],-9,h,{...o,L:-5.6,kind:2,color:[.23,.12,.085],bay:2.2});block(a,b,d-.3,d,h-.5,.65,conc);solid(a,b,c,d,-12,h);
+  fwall([b,d],[a,d],-9,h,{...o,L:-5.6,kind:2,color:[.23,.12,.085],bay:2.2});block(a,b,d-.3,d,h-.5,.65,conc);solid(a,b,c,d,-12,h);
   for(const[p,q]of[[[g.x0,g.z1],[g.x0,g.z0]],[[g.x1,g.z0],[g.x1,g.z1]],[[g.x1,g.z1],[g.x0,g.z1]]])fwall(q,p,L,h,{...o,L,kind:2,bay:2.1,color:[.25,.13,.09]});
   for(const[p,q,r,s]of[[g.x0-.3,g.x0,g.z0,g.z1],[g.x1,g.x1+.3,g.z0,g.z1],[g.x0,g.x1,g.z1,g.z1+.3]])block(p,q,r,s,h-.45,.6,conc);
   block(g.x0,g.x1,g.z0,g.z1,L-.3,.42,turfS);block(96.4,100.4,-268.6,-257.5,L+.1,.06,paver);
@@ -163,7 +163,7 @@ const yellow=plain('#c79a1e',.6),umb=plain('#d9d4c4',.8),turfS=stone(7,'#5c5b2f'
 
 // ---- Schermerhorn Extension (McKim, Mead & White, 1929): brick and limestone, copper cornice, a glazed roof behind the parapet
 function extension(){const a=108.5,b=127.7,c=-230.5,d=-200.1,q=[[a,c],[b,c],[b,d],[a,d]],o={L:-7,kind:1,color:[.16,.082,.062],fh:4.15,bay:3.7,base:9.3,seed:51,H:39};
- for(const[p,r]of[[[a,d],[b,d]],[[b,d],[b,c]],[[b,c],[a,c]],[[a,c],[a,d]]])fwall(p,r,p[1]===d&&r[1]===d?4:-10,32,o);addSolid(q,-12,38);
+ for(const[p,r]of[[[b,d],[a,d]],[[b,c],[b,d]],[[a,c],[b,c]],[[a,d],[a,c]]])fwall(p,r,p[1]===d&&r[1]===d?4:-10,32,o);addSolid(q,-12,38);
  for(const[e,y,h,m]of[[.12,2.2,.35,lime],[.1,27.4,.4,lime],[.25,31.4,.35,lime],[.6,31.75,.3,copper],[.85,32.05,.45,copper],[.7,32.5,.3,copper]])block(a-e,b+e,c-e,d+Math.min(e,.1),y,h,m);
  far(250,()=>inst(new THREE.BoxGeometry(.2,.26,.34),lime,[...range(a+.3,b-.3,40).map(x=>[x,31.6,c-.4]),...range(c+.3,d-.3,62).flatMap(z=>[[a-.4,31.6,z,P/2],[b+.4,31.6,z,P/2]])]));
  block(a+.4,b-.4,c+.4,d-.4,32.6,.25,roofM);

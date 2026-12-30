@@ -1,5 +1,5 @@
 // Shared by mudd.js, mudd-cepsr.js and mudd-fairchild.js: materials, walls pierced by real window openings, and roof fans.
-import {THREE,add,box,cyl,bar,inst,M4,far,alu,iron,dark,stone,plain,pmat} from '../kit.js';
+import {lines,THREE,add,box,cyl,bar,inst,M4,far,alu,iron,dark,stone,plain,pmat} from '../kit.js';
 export const L=4.3,P=Math.PI,S=[-1,1];
 // ---- materials. Large slabs with open joints: Mudd's pink-grey granite, CEPSR's limestone, Fairchild's concrete base (one shader, three tints)
 const slab=c=>pmat('muddSlab',{params:{color:c},body:`
@@ -7,18 +7,20 @@ const slab=c=>pmat('muddSlab',{params:{color:c},body:`
  vec2 q=vec2(uv.x/1.859,(uv.y-4.3)/.82);vec2 fw=fwidth(q)+1e-4,e=abs(fract(q+.5)-.5);vec2 j=(1.-smoothstep(vec2(.007,.014),vec2(.007,.014)+fw,e))*min(vec2(1.),vec2(.02,.04)/fw);
  float t=h21(floor(q)+3.),st=vn(vec2(uv.x*1.3,uv.y*.13))*.6+vn(uv*.35)*.4;gAlb*=alb(1,uv*.3,.45)*(.95+.09*t)*(.86+.24*st)*(1.-.42*max(j.x,j.y)*step(a.y,.7));
  vec4 n=nrm(1,uv*.3,.35);gN=normalize(Nw*n.z+T*n.x+B*n.y);gR=.82;`,emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.78,.5)*uNight*.075;'});
-export const pink=slab('#b3a297'),lime=slab('#d2c9b8'),conc=slab('#c3bfb4');
+export const pink=slab('#aea296'),lime=slab('#d2c9b8'),conc=slab('#c3bfb4');
 // eight-inch quarry tiles cast into metal panels
-export const tileM=pmat('muddTile',{params:{color:'#9a5140'},body:`
+export const tileM=pmat('muddTile',{params:{color:'#98574a'},body:`
  vec3 a=abs(Nw);vec2 uv=a.x>a.z?vec2(vWP.z,vWP.y):vec2(vWP.x,a.y>.7?vWP.z:vWP.y);vec2 q=uv/.203,fw=fwidth(q)+1e-4,e=abs(fract(q)-.5);vec2 j=smoothstep(vec2(.455)-fw,vec2(.455),e)*min(vec2(1.),vec2(.1)/fw);
  float t=h21(floor(q)),lod=smoothstep(.9,.3,fw.y);gAlb*=mix(1.,.84+.3*t,lod)*(.88+.2*vn(uv*.6));gAlb=mix(gAlb,vec3(.36,.29,.25),max(j.x,j.y)*.55);gR=mix(.42,.8,max(j.x,j.y));`,emis:'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.78,.5)*uNight*.05;'});
-export const brk=stone(0,'#7a5545',{scale:.42,k:.8,bump:.6,flood:.04}),white=plain('#d8d5ca',.55),tin=plain('#a9acab',.45,.3),grey=stone(3,'#8d959a',{k:.4,bump:.15,rough:.55,metal:.3}),roofM=stone(3,'#4b4a48',{k:.7,bump:.4}),paleRoof=stone(3,'#aaa598',{k:.7,bump:.3}),blind=stone(3,'#b3b1a5',{k:.2,bump:.05,flood:.5});
+export const brk=stone(0,'#70503f',{scale:.42,k:.8,bump:.6,flood:.04}),white=plain('#d8d5ca',.55),tin=plain('#a9acab',.45,.3),grey=stone(3,'#8d959a',{k:.4,bump:.15,rough:.55,metal:.3}),roofM=stone(3,'#4b4a48',{k:.7,bump:.4}),paleRoof=stone(3,'#aaa598',{k:.7,bump:.3}),blind=stone(3,'#b3b1a5',{k:.2,bump:.05,flood:.5});
 // window glass: dark, or with the lights left on
 export const dimG=stone(3,'#1c262f',{k:.1,bump:0,rough:.09,flood:.5}),litG=stone(3,'#2c363d',{k:.1,bump:0,rough:.09,flood:9});
 export const seam=pmat('hmseam',{params:{color:'#a3c2a8',roughness:.62},body:`
  float u=abs(Nw.x)>abs(Nw.z)?vWP.z:vWP.x;float fx=fwidth(u),f=abs(fract(u/.6)-.5)*.6,sm=smoothstep(.25-fx,.288,f),lod=smoothstep(.4,.1,fx);
  gAlb*=mix(.8,1.12,vn(vec2(u*.9,vWP.y*.6)+3.))*(.86+.24*vn(vWP.xz*.2));gAlb*=1.-.33*sm*lod;gR=.62;`});
 // ---- shapes
+// cut lettering that leaves the stone round it alone
+export const sig=(t,w,h,x,y,z,ry,px)=>{const e=lines(t,w,h,x,y,z,ry,px,{color:'#3b352e',shade:'#fff0',weight:'600'});e.material.depthWrite=false;return e};
 export const block=(a,b,c,d,y,h,m,o)=>box(b-a,h,d-c,m,(a+b)/2,y,(c+d)/2,o);
 // a face: u runs to the right seen from outside, v points out
 export const F=(x,z,ry)=>{const p=M4(x,z,ry);return{p,ry,b:(w,h,d,m,u,y,v=0,o)=>box(w,h,d,m,...p(u,y,v),{ry,...o})}};
