@@ -1,0 +1,28 @@
+.explore, .tun .walk-stop {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.explore {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  color: var(--mut);
+  font-size: 13px;
+}
+.explore button {
+  background: var(--blue);
+  color: var(--paper);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+.tun .walk-stop button { border: 0; }
+.tun .walk-stop button:last-child {
+  width: auto;
+  padding-inline: 12px;
+  color: var(--blue);
+  font-style: italic;
+}
+.tun .walk-stop button:hover { background: #1d4f7c12; }
+.walk-stop .visited::after { content: ' ✓'; color: var(--blue); }

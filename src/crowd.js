@@ -5,9 +5,22 @@ import {pmat,U} from './mats.js';
 const FPS=12,v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const AV={women:[0,1,2,3,4,5,6,7,8],men:[9,10,11,12,13,14,15,16,17,18,19],prof:20,guard:21,students:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]};
 export class Crowd{
- constructor(scene,shade,onReady,opts={}){this.scene=scene;this.shade=shade;this.ag=[];this.av=[];this.clip={};this.props={};this.far=opts.far||230;this.nearD=opts.near||13;this.midD=opts.mid||32;this.ready=false;this.M=new THREE.Matrix4();this.sc=opts.shadow!==false;this.fr=new THREE.Frustum();this.pm=new THREE.Matrix4();this.sp=new THREE.Sphere();this.cap=opts.cap||64}
+ constructor(scene,shade,onReady,opts={}){this.lite=opts.lite;this.scene=scene;this.shade=shade;this.ag=[];this.av=[];this.clip={};this.props={};this.far=opts.far||230;this.nearD=opts.near||13;this.midD=opts.mid||32;this.ready=false;this.M=new THREE.Matrix4();this.sc=opts.shadow!==false;this.fr=new THREE.Frustum();this.pm=new THREE.Matrix4();this.sp=new THREE.Sphere();this.cap=opts.cap||64}
  async load(){const J=u=>fetch(u).then(r=>r.json());const[rigs,m,f,mb,fb]=await Promise.all([J('c/rigs.json'),J('c/m.json'),J('c/f.json'),...['m','f'].map(g=>fetch(`c/${g}.bin`).then(r=>r.arrayBuffer()))]);this.rigs=rigs;this.lib={m:{meta:m,q:new Int16Array(mb)},f:{meta:f,q:new Int16Array(fb)}};
-  for(let i=0;i<rigs.length;i+=4){await Promise.all(rigs.slice(i,i+4).map((r,k)=>this.one(i+k,r)));this.onp?.(Math.min(1,(i+4)/rigs.length));await new Promise(r=>setTimeout(r))}this.ready=true}
+  // Keep the four statue rigs and both staff models. Other students
+  // share meshes and animation textures, retaining their individual outfits.
+  const women=[0,2,4,7], men=[9,12,13,17];
+  const ids=this.lite?[...women,...men,AV.prof,AV.guard]:rigs.map((_,i)=>i);
+  this.model=rigs.map((r,i)=>{
+    const pool=r.g==='f'?women:men;
+    return ids.includes(i)?i:pool[i%pool.length];
+  });
+  for(let i=0;i<ids.length;i+=5){
+    await Promise.all(ids.slice(i,i+5).map(id=>this.one(id,rigs[id])));
+    this.onp?.(Math.min(1,(i+5)/ids.length));
+    await new Promise(resolve=>setTimeout(resolve));
+  }
+  this.ready=true}
  async one(i,r){const[buf,tex]=await Promise.all([fetch(`c/c${i}.bin`).then(q=>q.arrayBuffer()),new THREE.TextureLoader().loadAsync(`c/c${i}.webp`)]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
   const nv=r.nv;let o=0;const take=(T,n)=>{const a=new T(buf.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a};const pos=Float32Array.from(take(Int16Array,nv*3),v=>v/100),uv=Float32Array.from(take(Uint16Array,nv*2),v=>v/65535),nor=take(Int8Array,nv*3),si=take(Uint8Array,nv*4),sw=take(Uint8Array,nv*4),lods=r.ix.map(n=>take(Uint16Array,n));
   const B=r.bone.length,{tex:bt,clips}=this.bake(r);this.clip[r.g]=clips;
@@ -50,7 +63,7 @@ export class Crowd{
  remove(list){const s=new Set(Array.isArray(list)?list:[list]);this.ag=this.ag.filter(a=>!s.has(a))}
  prop(name,geo,mat,cap=256){this.shade(mat);const o=new THREE.InstancedMesh(geo,mat,cap);o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.count=0;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.scene.add(o);this.props[name]={o,cap,n:0};return o}
  update(cam,t,dt){if(!this.ready)return;this.pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);this.fr.setFromProjectionMatrix(this.pm);const C=cam.position,cnt=this.av.map(()=>[0,0,0]);for(const k in this.props)this.props[k].n=0;const q=new THREE.Quaternion(),p=v3(),s=v3(),e=new THREE.Euler(),pm=new THREE.Matrix4(),lm=new THREE.Matrix4();let vis=0;
-  for(const a of this.ag){const av=this.av[a.av];if(!av)continue;const dx=a.x-C.x,dy=a.y-C.y,dz=a.z-C.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>this.far)continue;this.sp.center.set(a.x,a.y+.9,a.z);this.sp.radius=d<40?6:1.6;if(!this.fr.intersectsSphere(this.sp))continue;let l=d<this.nearD?0:d<this.midD?1:2;let c=cnt[a.av];if(c[l]>=av.ms[l].n){if(l===0)l=1;if(c[l]>=av.ms[l].n)l=l===1?2:1;if(c[l]>=av.ms[l].n)continue}const b=av.ms[l],i=c[l]++;vis++;
+  for(const a of this.ag){const model=this.model[a.av],av=this.av[model];if(!av)continue;const dx=a.x-C.x,dy=a.y-C.y,dz=a.z-C.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d>this.far)continue;this.sp.center.set(a.x,a.y+.9,a.z);this.sp.radius=d<40?6:1.6;if(!this.fr.intersectsSphere(this.sp))continue;let l=d<this.nearD?0:d<this.midD?1:2;let c=cnt[model];if(c[l]>=av.ms[l].n){if(l===0)l=1;if(c[l]>=av.ms[l].n)l=l===1?2:1;if(c[l]>=av.ms[l].n)continue}const b=av.ms[l],i=c[l]++;vis++;
    e.set(a.rx||0,a.ry,a.rz||0,'YXZ');q.setFromEuler(e);this.M.compose(p.set(a.x,a.y,a.z),q,s.setScalar(a.s));b.o.setMatrixAt(i,this.M);const cl=av.clips[a.clip]||av.clips.idle;b.iA.setXYZW(i,cl[0],cl[1],a.ph,a.sp);const k=a.col;if(k)b.iC.setXYZW(i,k[0],k[1],k[2],k[3]??1);else b.iC.setXYZW(i,0,0,0,0);b.iH.setX(i,a.h);
    if(a.pr&&d<90)for(const[n,x,y,z,ry,sc,rx]of a.pr){const pp=this.props[n];if(!pp||pp.n>=pp.cap)continue;e.set(rx||0,ry||0,0,'YXZ');lm.compose(p.set(x,y,z),q.setFromEuler(e),s.setScalar(sc||1));pm.multiplyMatrices(this.M,lm);pp.o.setMatrixAt(pp.n++,pm)}}
   this.vis=vis;this.av.forEach((av,k)=>av.ms.forEach((b,l)=>{b.o.count=cnt[k][l];if(cnt[k][l]){b.o.instanceMatrix.needsUpdate=b.iA.needsUpdate=b.iC.needsUpdate=b.iH.needsUpdate=true}}));for(const k in this.props){const pp=this.props[k];pp.o.count=pp.n;if(pp.n)pp.o.instanceMatrix.needsUpdate=true}}
