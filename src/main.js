@@ -6,7 +6,7 @@ import {addSnow} from './snow.js';
 // the on-screen buttons, then loads world2.json and builds everything else. Main loop: frame().
 import * as THREE from 'three';
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';import * as SK from 'three/addons/utils/SkeletonUtils.js';import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';import {CSM} from 'three/addons/csm/CSM.js';
-import {EffectComposer,RenderPass,EffectPass,SMAAEffect,BloomEffect,ToneMappingEffect,ToneMappingMode,VignetteEffect,HueSaturationEffect,BrightnessContrastEffect,Effect,BlendFunction} from 'postprocessing';import {N8AOPostPass} from 'n8ao';
+import {EffectComposer,RenderPass,EffectPass,SMAAEffect,BloomEffect,ToneMappingEffect,ToneMappingMode,VignetteEffect,HueSaturationEffect,BrightnessContrastEffect,Effect,BlendFunction} from 'postprocessing';import {N8AOPostPass,DepthType} from 'n8ao';
 import {U,loadArrays,ground,stone,plain,pmat,leafMat} from './mats.js';import {initTerrain,buildGround,groundAt,terrain,slabs,STEP,sampleMask} from './ground.js';
 import {buildCity,pushOut,solidAt} from './city.js';import {buildLandmarks,loadParts,CW} from './landmarks.js';import {Crowd,AV} from './crowd.js';import {populate} from './life.js';import {PLACES,STOPS,TREES} from './content.js';import {LAMPS} from './kit.js';
 const $=s=>document.querySelector(s),coarse=matchMedia('(pointer:coarse)').matches,lerp=THREE.MathUtils.lerp;
@@ -19,7 +19,17 @@ R.setPixelRatio(Math.min(devicePixelRatio,lite?1:1.5));R.shadowMap.enabled=true;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.12,3000);scene.fog=new THREE.FogExp2('#b9cbd8',.00085);
 const csm=new CSM({maxFar:lite?160:330,cascades:lite?2:3,mode:'practical',parent:scene,shadowMapSize:lite?1024:2048,lightDirection:new THREE.Vector3(.4,-.7,-.5).normalize(),camera:cam,lightIntensity:3,shadowBias:-.00012});csm.fade=true;for(const l of csm.lights){l.shadow.normalBias=.06}
 const composer=new EffectComposer(R,{frameBufferType:THREE.HalfFloatType,multisampling:0});composer.addPass(new RenderPass(scene,cam));
-let ao=null;if(!lite){ao=new N8AOPostPass(scene,cam,innerWidth,innerHeight);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');composer.addPass(ao)}
+let ao=null;if(!lite){ao=new N8AOPostPass(scene,cam,innerWidth,innerHeight);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:2.6,halfRes:true,gammaCorrection:false});ao.setQualityMode('Medium');composer.addPass(ao);fastAO(ao)}
+// N8AO's transparency pass walks the whole scene four times a frame, keeping every object's visibility in a Map: milliseconds with thousands of meshes.
+// The same two renders, with one walk and no Map, and a render is skipped when nothing would be drawn in it.
+function fastAO(ao){const orig=ao.renderTransparency;if(typeof orig!=='function')return;const L=[],st=[],c0=new THREE.Color(),blk=new THREE.Color(0,0,0);let V=new Uint8Array(8192);
+ ao.renderTransparency=function(R){if(!this.depthCopyPass||!this.transparencyRenderTargetDWFalse||!this.transparencyRenderTargetDWTrue)return orig.call(this,R);const sc=this.scene,bg=sc.background,ca=R.getClearAlpha(),acd=R.autoClearDepth;R.getClearColor(c0);L.length=0;st.length=0;st.push(sc);while(st.length){const o=st.pop();L.push(o);const ch=o.children;for(let i=0;i<ch.length;i++)st.push(ch[i])}
+  const n=L.length;if(V.length<n)V=new Uint8Array(n*2);sc.background=null;R.autoClearDepth=false;R.setClearColor(blk,0);const u=this.depthCopyPass.material.uniforms;u.depthTexture.value=this.depthTexture;u.reverseDepthBuffer.value=this.configuration.depthBufferType===DepthType.Reverse;
+  let k=0;R.setRenderTarget(this.transparencyRenderTargetDWFalse);for(let i=0;i<n;i++){const o=L[i],m=o.material;V[i]=o.visible?1:0;if(m){const v=!!(V[i]&&(m.transparent&&!m.depthWrite&&!o.userData.treatAsOpaque||o.userData.cannotReceiveAO));o.visible=v;if(v)k++}}
+  R.clear(true,true,true);this.depthCopyPass.render(R);if(k)R.render(sc,this.camera);
+  k=0;R.setRenderTarget(this.transparencyRenderTargetDWTrue);for(let i=0;i<n;i++){const o=L[i],m=o.material;if(m){const v=!!(V[i]&&m.transparent&&m.depthWrite&&!o.userData.treatAsOpaque);o.visible=v;if(v)k++}}
+  R.clear(true,true,true);this.depthCopyPass.render(R);if(k)R.render(sc,this.camera);
+  for(let i=0;i<n;i++)L[i].visible=!!V[i];L.length=0;R.setClearColor(c0,ca);sc.background=bg;R.autoClearDepth=acd}}
 const toneFx=new ToneMappingEffect({mode:ToneMappingMode.AGX}),bloom=new BloomEffect({intensity:.55,luminanceThreshold:1.1,luminanceSmoothing:.3,mipmapBlur:true,radius:.7});
 // the contrast step pushes near-black colours below zero (and then to NaN); SMAA would blend those into bright teal edges, so stop them at black
 const noNeg=new Effect('NoNegative','void mainImage(const in vec4 c,const in vec2 uv,out vec4 o){o=vec4(c.r>0.?c.r:0.,c.g>0.?c.g:0.,c.b>0.?c.b:0.,c.a);}',{blendFunction:BlendFunction.SRC});

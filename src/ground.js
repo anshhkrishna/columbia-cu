@@ -34,7 +34,11 @@ export const top=(s,x,z)=>{if(s.y0===s.y1)return s.y0;const t=s.ax==='x'?(x-s.x0
 export const STEP=.62;
 // raised lawns on Pupin Plaza, measured from the 2024 aerial photo: x0,z0,x1,z1
 export const PLANTERS=[[-74,-274,-63,-270],[-45,-274,-33.5,-270],[-74,-265,-59,-250],[-49,-265,-33.5,-250],[-74,-245,-59,-238],[-41,-245,-33.5,-237.5]];
-export function groundAt(x,z,y=1e9){let h=terrain(x,z),blocked=h>y+STEP;for(const s of slabs){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const t=top(s,x,z);if(t>y+STEP){if(!s.bridge&&!s.look)blocked=true}else if(t>h)h=t}return{h,blocked}}
+// slabs are found through a 16 m grid, rebuilt whenever one is added: every walker asks for the ground under its feet on every frame
+let GN=-1,GX=0,GZ=0,GW=0,GH=0,GC=[];const GS=16;
+function slabGrid(){GN=slabs.length;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const s of slabs){x0=Math.min(x0,s.x0,s.x1);z0=Math.min(z0,s.z0,s.z1);x1=Math.max(x1,s.x0,s.x1);z1=Math.max(z1,s.z0,s.z1)}GX=x0;GZ=z0;GW=Math.max(1,Math.floor((x1-x0)/GS)+1);GH=Math.max(1,Math.floor((z1-z0)/GS)+1);GC=Array.from({length:GW*GH},()=>[]);
+ for(const s of slabs)for(let j=Math.floor((Math.min(s.z0,s.z1)-z0)/GS),j1=Math.floor((Math.max(s.z0,s.z1)-z0)/GS);j<=j1;j++)for(let i=Math.floor((Math.min(s.x0,s.x1)-x0)/GS),i1=Math.floor((Math.max(s.x0,s.x1)-x0)/GS);i<=i1;i++)GC[j*GW+i].push(s)}
+export function groundAt(x,z,y=1e9){if(GN!==slabs.length)slabGrid();let h=terrain(x,z),blocked=h>y+STEP;const gi=Math.floor((x-GX)/GS),gj=Math.floor((z-GZ)/GS);if(gi>=0&&gj>=0&&gi<GW&&gj<GH)for(const s of GC[gj*GW+gi]){if(x<s.x0||x>s.x1||z<s.z0||z>s.z1)continue;const t=top(s,x,z);if(t>y+STEP){if(!s.bridge&&!s.look)blocked=true}else if(t>h)h=t}return{h,blocked}}
 
 
 // the back of Low, from the aerial photo: one lawn against the library, a brick walk down each side of it that turns outward, and a tree lawn beyond.
