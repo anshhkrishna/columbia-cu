@@ -87,6 +87,27 @@ export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S
  for(const o of c.insts)if(o.parent===scene&&!Array.isArray(o.material))o.material=canon(o.material,sg(o.material));
  if(c.fw){const F=c.fw,g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',F.P,3],['normal',F.N,3],['color',F.C,3],['aW',F.W,4],['aK',F.K,3],['aT',F.T,3],['aF',F.F,4]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const M=new THREE.Mesh(g,fmat());M.castShadow=M.receiveShadow=true;M.name=c.name+':facade';scene.add(M);tris+=F.P.length/9;out++}
  return stats[c.name]={pieces:c.items.length,meshes:out+c.inst+c.loose,folded,tris:Math.round(tris),verts:vts}}
+// ---- sculpture. A figure modelled as a solid and skinned costs hundreds of milliseconds, so its maths lives in src/sculpt/
+// (no three.js, no page) and runs on worker threads while the rest of the campus is built.
+// sculpt(name,[args,...],use): runs SCULPT[name](...args) once per args list, then calls use(results), one {P,N,C,I} each.
+// Whatever use() makes joins the place a moment later, under the far() distance in force at the call. geo(r) turns a result into a geometry.
+const SW=[],SQ=[],SP=[];let smain=null;
+const sHere=j=>(smain||(smain=import('./sculpt/index.js'))).then(m=>j.res(m.SCULPT[j.name](...j.a)),j.rej);
+const sNext=w=>{w.job=SQ.shift()||null;if(w.job)w.postMessage({name:w.job.name,a:w.job.a,id:0})};
+const sPool=()=>{if(SW.length||typeof Worker==='undefined')return;const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-1));
+ for(let i=0;i<n;i++){let w;try{w=new Worker(new URL('./sculpt/worker.js',import.meta.url),{type:'module'})}catch{break}
+  w.job=null;w.onmessage=e=>{const j=w.job;if(j)e.data.err?sHere(j):j.res(e.data.r);sNext(w)};
+  // a thread that will not start or dies: its job, and anything still queued once none are left, is done here instead
+  w.onerror=()=>{const j=w.job;w.job=null;SW.splice(SW.indexOf(w),1);w.terminate();if(j)sHere(j);if(!SW.length)for(const q of SQ.splice(0))sHere(q)};SW.push(w)}};
+const sRun=(name,a)=>new Promise((res,rej)=>{const j={name,a,res,rej};sPool();if(!SW.length)return sHere(j);SQ.push(j);const w=SW.find(w=>!w.job);if(w)sNext(w)});
+// warm(name,[args,...]): start the same work early, as the part's file loads, so it is ready by the time sculpt() asks for it
+const SM=new Map(),sKey=(name,a)=>name+JSON.stringify(a);
+export function warm(name,list){for(const a of list){const k=sKey(name,a);if(!SM.has(k))SM.set(k,sRun(name,a))}}
+export function sculpt(name,list,use){const s=scene,pn=cur?cur.name:name,f=curFar;
+ SP.push(Promise.all(list.map(a=>{const k=sKey(name,a),p=SM.get(k);SM.delete(k);return p||sRun(name,a)})).then(R=>{begin(s,pn+'~');try{far(f,()=>use(R))}finally{end()}}).catch(e=>console.error(`sculpture ${name} in ${pn}:`,e)))}
+// resolves when every sculpture asked for so far is in the scene
+export async function settled(){while(SP.length)await Promise.all(SP.splice(0));for(const w of SW.splice(0))w.terminate()}
+export function geo(r){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.P,3));g.setAttribute('normal',new THREE.BufferAttribute(r.N,3));if(r.C)g.setAttribute('color',new THREE.BufferAttribute(r.C,3));g.setIndex(new THREE.BufferAttribute(r.I,1));return g}
 const cv=new THREE.Vector3();
 // called every frame: hides far-off detail
 export function update(cam){const p=cam.position;for(const l of lod){const d=cv.copy(l.c).sub(p).length()-l.r;l.o.visible=d<l.f}}
