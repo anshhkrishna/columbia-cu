@@ -1,4 +1,4 @@
-import {campusData} from './packed-data.js';
+import {campusData,packedBytes} from './packed-data.js';
 import {plantGrass,leafDepth} from './vegetation.js';
 import {createGuide} from './explore.js';
 import {addSnow} from './snow.js';
@@ -19,6 +19,7 @@ let R;try{R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false,powerPrefere
 // though they change once a frame. A send that would repeat what that shader already holds is dropped here.
 {const gl=R.getContext(),held=new WeakMap(),same=(loc,d)=>{const c=held.get(loc);if(!c||c.length!==d.length){held.set(loc,Float32Array.from(d));return false}let i=0;while(i<d.length&&c[i]===d[i])i++;if(i===d.length)return true;c.set(d);return false};
  const m4=gl.uniformMatrix4fv.bind(gl),v2=gl.uniform2fv.bind(gl);gl.uniformMatrix4fv=function(loc,tr,d){if(arguments.length===3&&loc&&d.length>16&&same(loc,d))return;m4.apply(null,arguments)};gl.uniform2fv=function(loc,d){if(arguments.length===2&&loc&&d.length>2&&same(loc,d))return;v2.apply(null,arguments)}}
+R.debug.checkShaderErrors=import.meta.env.DEV;   // the check asks the graphics card about every shader, one round trip each: for development only
 R.setPixelRatio(Math.min(devicePixelRatio,lite?1:1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NoToneMapping;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.12,3000);scene.fog=new THREE.FogExp2('#b9cbd8',.00085);
 const csm=new CSM({maxFar:lite?160:330,cascades:lite?2:3,mode:'practical',parent:scene,shadowMapSize:lite?1024:2048,lightDirection:new THREE.Vector3(.4,-.7,-.5).normalize(),camera:cam,lightIntensity:3,shadowBias:-.00012});csm.fade=true;for(const l of csm.lights){l.shadow.normalBias=.06}
@@ -50,7 +51,7 @@ let tName=link&&T[link.t]&&link.t!=='Snow'?link.t:'Dusk',curT=null,snowT=0;const
 // to the graphics card, which blurs them for the lighting and folds them into a cube for the backdrop. That happens here, ahead of time, and not
 // on the frame that first shows the sky. skies() gets every time of day ready quietly, for when a tradition is about to change it.
 let skyW=null,skyN=0;const skyQ=new Map();
-function skyData(url,cap){const here=async()=>(await import('./skydecode.js')).decode(new Uint8Array(await(await fetch(url)).arrayBuffer()),cap);
+function skyData(url,cap){const here=async()=>(await import('./skydecode.js')).decode(new Uint8Array(await packedBytes(url)),cap);
  if(skyW===null)try{skyW=new Worker(new URL('./skywork.js',import.meta.url),{type:'module'});skyW.onmessage=({data:{id,s,err}})=>{const q=skyQ.get(id);if(!q)return;skyQ.delete(id);err?q[1](new Error(err)):q[0](s)};skyW.onerror=()=>{skyW=false;for(const q of skyQ.values())q[1](new Error('sky worker'));skyQ.clear()}}catch{skyW=false}
  return skyW?new Promise((ok,no)=>{const id=++skyN;skyQ.set(id,[ok,no]);skyW.postMessage({id,url,cap})}).catch(here):here()}
 // The backdrop as a cube. three makes the same cube by itself on the first frame that draws a panorama (WebGLCubeRenderTarget.fromEquirectangularTexture),
@@ -315,10 +316,11 @@ function heavens(){const n=lite?500:1500,p=[],c=[],k=new THREE.Color(),D=2600;fo
  const mt=new THREE.CanvasTexture(cv2);mt.colorSpace=THREE.SRGBColorSpace;const mo=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshBasicMaterial({map:mt,color:new THREE.Color(1.7,1.7,1.62),transparent:true,opacity:0,depthWrite:false,fog:false})),N=T.Night,md=new THREE.Vector3(Math.sin(N.az)*Math.cos(N.el),Math.sin(N.el),-Math.cos(N.az)*Math.cos(N.el));mo.frustumCulled=false;scene.add(mo);
  tick.push(()=>{const o=Math.max(0,(U.uNight.value-.5)*2)*(1-U.uSnow.value);st.visible=mo.visible=o>.01;if(!st.visible)return;st.position.copy(cam.position);m.opacity=o;mo.material.opacity=o;mo.position.copy(cam.position).addScaledVector(md,2500);mo.lookAt(cam.position)})}
 let frozen=null,last=0,fr=0,frames=0;const size=()=>{R.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?68:55;cam.updateProjectionMatrix();csm.updateFrustums()};addEventListener('resize',size);size();
-let slow=0,ema=16;
+let slow=0,soft=0,ema=16;
 function frame(ms){const raw=ms-last,dt=Math.min(.05,raw/1000||.016),t=ms/1000;last=ms;U.uTime.value=t;light(Math.min(1,dt*1.6));
  if(playing){if($('#panel').hidden)step(dt);camera(dt)}else{step(fly?dt*.0001:.0001);if(fly)flight(Math.min(.12,raw/1000));else intro(introT+=dt)}
  if(frozen){cam.position.set(...frozen.p);cam.lookAt(...frozen.l)}for(const f of tick)f(t,dt);if(frozen){cam.position.set(...frozen.p);cam.lookAt(...frozen.l)}cam.updateMatrixWorld();csm.update();csm.lights.forEach((l,i)=>{l.shadow.autoUpdate=false;l.shadow.needsUpdate=frames<6||(playing?i===0||(frames+i)%(i===1?2:4)===0:(frames+i*2)%[3,9,18][i]===0)});frames++;
  if((playing||(fly&&fly.t>.8))&&fr++%6===0){mini();place();ambience(t);if(playing&&fr%90===1&&$('#panel').hidden)try{history.replaceState(null,'',hash())}catch{}}crowd?.update(cam,t,dt);composer.render(dt);if(shot){shot=0;photo()}
- ema=ema*.96+Math.min(raw,100)*.04;if(fr>240&&fr%120===0&&ema>30&&slow<3&&!frozen){slow++;const pr=R.getPixelRatio();if(slow===1)R.setPixelRatio(Math.max(1,pr*.75));else if(slow===2&&ao)ao.enabled=false;else R.setPixelRatio(.8);size()}}
+ ema=ema*.96+Math.min(raw,100)*.04;// under about 50 frames a second: an eighth off the resolution, twice at most. Under about 33: the firm steps (a quarter off, then no ambient shading, then lower still)
+ if(fr>240&&fr%120===0&&!frozen){const pr=R.getPixelRatio();if(ema>30&&slow<3){slow++;if(slow===1)R.setPixelRatio(Math.max(1,pr*.75));else if(slow===2&&ao)ao.enabled=false;else R.setPixelRatio(.8);size()}else if(ema>19.5&&ema<=30&&soft<2&&pr>1){soft++;R.setPixelRatio(Math.max(1,pr*.88));size()}}}
 boot().catch(e=>{console.error(e);$('#go span').textContent='Could not load. Reload.'})

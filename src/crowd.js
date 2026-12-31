@@ -1,12 +1,12 @@
 // The crowd of people. To draw hundreds of animated people quickly, each person's animation
 // is stored in a texture and the graphics card moves the bodies itself.
 import * as THREE from 'three';
-import {pmat,U,halfs} from './mats.js';
+import {pmat,U,halfs} from './mats.js';import {packedBytes} from './packed-data.js';
 const FPS=12,v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const AV={women:[0,1,2,3,4,5,6,7,8],men:[9,10,11,12,13,14,15,16,17,18,19],prof:20,guard:21,students:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]};
 export class Crowd{
  constructor(scene,shade,onReady,opts={}){this.lite=opts.lite;this.scene=scene;this.shade=shade;this.ag=[];this.av=[];this.clip={};this.props={};this.far=opts.far||230;this.nearD=opts.near||13;this.midD=opts.mid||32;this.ready=false;this.M=new THREE.Matrix4();this.sc=opts.shadow!==false;this.fr=new THREE.Frustum();this.pm=new THREE.Matrix4();this.sp=new THREE.Sphere();this.cap=opts.cap||64}
- async load(){const J=u=>fetch(u).then(r=>r.json());const[rigs,m,f,mb,fb]=await Promise.all([J('c/rigs.json'),J('c/m.json'),J('c/f.json'),...['m','f'].map(g=>fetch(`c/${g}.bin`).then(r=>r.arrayBuffer()))]);this.rigs=rigs;this.lib={m:{meta:m,q:new Int16Array(mb)},f:{meta:f,q:new Int16Array(fb)}};
+ async load(){const J=u=>fetch(u).then(r=>r.json());const[rigs,m,f,mb,fb]=await Promise.all([J('c/rigs.json'),J('c/m.json'),J('c/f.json'),...['m','f'].map(g=>packedBytes(`c/${g}.bin`))]);this.rigs=rigs;this.lib={m:{meta:m,q:new Int16Array(mb)},f:{meta:f,q:new Int16Array(fb)}};
   // Keep the four statue rigs and both staff models. Other students
   // share meshes and animation textures, retaining their individual outfits.
   const women=[0,2,4,7], men=[9,12,13,17];
@@ -21,7 +21,7 @@ export class Crowd{
     await new Promise(resolve=>setTimeout(resolve));
   }
   this.ready=true}
- async one(i,r){const[buf,tex]=await Promise.all([fetch(`c/c${i}.bin`).then(q=>q.arrayBuffer()),new THREE.TextureLoader().loadAsync(`c/c${i}.webp`)]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
+ async one(i,r){const[buf,tex]=await Promise.all([packedBytes(`c/c${i}.bin`),new THREE.TextureLoader().loadAsync(`c/c${i}.webp`)]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
   const nv=r.nv;let o=0;const take=(T,n)=>{const a=new T(buf.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a};const div=(a,k)=>{const o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/k;return o},pos=div(take(Int16Array,nv*3),100),uv=div(take(Uint16Array,nv*2),65535),nor=take(Int8Array,nv*3),si=take(Uint8Array,nv*4),sw=take(Uint8Array,nv*4),lods=r.ix.map(n=>take(Uint16Array,n));
   const B=r.bone.length,{tex:bt,clips}=this.bake(r);this.clip[r.g]=clips;
   const mats=[0,1,2].map(l=>{const m=pmat('crowd'+l,{params:{map:tex,alphaTest:.35,side:THREE.DoubleSide,roughness:.85},decl:'varying vec4 vC;varying float vHu;varying float vYr;vec3 hueR(vec3 c,float a){const vec3 k=vec3(.57735);float s=sin(a),q=cos(a);return c*q+cross(k,c)*s+k*dot(k,c)*(1.-q);}',body:`
