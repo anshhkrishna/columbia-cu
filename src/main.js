@@ -144,7 +144,8 @@ U.tPool={value:null};U.uPool={value:new THREE.Vector4()};
 const POOL='if(uNight>.02){vec2 lp=texture2D(tPool,(vWP.xz-uPool.xy)*uPool.zw).rg;float ly=vWP.y-lp.g;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.63,.33)*uNight*lp.r*smoothstep(-3.,-1.2,ly)*smoothstep(6.,1.5,ly)*(.3+.7*max(0.,gN.y));}';
 function lampMap(L){const x0=G.OR[0],z0=G.OR[1],w=Math.round(G.OR[2]-x0),h=Math.round(G.OR[3]-z0),A=new Float32Array(w*h*2),top=new Float32Array(w*h);
  for(const[x,z,y,H,k=1]of L){const r=H*3.6;for(let j=Math.max(1,Math.ceil(z-z0-r));j<Math.min(h-1,z-z0+r);j++)for(let i=Math.max(1,Math.ceil(x-x0-r));i<Math.min(w-1,x-x0+r);i++){const d=Math.hypot(x0+i+.5-x,z0+j+.5-z);if(d>r)continue;const q=j*w+i,e=k*Math.pow(1+d*d/(H*H),-1.5)*(1-(d/r)**4);A[q*2]+=e;if(e>top[q]){top[q]=e;A[q*2+1]=y}}}
- const t=new THREE.DataTexture(Uint16Array.from(A,v=>THREE.DataUtils.toHalfFloat(v)),w,h,THREE.RGFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.tPool.value=t;U.uPool.value.set(x0,z0,1/w,1/h)}
+ const hf=new Uint16Array(A.length),th=THREE.DataUtils.toHalfFloat;for(let i=0;i<A.length;i++)if(A[i])hf[i]=th(A[i]);   // most of the map is dark, and a plain loop is far quicker than Uint16Array.from
+ const t=new THREE.DataTexture(hf,w,h,THREE.RGFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;U.tPool.value=t;U.uPool.value.set(x0,z0,1/w,1/h)}
 const shaded=new Set();function shade(m){if(shaded.has(m)||!(m.isMeshStandardMaterial))return;shaded.add(m);const mine=m.onBeforeCompile,own=Object.hasOwn(m,'onBeforeCompile');csm.setupMaterial(m);const c=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(own)mine.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('vec3 gAlb,gN;','uniform sampler2D tPool;uniform vec4 uPool;vec3 gAlb,gN;').replace('totalEmissiveRadiance+=gE;','totalEmissiveRadiance+=gE;'+POOL);c.call(m,s,r)};if(!own)m.customProgramCacheKey=()=>'gltf'+(m.name||'')}
 let pv=0;const prog=(k,t)=>{pv=Math.max(pv,k);$('#go i').style.transform=`scaleX(${pv})`;if(t!==undefined)$('#say').textContent=t};const nap=(ms=0)=>new Promise(r=>setTimeout(r,ms));
 function colorMap(src,w,h,...cut){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});cut.length?g.drawImage(src,...cut,0,0,w,h):g.drawImage(src,0,0,w,h);const D=g.getImageData(0,0,w,h),d=D.data;for(let i=0;i<d.length;i+=4){const[r,G2,b]=[d[i]>127,d[i+1]>127,d[i+2]>127];const k=r&&G2&&b?[240,238,230]:r&&G2?[150,148,145]:r?[122,140,86]:G2?[186,140,118]:b?[206,198,184]:[214,208,196];d[i]=k[0];d[i+1]=k[1];d[i+2]=k[2]}g.putImageData(D,0,0);return c}
@@ -168,7 +169,8 @@ async function boot(){prog(.04,'Surveying Morningside Heights');const[w]=await P
      const t=a.ms[0].o.material.map;
      if(t)R.initTexture(t);
    }
-   await R.compileAsync(scene,cam).catch(()=>{});
+   // compile for the composer's buffer: a program built for the canvas has a different colour space and would be built again on the first frame
+   R.setRenderTarget(composer.inputBuffer);try{await R.compileAsync(scene,cam)}catch{}R.setRenderTarget(null);
  }
  frame(performance.now());
  if(!lite){
