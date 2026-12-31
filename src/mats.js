@@ -3,6 +3,9 @@ import {canopyMotion,lawnColor} from './vegetation.js';
 // (time of day, snow, sun direction) in U.
 import * as THREE from 'three';
 export const U={uNight:{value:0},uSnow:{value:0},tD:{value:null},tN:{value:null},uMean:{value:[]},uTime:{value:0},uBare:{value:0},uSun:{value:new THREE.Vector3(0,1,0)}};
+// halfs(F): a Float32Array as half floats, the same bits THREE.DataUtils.toHalfFloat gives, a whole array at a time (several times quicker)
+const HB=new Uint32Array(512),HS=new Uint32Array(512);for(let i=0;i<256;i++){const e=i-127,[b,s]=e<-27?[0,24]:e<-14?[0x0400>>(-e-14),-e-1]:e<=15?[(e+15)<<10,13]:e<128?[0x7c00,24]:[0x7c00,13];HB[i]=b;HB[i|256]=b|0x8000;HS[i]=HS[i|256]=s}
+export function halfs(F){const U=new Uint32Array(F.buffer,F.byteOffset,F.length),H=new Uint16Array(F.length);for(let i=0;i<U.length;i++){const f=U[i],e=f>>>23&511;H[i]=(e&255)<143?HB[e]+((f&0x7fffff)>>HS[e]):THREE.DataUtils.toHalfFloat(F[i])}return H}
 const L=['red_brick','limestone','tan','concrete','paver','granite','asphalt','grass'];export const LAYER=Object.fromEntries(L.map((n,i)=>[n,i]));
 export async function loadArrays(aniso,onp,lite=false){const S=lite?512:1024,n=8,mk=()=>new Uint8Array(S*S*4*n),D=mk(),N=mk();U.uMean.value=(await(await fetch('a/means.json')).json()).map(m=>new THREE.Vector3(...m));
  const ld=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=j;i.src=u});const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});let k=0;

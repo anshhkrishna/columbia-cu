@@ -1,7 +1,7 @@
 // The crowd of people. To draw hundreds of animated people quickly, each person's animation
 // is stored in a texture and the graphics card moves the bodies itself.
 import * as THREE from 'three';
-import {pmat,U} from './mats.js';
+import {pmat,U,halfs} from './mats.js';
 const FPS=12,v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 export const AV={women:[0,1,2,3,4,5,6,7,8],men:[9,10,11,12,13,14,15,16,17,18,19],prof:20,guard:21,students:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]};
 export class Crowd{
@@ -22,7 +22,7 @@ export class Crowd{
   }
   this.ready=true}
  async one(i,r){const[buf,tex]=await Promise.all([fetch(`c/c${i}.bin`).then(q=>q.arrayBuffer()),new THREE.TextureLoader().loadAsync(`c/c${i}.webp`)]);tex.colorSpace=THREE.SRGBColorSpace;tex.flipY=false;tex.anisotropy=4;
-  const nv=r.nv;let o=0;const take=(T,n)=>{const a=new T(buf.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a};const pos=Float32Array.from(take(Int16Array,nv*3),v=>v/100),uv=Float32Array.from(take(Uint16Array,nv*2),v=>v/65535),nor=take(Int8Array,nv*3),si=take(Uint8Array,nv*4),sw=take(Uint8Array,nv*4),lods=r.ix.map(n=>take(Uint16Array,n));
+  const nv=r.nv;let o=0;const take=(T,n)=>{const a=new T(buf.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a};const div=(a,k)=>{const o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/k;return o},pos=div(take(Int16Array,nv*3),100),uv=div(take(Uint16Array,nv*2),65535),nor=take(Int8Array,nv*3),si=take(Uint8Array,nv*4),sw=take(Uint8Array,nv*4),lods=r.ix.map(n=>take(Uint16Array,n));
   const B=r.bone.length,{tex:bt,clips}=this.bake(r);this.clip[r.g]=clips;
   const mats=[0,1,2].map(l=>{const m=pmat('crowd'+l,{params:{map:tex,alphaTest:.35,side:THREE.DoubleSide,roughness:.85},decl:'varying vec4 vC;varying float vHu;varying float vYr;vec3 hueR(vec3 c,float a){const vec3 k=vec3(.57735);float s=sin(a),q=cos(a);return c*q+cross(k,c)*s+k*dot(k,c)*(1.-q);}',body:`
     vec3 c=gAlb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b));float sat=(mx-mn)/max(mx,.001);float skin=step(c.g,c.r)*step(c.b,c.g)*smoothstep(.16,.28,sat)*smoothstep(.05,.12,c.r)*step(c.r,c.g*2.4);float bodyU=step(vMapUv.x,.6667);
@@ -58,7 +58,7 @@ export class Crowd{
     if(l.arms)['L','R'].forEach((s,k)=>{const T=l.arms[s];if(!T)return;const[a,b,e]=armN[k];const sc=ks;const l1=wp[a].distanceTo(wp[b]),l2=wp[b].distanceTo(wp[e]),target=v3(T[0]*sc,T[1]*sc,T[2]*sc),d=target.clone().sub(wp[a]);const D=Math.min(d.length(),(l1+l2)*.985);d.normalize();target.copy(wp[a]).addScaledVector(d,D);const ca=(l1*l1+D*D-l2*l2)/(2*l1*D),sa=Math.sqrt(Math.max(0,1-ca*ca)),side=s==='L'?1:-1,lp=T.length>3?T.slice(3):l.pole,pole=v3(side*lp[0],lp[1],lp[2]);pole.addScaledVector(d,-pole.dot(d)).normalize();const el=wp[a].clone().addScaledVector(d,ca*l1).addScaledVector(pole,sa*l1);const rot=(i,fr,to)=>{q.setFromUnitVectors(fr.normalize(),to.normalize());wq[i].premultiply(q)};rot(a,wp[b].clone().sub(wp[a]),el.clone().sub(wp[a]));const od=wp[e].clone().sub(wp[b]);wp[b].copy(el);const q0=wq[b].clone();rot(b,od,target.clone().sub(el));wp[e].copy(target);wq[e].premultiply(q);for(const i of handK[k]){wp[i].copy(RT[i]).applyQuaternion(wq[par[i]]).add(wp[par[i]]);wq[i].copy(wq[par[i]]).multiply(lq[i])}});
     const F0=clips[l.name][0]+f;for(let b=0;b<B;b++){const i=r.bone[b];m.compose(wp[i],wq[i],one).multiply(inv[b]);const e=m.elements,o=(F0*B*3+b*3)*4;
      for(let c2=0;c2<4;c2++){data[o+c2]=-.01*e[c2*4];data[o+4+c2]=.01*e[c2*4+1];data[o+8+c2]=-.01*e[c2*4+2]}}}}
-  const H=new Uint16Array(data.length);for(let i=0;i<data.length;i++)H[i]=THREE.DataUtils.toHalfFloat(data[i]);const tex=new THREE.DataTexture(H,B*3,F,THREE.RGBAFormat,THREE.HalfFloatType);tex.minFilter=tex.magFilter=THREE.NearestFilter;tex.needsUpdate=true;return{tex,clips}}
+  const H=halfs(data),tex=new THREE.DataTexture(H,B*3,F,THREE.RGBAFormat,THREE.HalfFloatType);tex.minFilter=tex.magFilter=THREE.NearestFilter;tex.needsUpdate=true;return{tex,clips}}
  add(a){a.s??=.96+Math.random()*.08;a.ph??=Math.random()*400;a.sp??=.9+Math.random()*.2;a.h??=0;a.ry??=0;this.ag.push(a);return a}
  remove(list){const s=new Set(Array.isArray(list)?list:[list]);this.ag=this.ag.filter(a=>!s.has(a))}
  prop(name,geo,mat,cap=256){this.shade(mat);const o=new THREE.InstancedMesh(geo,mat,cap);o.frustumCulled=false;o.castShadow=true;o.receiveShadow=true;o.count=0;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.scene.add(o);this.props[name]={o,cap,n:0};return o}

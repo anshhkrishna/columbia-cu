@@ -66,3 +66,19 @@ Colours passed to them are linear `[r,g,b]`: red brick is about `[.235,.10,.068]
 ## Check your work
 
 Take pictures of the real thing first, then of yours, and compare them. Look from eye level, from the air, and at night.
+
+## Sculpture: keep heavy maths off the main thread
+
+A figure modelled as a solid and then skinned (a distance field turned into a mesh) costs hundreds of milliseconds, and every
+millisecond a part spends building is added to the time before "Enter campus" appears. Put that maths in `src/sculpt/<name>.js`
+as a function that takes plain numbers and returns plain arrays `{P,N,C,I}` (positions, normals, optional colours, triangle
+indices). It must not import three.js or the kit, because it runs on a worker thread. List it in `src/sculpt/index.js`, then in
+the part:
+
+```js
+warm('lion',[[]]);                                   // optional, at the top of the file: start as soon as the file loads
+sculpt('lion',[[]],([r])=>add(geo(r),bronze,x,y,z)); // inside build(): one result per argument list
+```
+
+Whatever the callback makes joins the place a moment later, under the `far()` distance in force at the call, and is in the scene
+before the first frame is drawn. `college-walk-keck.js`, `uris.js` (the lion) and `east-campus-art.js` show the pattern.

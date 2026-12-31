@@ -36,6 +36,7 @@ const FB=f=>f>1e8?Infinity:f<=40?40:f<=80?80:f<=140?140:f<=220?220:f<=400?400:f<
 const sigOf=m=>Array.isArray(m)||!m.color||m.isShaderMaterial||m.userData.solo?m.uuid:[m.type,m.customProgramCacheKey?m.customProgramCacheKey():'',m.metalness,m.roughness,m.side,m.transparent,m.opacity,m.alphaTest,m.depthWrite,m.depthTest,m.colorWrite,m.blending,m.flatShading,m.wireframe,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.toneMapped,m.fog,m.visible,m.envMapIntensity,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,tu(m.map),tu(m.normalMap),tu(m.roughnessMap),tu(m.metalnessMap),tu(m.alphaMap),tu(m.emissiveMap),tu(m.aoMap),m.clearcoat,m.transmission,m.ior,m.thickness,m.specularIntensity,m.shininess,m.specular?m.specular.getHex():0,m.userData.keepInst?m.uuid:0].join('|');
 const vcOf=(k,m)=>{let c=VC.get(k);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.color.setRGB(1,1,1);c.vertexColors=true;c.userData={...m.userData};VC.set(k,c)}return c};
 const cnt=g=>g.index?g.index.count:g.attributes.position.count;
+const raw=(a,n)=>!a.isInterleavedBufferAttribute&&!a.normalized&&a.itemSize===n;   // plain numbers, n to a vertex: safe to read from the array directly
 // How far a piece needs to be drawn follows from its size: a 25 cm fitting is under a pixel at 150 m. Every piece (and every
 // instanced set) gets the smaller of FK x the distance its author gave in far() and AF x its radius; pieces 2 m and up keep theirs.
 // Detail drawn only within SH metres casts no shadow: the far shadow cascades cannot resolve it.
@@ -79,10 +80,22 @@ export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S
   const uvs=!!m0.map,P=new Float32Array(nv*3),N=new Float32Array(nv*3),UV=uvs?new Float32Array(nv*2):null,C=vc?new Float32Array(nv*3):null,I=uni?new Float32Array(nv):null,X=nv>65535?new Uint32Array(n):new Uint16Array(n);let o=0,xi=0;
   for(const e of L){const g=e.g;if(!g.attributes.normal)g.computeVertexNormals();const p=g.attributes.position,nr=g.attributes.normal,uv=g.attributes.uv,gc=C&&e.m.vertexColors?g.attributes.color:null,ix=g.index,q0=ix?ix.count:p.count,base=o;m4.copy(e.mx);n3.getNormalMatrix(m4);const flip=m4.determinant()<0;
    if(C){col.copy(e.m.color);if(e.ic)col.multiply(e.ic)}
-   for(let a=0;a<p.count;a++){v.fromBufferAttribute(p,a).applyMatrix4(m4);P[o*3]=v.x;P[o*3+1]=v.y;P[o*3+2]=v.z;v.fromBufferAttribute(nr,a).applyMatrix3(n3).normalize();N[o*3]=v.x;N[o*3+1]=v.y;N[o*3+2]=v.z;if(UV&&uv){UV[o*2]=uv.getX(a);UV[o*2+1]=uv.getY(a)}
-    if(I)I[o]=e.row;if(C){if(gc){C[o*3]=col.r*gc.getX(a);C[o*3+1]=col.g*gc.getY(a);C[o*3+2]=col.b*gc.getZ(a)}else{C[o*3]=col.r;C[o*3+1]=col.g;C[o*3+2]=col.b}}o++}
-   for(let i=0;i<q0;i++){let q=i;if(flip){const r=i%3;q=r===1?i+1:r===2?i-1:i}X[xi++]=base+(ix?ix.getX(q):q)}}
-  const g=new THREE.BufferGeometry();g.setIndex(new THREE.BufferAttribute(X,1));g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(UV)g.setAttribute('uv',new THREE.BufferAttribute(UV,2));if(C)g.setAttribute('color',new THREE.BufferAttribute(C,3));if(I)g.setAttribute('aI',new THREE.BufferAttribute(I,1));g.computeBoundingSphere();g.computeBoundingBox();
+   // the same arithmetic as Vector3.applyMatrix4 and applyMatrix3().normalize(), straight on the arrays: this loop touches every vertex on campus
+   if(raw(p,3)&&raw(nr,3)){const pa=p.array,na=nr.array,m=m4.elements,k=n3.elements;
+    for(let a=0,j=0,t=o*3;a<p.count;a++,j+=3,t+=3){const x=pa[j],y=pa[j+1],z=pa[j+2],w=1/(m[3]*x+m[7]*y+m[11]*z+m[15]),nx=na[j],ny=na[j+1],nz=na[j+2],X1=k[0]*nx+k[3]*ny+k[6]*nz,Y1=k[1]*nx+k[4]*ny+k[7]*nz,Z1=k[2]*nx+k[5]*ny+k[8]*nz,s=1/(Math.sqrt(X1*X1+Y1*Y1+Z1*Z1)||1);
+     P[t]=(m[0]*x+m[4]*y+m[8]*z+m[12])*w;P[t+1]=(m[1]*x+m[5]*y+m[9]*z+m[13])*w;P[t+2]=(m[2]*x+m[6]*y+m[10]*z+m[14])*w;N[t]=X1*s;N[t+1]=Y1*s;N[t+2]=Z1*s}}
+   else for(let a=0,t=o*3;a<p.count;a++,t+=3){v.fromBufferAttribute(p,a).applyMatrix4(m4);P[t]=v.x;P[t+1]=v.y;P[t+2]=v.z;v.fromBufferAttribute(nr,a).applyMatrix3(n3).normalize();N[t]=v.x;N[t+1]=v.y;N[t+2]=v.z}
+   if(UV&&uv){if(raw(uv,2))UV.set(uv.array.subarray(0,p.count*2),o*2);else for(let a=0;a<p.count;a++){UV[(o+a)*2]=uv.getX(a);UV[(o+a)*2+1]=uv.getY(a)}}
+   if(I)I.fill(e.row,o,o+p.count);
+   if(C){if(gc)for(let a=0,t=o*3;a<p.count;a++,t+=3){C[t]=col.r*gc.getX(a);C[t+1]=col.g*gc.getY(a);C[t+2]=col.b*gc.getZ(a)}else for(let a=0,t=o*3;a<p.count;a++,t+=3){C[t]=col.r;C[t+1]=col.g;C[t+2]=col.b}}
+   o+=p.count;const xa=ix&&!ix.isInterleavedBufferAttribute?ix.array:null;
+   if(!flip&&xa)for(let i=0;i<q0;i++)X[xi++]=base+xa[i];
+   else for(let i=0;i<q0;i++){let q=i;if(flip){const r=i%3;q=r===1?i+1:r===2?i-1:i}X[xi++]=base+(ix?ix.getX(q):q)}}
+  const g=new THREE.BufferGeometry();g.setIndex(new THREE.BufferAttribute(X,1));g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(UV)g.setAttribute('uv',new THREE.BufferAttribute(UV,2));if(C)g.setAttribute('color',new THREE.BufferAttribute(C,3));if(I)g.setAttribute('aI',new THREE.BufferAttribute(I,1));
+  // the box and the sphere three.js would compute (centre of the box, reaching the farthest vertex), without its per-vertex calls
+  if(nv){let x0=1/0,y0=1/0,z0=1/0,x1=-1/0,y1=-1/0,z1=-1/0;for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+   const cx=(x0+x1)*.5,cy=(y0+y1)*.5,cz=(z0+z1)*.5;let r2=0;for(let i=0;i<P.length;i+=3){const x=P[i]-cx,y=P[i+1]-cy,z=P[i+2]-cz,d=x*x+y*y+z*z;if(d>r2)r2=d}
+   g.boundingBox=new THREE.Box3(new THREE.Vector3(x0,y0,z0),new THREE.Vector3(x1,y1,z1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx,cy,cz),Math.sqrt(r2))}else{g.computeBoundingSphere();g.computeBoundingBox()}
   const e0=L[0],M=new THREE.Mesh(g,uni?uniOf(fm(m0).v,m0):C?vcOf(sg(m0),m0):canon(m0,sg(m0)));M.castShadow=e0.sh;M.receiveShadow=true;M.name=c.name;M.userData.far=FB(e0.f);M.matrixAutoUpdate=false;scene.add(M);track(M,FB(e0.f));tris+=n/3;vts+=nv;out++}
  for(const o of c.insts)if(o.parent===scene&&!Array.isArray(o.material))o.material=canon(o.material,sg(o.material));
  if(c.fw){const F=c.fw,g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',F.P,3],['normal',F.N,3],['color',F.C,3],['aW',F.W,4],['aK',F.K,3],['aT',F.T,3],['aF',F.F,4]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const M=new THREE.Mesh(g,fmat());M.castShadow=M.receiveShadow=true;M.name=c.name+':facade';scene.add(M);tris+=F.P.length/9;out++}
