@@ -24,6 +24,22 @@ Written 2026-12-29 23:55, when the run was paused. Everything needed to continue
 - Revson Plaza, the Amsterdam bridge and the Kent stair now share one level (y 6.43); the real Dodge Fitness Center entrance is on the sunken lane. Open doubt: the bridge has about 5.8 m of clearance where the sign says 14'-8" (4.47 m).
 - Lite mode (?quality=lite, phones): loads with every place and no errors; close-up detail (draw distance 140 m or less) is not built, which halves geometry memory (319 MB -> 171 MB). NOT tested on a real phone.
 
+## Start-up time (2026-12-30, after the overnight run)
+
+Time from opening the page to the "Enter campus" button, headless Chrome at 1280x800 on this Mac, warm dev server:
+`main` 4.75 s; `hyperreal` 11.5 s before this work, about 6.0 s after (production build about 5.9 s).
+
+What changed: shaders are compiled once, for the composer's buffer, instead of twice (490 programs down to 314); the three
+sculpted statue groups are modelled on worker threads (`src/sculpt/`, `kit.sculpt()`); the kit's merge loop works straight on
+the arrays; the campus is built while textures download; shaders link while the crowd is made. Geometry was compared place by
+place against the build from before (vertex, normal and colour sums identical).
+
+Not done, on purpose: building far-away places after the button appears. The welcome screen shows the whole campus live behind
+the button, so they would pop in, and almost every place registers collision, lamps or decks while it builds, which the trees,
+the crowd and the night lamp map read at start-up. The remaining 1.3 s over `main` is the 2.1 s it takes to build the places.
+
+Measuring tools: `boot/` in the tools folder (`stages.mjs` times each boot stage, `sub.mjs` profiles one, `geo.mjs` checksums every place, `progs.mjs` counts shader programs); `shot/prof.mjs` profiles a running frame.
+
 ## Not done
 - New territory nobody owns: Morningside Drive east of x=300 and the park wall; Jewish Theological Seminary and Manhattan School of Music north of z=-470; the Riverside overlook pavilion near (-425,-545); the strip east of St. John the Divine (x 345..366, z 295..372).
 - The shared campus lamp is still the plain globe; photographs show a ribbed acorn lantern (uris.js has one in acorns()).
