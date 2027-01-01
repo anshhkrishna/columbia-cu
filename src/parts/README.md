@@ -82,3 +82,16 @@ sculpt('lion',[[]],([r])=>add(geo(r),bronze,x,y,z)); // inside build(): one resu
 
 Whatever the callback makes joins the place a moment later, under the `far()` distance in force at the call, and is in the scene
 before the first frame is drawn. `college-walk-keck.js`, `uris.js` (the lion) and `east-campus-art.js` show the pattern.
+
+## Places built after the start
+
+A place more than 120 m from where the visit starts is built after the Enter button appears, nearest first, and shown once
+its shaders are ready. Its collision shapes and lamps are needed before that (trees, people and lamplight are placed around
+them), so they are read from `late.json`, a record of what each place registers while it builds.
+
+- After changing a place's collision (`solid`, `walls`, rails, hedges), its lamps or its overall size, run `node tools/late.mjs`
+  (dev server on port 5199). The dev console warns when a record no longer matches.
+- A new place is not in `late.json` until the tool is run, and is built at the start until then.
+- The tool leaves a place out, so it is always built at the start, when its file or a helper it imports reads what other
+  places registered (`inside`, `solidAt`), uses `sculpt`, or adds `slabs` while building.
+- `?all` in the address builds everything before the button.

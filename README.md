@@ -8,6 +8,8 @@ Try it: https://columbia-cu.vercel.app
 
 It is a static website. There is no server and no database. Everything runs in the browser.
 
+This is an independent project. It is not affiliated with, or endorsed by, Columbia University or Barnard College.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) version 20.19 or newer (or 22.12 or newer).
@@ -41,14 +43,32 @@ Other commands:
 | R | play Roar, Lion, Roar |
 | V | first person |
 | B | scooter |
+| F | fly, and land again |
 | P | save a photo |
 | L | copy a link to where you are standing |
 | H | hide the buttons |
+| ` | numbers for a bug report |
 | ? | show all keys |
 
 On a phone, use the on-screen stick.
 
 The address bar follows you as you walk. A link looks like `#x,z,heading,time`, for example `#10,-44,0,Dusk`, and opens the model on that spot. `x` and `z` are in metres (see Coordinates below), the heading is in degrees, and the time is `Morning`, `Afternoon`, `Dusk` or `Night`.
+
+## Full and lighter
+
+There are two versions of the campus. Phones, and computers with little memory or few processor cores, get the lighter one: fewer people and trees, shorter shadows, no close-up detail. Help has a button to switch, and `?quality=full` or `?quality=lite` in the address does the same.
+
+Computers with a light graphics chip (the ones built into Intel processors, and software drawing) also start on the lighter campus.
+
+While you walk, the page watches the frame rate. If it stays low, detail comes off a step at a time, the least noticeable first: resolution, ambient shading, then fine detail, far-off people and shadow distance. If the full campus still struggles after that, it offers the lighter one.
+
+The page looks after itself when something goes wrong:
+
+- A download that fails is tried again, twice.
+- If the browser takes the 3D view away (phones do this when memory runs short), the page reloads on the spot where you stood.
+- If the last visit stopped while loading or soon after, the next one starts with the lighter campus and says so.
+
+Press `` ` ``, or add `?debug` to the address, for a small page of numbers: frames a second on average and in the slowest 1%, the longest freeze, triangles, draw calls, memory, and which version is running and why. Help has a button for it too. Copy it into a bug report.
 
 ## How the code is laid out
 
@@ -68,6 +88,7 @@ Most changes only touch `src/`.
 | `src/life.js` | where people are and what they do |
 | `src/moments.js` | campus traditions you can watch or join |
 | `src/content.js` | names and notes for places, and the map's jump points |
+| `src/health.js` | full or lighter, retries, recovery when the 3D view is lost, the numbers page |
 | `src/style.css` | look of the buttons and panels |
 | `public/` | finished data and art the app loads (see below) |
 | `data/` | corrections made by hand, and the list of source data downloads |
@@ -106,6 +127,7 @@ You need Python 3. A check on GitHub rebuilds `public/world2.json` on every pull
 Other tools:
 
 - `tools/ortho.py` downloads aerial photos into `raw/ortho/`. `tools/warp.mjs` lines them up with the model.
+- `tools/late.mjs` writes `src/parts/late.json`: the collision shapes and lamps of places built after the Enter button appears (those more than 120 m from where a visit starts). Run it after changing a place's collision, lamps or size. Needs Playwright and the dev server on port 5199, like the tools below. `?all` in the address builds everything before the button.
 - `tools/convert.mjs`, `tools/pack.mjs` and `tools/slim.mjs` make and shrink textures, trees and people. They need Playwright (`npm install playwright`) and the dev server running on port 5199 (`npm run dev -- --port 5199`). To use a specific Chrome, set `CHROME=/path/to/chrome`.
 
 ## What is real and what is guessed
@@ -131,6 +153,8 @@ Guessed or made by hand:
 - Microsoft Rocketbox avatars (MIT, see `public/a/ROCKETBOX_LICENSE.md`)
 - ez-tree (MIT)
 - Poly Haven textures and skies (CC0)
+
+The checklists for phones, launch and speed in [CLAUDE.md](CLAUDE.md) are adapted from [Build your campus in 3D](https://github.com/fagellalex-glitch/build-your-campus-in-3d) by Alex Fagell (CC BY 4.0).
 
 ## Contributing
 

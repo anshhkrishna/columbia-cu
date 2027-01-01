@@ -18,3 +18,6 @@ labels: bug
 
 **Screenshot or console errors (press F12)**
 
+
+**Numbers page (press ` in the app, or Help > "Numbers for a bug report", then Copy and paste here)**
+

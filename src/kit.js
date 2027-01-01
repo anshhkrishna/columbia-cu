@@ -19,6 +19,8 @@ export const lime=stone(1,'#b5a78e',{flood:.12,k:.5,bump:.4}),gran=stone(5,'#b3a
 // ---- batching
 // Lite mode (phones, small machines): close-up detail, everything that would vanish by 140 m anyway, is never built
 let LITE=false;export const setLite=v=>{LITE=!!v};
+// setDetail(k): small detail disappears at k times its usual distance (main.js lowers it when the frames stay slow)
+let DET=1;export const setDetail=k=>{DET=k};
 export let scene=null;let cur=null,curFar=Infinity;const lod=[];export const stats={};
 const CELL=64,BIG=256,FOLD=3000;
 // the scene root never moves: without this three.js re-multiplies every object's world matrix on every render of every pass
@@ -33,8 +35,11 @@ export function put(o){scene.add(o);if(cur)cur.loose++;if(o.isMesh)track(o);retu
 // only into 256 m squares, far() distances are rounded up to a few steps, and small instanced sets are folded in.
 const PMSRC=lime.onBeforeCompile.toString(),VC=new Map(),tu=t=>t?t.uuid:0;
 const FB=f=>f>1e8?Infinity:f<=40?40:f<=80?80:f<=140?140:f<=220?220:f<=400?400:f<=700?700:f;
-const sigOf=m=>Array.isArray(m)||!m.color||m.isShaderMaterial||m.userData.solo?m.uuid:[m.type,m.customProgramCacheKey?m.customProgramCacheKey():'',m.metalness,m.roughness,m.side,m.transparent,m.opacity,m.alphaTest,m.depthWrite,m.depthTest,m.colorWrite,m.blending,m.flatShading,m.wireframe,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.toneMapped,m.fog,m.visible,m.envMapIntensity,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,tu(m.map),tu(m.normalMap),tu(m.roughnessMap),tu(m.metalnessMap),tu(m.alphaMap),tu(m.emissiveMap),tu(m.aoMap),m.clearcoat,m.transmission,m.ior,m.thickness,m.specularIntensity,m.shininess,m.specular?m.specular.getHex():0,m.userData.keepInst?m.uuid:0].join('|');
-const vcOf=(k,m)=>{let c=VC.get(k);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;c.color.setRGB(1,1,1);c.vertexColors=true;c.userData={...m.userData};VC.set(k,c)}return c};
+// A place may be built after main.js has wrapped every material's shader hook (shade) and changed its cache key. What a material
+// was before that is what tells materials apart here, so: obc(m) is the hook it was made with, and its signature is worked out once and kept.
+const obc=m=>m.userData.obc0||m.onBeforeCompile;
+const sigOf=m=>Array.isArray(m)?m.uuid:m.userData.sig??(m.userData.sig=sig0(m)),sig0=m=>!m.color||m.isShaderMaterial||m.userData.solo?m.uuid:[m.type,m.customProgramCacheKey?m.customProgramCacheKey():'',m.metalness,m.roughness,m.side,m.transparent,m.opacity,m.alphaTest,m.depthWrite,m.depthTest,m.colorWrite,m.blending,m.flatShading,m.wireframe,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.toneMapped,m.fog,m.visible,m.envMapIntensity,m.emissive?m.emissive.getHex():0,m.emissiveIntensity,tu(m.map),tu(m.normalMap),tu(m.roughnessMap),tu(m.metalnessMap),tu(m.alphaMap),tu(m.emissiveMap),tu(m.aoMap),m.clearcoat,m.transmission,m.ior,m.thickness,m.specularIntensity,m.shininess,m.specular?m.specular.getHex():0,m.userData.keepInst?m.uuid:0].join('|');
+const vcOf=(k,m)=>{let c=VC.get(k);if(!c){c=m.clone();c.onBeforeCompile=obc(m);c.customProgramCacheKey=m.userData.key0||m.customProgramCacheKey;c.color.setRGB(1,1,1);c.vertexColors=true;c.userData={...m.userData};delete c.userData.obc0;delete c.userData.key0;delete c.userData.sig;VC.set(k,c)}return c};
 const cnt=g=>g.index?g.index.count:g.attributes.position.count;
 const raw=(a,n)=>!a.isInterleavedBufferAttribute&&!a.normalized&&a.itemSize===n;   // plain numbers, n to a vertex: safe to read from the array directly
 // How far a piece needs to be drawn follows from its size: a 25 cm fitting is under a pixel at 150 m. Every piece (and every
@@ -47,7 +52,7 @@ const rad=(g,mx)=>{if(!g.boundingSphere)g.computeBoundingSphere();return g.bound
 // a row number, and the row holds colour, texture layer, scale, strength, bump, roughness, night glow, metalness and kind.
 const KH=4096,KT=new Float32Array(16*KH),ktex=new THREE.DataTexture(KT,4,KH,THREE.RGBAFormat,THREE.FloatType),KROW=new Map(),UNI=new Map();ktex.minFilter=ktex.magFilter=THREE.NearestFilter;ktex.generateMipmaps=false;ktex.needsUpdate=true;
 const krow=(c,S,R)=>{const k=[Math.round(c.r*8190),Math.round(c.g*8190),Math.round(c.b*8190),S,R].join();let i=KROW.get(k);if(i===undefined){if(KROW.size>=KH)return -1;i=KROW.size;KROW.set(k,i);KT.set([c.r,c.g,c.b,S[0],S[1],S[2],S[3],R[0],R[1],R[2],R[3],0],i*16);ktex.needsUpdate=true}return i};
-const fam=m=>{if(Array.isArray(m)||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.userData.custom||m.userData.solo||m.userData.keepInst||m.map||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap||m.emissiveMap||m.aoMap||m.envMap||m.emissive.getHex()||m.transparent||m.alphaTest||m.vertexColors||!m.onBeforeCompile||m.onBeforeCompile.toString()!==PMSRC)return null;
+const fam=m=>{if(Array.isArray(m)||!m.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.userData.custom||m.userData.solo||m.userData.keepInst||m.map||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap||m.emissiveMap||m.aoMap||m.envMap||m.emissive.getHex()||m.transparent||m.alphaTest||m.vertexColors||!obc(m)||obc(m).toString()!==PMSRC)return null;
  const k=String(m.customProgramCacheKey()),a=/^st(\d),([\d.]+),([\d.]+),([\d.]+),([\d.]+),([\d.]+),(bronze)?$/.exec(k),v=[m.side,m.depthWrite,m.depthTest,m.colorWrite,m.flatShading,m.wireframe,m.polygonOffset,m.polygonOffsetFactor,m.polygonOffsetUnits,m.visible,m.fog,m.toneMapped,m.blending].join();
  if(a)return{v,S:[+a[1],+a[2],+a[3],+a[4]],R:[+a[5],+a[6],m.metalness,a[7]?1:0]};if(k.startsWith('pl'))return{v,S:[-1,1,0,0],R:[m.roughness,0,m.metalness,0]};return null};
 const uniOf=(v,m)=>{let u=UNI.get(v);if(u)return u;u=pmat0('kituni',{params:{color:'#ffffff'},uniforms:{tKit:{value:ktex}},vDecl:'attribute float aI;flat varying float vI;',vMain:'vI=aI;',decl:'uniform highp sampler2D tKit;flat varying float vI;vec4 kB,kC;',body:`
@@ -60,7 +65,7 @@ const uniOf=(v,m)=>{let u=UNI.get(v);if(u)return u;u=pmat0('kituni',{params:{col
 // identical materials made separately (often in different parts) become one object, so the renderer submits them once
 const CAN=new Map(),canon=(m,k)=>{if(Array.isArray(m)||!m.color||m.userData.solo||m.userData.keepInst||m.isShaderMaterial)return m;k+='|'+m.color.getHexString()+m.vertexColors;return CAN.get(k)||(CAN.set(k,m),m)};
 // a material built in mats.js by anything but stone() and plain() (leaves, for one) may read per-instance data in its shader: leave it instanced
-const mustInst=m=>{if(Array.isArray(m)||m.isShaderMaterial||m.userData.keepInst)return true;const src=m.onBeforeCompile?m.onBeforeCompile.toString():'';return src===PMSRC?!(m.userData.custom||fam(m)):/instance/i.test(src)};
+const mustInst=m=>{if(Array.isArray(m)||m.isShaderMaterial||m.userData.keepInst)return true;const src=obc(m)?obc(m).toString():'';return src===PMSRC?!(m.userData.custom||fam(m)):/instance/i.test(src)};
 export function end(){const c=cur;cur=null;if(!c)return null;const G=new Map(),S=new Map(),E=[],m4=new THREE.Matrix4(),n3=new THREE.Matrix3(),v=new THREE.Vector3(),col=new THREE.Color();let tris=0,out=0,folded=0,vts=0;
  const sg=m=>{let k=S.get(m);if(k===undefined)S.set(m,k=sigOf(m));return k};
  for(const e of c.items){e.updateMatrix();E.push({g:e.geometry,m:e.material,mx:e.matrix,sh:e.castShadow,f:e.userData.far,x:e.position.x,z:e.position.z,ic:null})}
@@ -123,7 +128,7 @@ export async function settled(){while(SP.length)await Promise.all(SP.splice(0));
 export function geo(r){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(r.P,3));g.setAttribute('normal',new THREE.BufferAttribute(r.N,3));if(r.C)g.setAttribute('color',new THREE.BufferAttribute(r.C,3));g.setIndex(new THREE.BufferAttribute(r.I,1));return g}
 const cv=new THREE.Vector3();
 // called every frame: hides far-off detail
-export function update(cam){const p=cam.position;for(const l of lod){const d=cv.copy(l.c).sub(p).length()-l.r;l.o.visible=d<l.f}}
+export function update(cam){const p=cam.position;for(const l of lod){if(l.o.userData.hold)continue;const d=cv.copy(l.c).sub(p).length()-l.r;l.o.visible=d<l.f*DET}}   // hold: built, but not shown until its shaders are ready (main.js)
 
 // ---- pieces. y is the BOTTOM of a box or cylinder, not its middle.
 // o: {rx,ry,rz, s:[sx,sy,sz], noShadow, far}

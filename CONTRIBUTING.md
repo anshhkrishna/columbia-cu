@@ -48,3 +48,4 @@ Open an issue with:
 - what happened instead
 - your browser and device
 - a screenshot if you can, plus any errors from the browser console (F12)
+- the numbers page: press `` ` `` (or open Help and choose "Numbers for a bug report"), then Copy

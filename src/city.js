@@ -8,7 +8,9 @@ export const DROPS=[],STYLES=[];const dropped=(n,r)=>DROPS.some(d=>d instanceof 
 // CITY: one record per ordinary building (kind 5 in the window shader), read by parts/city-facades.js, which adds cornices, fire escapes, doors, shops and roof clutter.
 export const CITY=[];
 export const solids=[];const cell=24,hash=new Map();const key=(i,j)=>i*4096+j;
-export function addSolid(r,y0,y1){const xs=r.map(p=>p[0]),zs=r.map(p=>p[1]),s={r,y0,y1,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};solids.push(s);
+// hush(true): shapes added from now on are counted, not kept (a place built late; its shapes were registered at the start from parts/late.json). hush(false) returns the count.
+let quiet=-1;export const hush=on=>{const n=quiet;quiet=on?0:-1;return n};
+export function addSolid(r,y0,y1){if(quiet>=0){quiet++;return}const xs=r.map(p=>p[0]),zs=r.map(p=>p[1]),s={r,y0,y1,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};solids.push(s);
  for(let i=Math.floor((s.x0-2)/cell);i<=Math.floor((s.x1+2)/cell);i++)for(let j=Math.floor((s.z0-2)/cell);j<=Math.floor((s.z1+2)/cell);j++){const k=key(i+512,j+512);(hash.get(k)||hash.set(k,[]).get(k)).push(s)}}
 export const near=(x,z)=>hash.get(key(Math.floor(x/cell)+512,Math.floor(z/cell)+512))||[];
 export const inside=(x,z,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>z)!=(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};

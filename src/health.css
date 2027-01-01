@@ -1,0 +1,110 @@
+#meter {
+  position: fixed;
+  z-index: 7;
+  left: calc(12px + env(safe-area-inset-left));
+  top: calc(12px + env(safe-area-inset-top));
+  max-width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: 12px 14px 10px;
+}
+#meter pre {
+  margin: 0 0 10px;
+  font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#meter div {
+  display: flex;
+  gap: 8px;
+}
+#meter button,
+#halt button {
+  border: 1px solid var(--ink);
+  padding: 5px 14px;
+  font-size: 14px;
+}
+#meter button:hover,
+#halt button:hover {
+  background: #e6dbc4;
+}
+#halt {
+  position: fixed;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--paper);
+}
+#halt p {
+  margin: 0;
+  max-width: 26em;
+  font-size: 17px;
+}
+#indie {
+  position: absolute;
+  left: 22px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  max-width: calc(100% - 130px);
+  margin: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #fff;
+  opacity: 0.8;
+  text-shadow: 0 1px 8px rgb(6 10 18 / 0.8);
+}
+#cover.off #indie {
+  opacity: 0;
+}
+#note {
+  max-width: 30em;
+  margin: 20px auto 0;
+  padding: 0 22px;
+  font-size: 14px;
+  font-style: italic;
+  color: #f1ece2;
+  text-shadow: 0 1px 12px rgb(6 10 18 / 0.7);
+}
+#note:empty {
+  display: none;
+}
+#ask {
+  position: fixed;
+  z-index: 7;
+  left: calc(18px + env(safe-area-inset-left));
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  width: min(360px, calc(100vw - 36px));
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -5px;
+  padding: 16px 20px;
+}
+#ask p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+#ask div {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+#ask [data-k='yes'] {
+  background: var(--blue);
+  color: #fff;
+  padding: 8px 16px;
+}
+#ask [data-k='no'] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
